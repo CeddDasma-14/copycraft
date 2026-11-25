@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poster Style Copier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@400;600;700&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working studio tool, calm and exact
+IDEA: a print-shop proof table: the poster on the light table, the spec sheet beside it
+PICTURE: the live poster canvas itself, large
+COLOUR and TYPE: paper white / graphite, one fresh green accent; Inter for UI, Anton for the title
+LAYOUT: spec sheet left, poster right and sticky; phones stack title, poster, controls */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121412);--panel:light-dark(#ffffff,#1c1f1c);--ink:light-dark(#151815,#ecefe9);--mute:light-dark(#5a6059,#a3aaa1);--line:light-dark(#dcdcd4,#30352f);--acc:light-dark(#1d7f3a,#5cc97a);--accInk:light-dark(#fff,#0c1a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:24px max(4vw,16px) 4px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.5px}
+header p{margin:6px 0 0;color:var(--mute);max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:28px;padding:16px max(4vw,16px) 48px;align-items:start}
+.stage{grid-column:2;grid-row:1;position:sticky;top:16px}
+.ctl{grid-column:1;grid-row:1}
+canvas{display:block;width:100%;height:auto;max-height:calc(100vh - 130px);object-fit:contain;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.sec h2{font-size:17px;margin:0 0 8px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],select{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+.chks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+button,.file{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;margin:0}
+button:disabled{opacity:.55;cursor:wait}
+.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+:focus-visible,.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.bar select{width:auto}
+.recipe{margin:6px 0 0;padding-left:18px;font-size:14px}
+.recipe li{margin:3px 0}
+.msg{font-size:14px;color:var(--mute);min-height:1.5em;margin:8px 0 0}
+.ref{width:56px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+#out{max-width:100%;margin-top:10px;display:none;border-radius:6px}
+.val{color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{grid-column:1;grid-row:1;position:static}.ctl{grid-column:1;grid-row:2}canvas{max-height:none}}
+</style></head><body>
+<header><h1>Poster Style Copier</h1>
+<p>Copy a reference poster's style onto your own product. The style from your Sprite reference is already loaded. Add your product photo, then change the flavor, colors and text.</p></header>
+<main class="wrap">
+<section class="stage">
+<canvas id="cv" width="1080" height="1350" aria-label="Poster preview"></canvas>
+<div class="bar"><button class="pri" id="dl">Download PNG</button>
+<select id="ratio" aria-label="Poster size"><option value="4:5">4:5 feed post</option><option value="1:1">1:1 square</option><option value="9:16">9:16 story</option></select></div>
+<p class="msg" id="dlmsg"></p><img id="out" alt="Exported poster. Right-click or long-press to save.">
+</section>
+<div class="ctl">
+<div class="sec"><h2>1. Reference style</h2>
+<div class="bar" style="margin-top:0"><img id="refimg" class="ref" alt="Reference" hidden><label class="file">Upload new reference<input type="file" id="reffile" accept="image/*"></label><button id="extract" class="pri" hidden>Extract style</button></div>
+<p class="msg" id="aimsg"></p>
+<strong style="font-size:15px" id="rtitle"></strong>
+<ul class="recipe" id="recipe"></ul></div>
+
+<div class="sec"><h2>2. Your product</h2>
+<div class="bar" style="margin-top:0"><label class="file">Upload product photo<input type="file" id="prodfile" accept="image/*"></label><button id="prodclear" hidden>Use sample can</button></div>
+<p class="msg">Best with a cut-out PNG. For a photo on a white background, turn on removal.</p>
+<label class="chk"><input type="checkbox" id="rmbg"> Remove white background</label>
+<label for="tol">Removal strength</label><input type="range" id="tol" min="5" max="80">
+<div class="row"><div><label for="brand">Brand name</label><input type="text" id="brand"></div><div><label for="flavorName">Flavor label (on can)</label><input type="text" id="flavorName"></div></div>
+</div>
+
+<div class="sec"><h2>3. Flavor and colors</h2>
+<label for="flavor">Flavor preset</label><select id="flavor"></select>
+<div class="row"><div><label for="slice">Floating slices</label><select id="slice"></select></div><div><label for="corner">Corner fruit</label><select id="corner"></select></div></div>
+<div class="colors">
+<div><label for="bg">Background</label><input type="color" id="bg"></div>
+<div><label for="head">Headline</label><input type="color" id="head"></div>
+<div><label for="badge">Price badge</label><input type="color" id="badge"></div>
+<div><label for="canTop">Can top</label><input type="color" id="canTop"></div>
+<div><label for="canBot">Can bottom</label><input type="color" id="canBot"></div>
+<div><label for="badgeText">Badge text</label><input type="color" id="badgeText"></div>
+</div></div>
+
+<div class="sec"><h2>4. Text</h2>
+<div class="row"><div><label for="h1">Headline line 1</label><input type="text" id="h1"></div><div><label for="h2">Headline line 2</label><input type="text" id="h2"></div></div>
+<label for="font">Headline font</label><select id="font"></select>
+<div class="row"><div><label for="cur">Currency</label><input type="text" id="cur"></div><div><label for="price">Price</label><input type="text" id="price"></div></div>
+<div class="row"><div><label for="tagline">Tagline</label><input type="text" id="tagline"></div><div><label for="mark">Corner mark</label><input type="text" id="mark"></div></div>
+</div>
+
+<div class="sec"><h2>5. Layout and effects</h2>
+<label for="tilt">Product tilt <span class="val" id="tiltv"></span></label><input type="range" id="tilt" min="-30" max="30">
+<label for="scale">Product size <span class="val" id="scalev"></span></label><input type="range" id="scale" min="60" max="130">
+<div class="chks">
+<label class="chk"><input type="checkbox" id="droplets"> Water droplets</label>
+<label class="chk"><input type="checkbox" id="mint"> Mint leaves</label>
+<label class="chk"><input type="checkbox" id="showSlices"> Floating slices</label>
+<label class="chk"><input type="checkbox" id="showCorners"> Corner fruit</label>
+<label class="chk"><input type="checkbox" id="blurCorners"> Blur corners</label>
+<label class="chk"><input type="checkbox" id="showBadge"> Price badge</label>
+</div>
+<div class="bar"><button id="reset">Reset to reference style</button></div>
+</div>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FONTS={"Anton":[400,"Anton"],"Bebas Neue":[400,"'Bebas Neue'"],"Oswald":[700,"Oswald"],"Archivo Black":[400,"'Archivo Black'"]};
+const FR={lemon:{n:'Lemon',rind:'#f2cc0c',pith:'#fff6d2',flesh:'#f7d42e',light:'#fff2a3'},
+lime:{n:'Lime',rind:'#4f9a1a',pith:'#eef7c9',flesh:'#9fd43c',light:'#e4f6a0'},
+calamansi:{n:'Calamansi',rind:'#6f9d1e',pith:'#fff1c9',flesh:'#f6a81d',light:'#ffd77a'},
+orange:{n:'Orange',rind:'#f08a12',pith:'#fff0d6',flesh:'#f7a21f',light:'#ffd38a'},
+grapefruit:{n:'Grapefruit',rind:'#f3a85c',pith:'#fff0e6',flesh:'#ef5b5b',light:'#ffb3a8'},
+blood:{n:'Blood orange',rind:'#d9661c',pith:'#fbe9dc',flesh:'#a3122a',light:'#e85a5a'},
+strawberry:{n:'Strawberry'},grape:{n:'Grape'},none:{n:'None'}};
+const FL={lemonlime:{n:'Lemon-lime',bg:'#e8e7e0',head:'#1f8a3c',canTop:'#1d3f8f',canBot:'#1f9a3e',badge:'#1d2f7a',badgeText:'#ffffff',slice:'lime',corner:'lemon',h1:'FRESH',flavorName:'Lemon-Lime'},
+calamansi:{n:'Calamansi',bg:'#eef0e2',head:'#3f7f1a',canTop:'#2f6b14',canBot:'#f2b51c',badge:'#2f6b14',badgeText:'#ffffff',slice:'calamansi',corner:'calamansi',h1:'TANGY',flavorName:'Calamansi'},
+orange:{n:'Orange',bg:'#f3ebe0',head:'#ec7410',canTop:'#d9430e',canBot:'#f6a21a',badge:'#7a2a0a',badgeText:'#ffffff',slice:'orange',corner:'orange',h1:'ZESTY',flavorName:'Orange'},
+lemon:{n:'Lemon',bg:'#f4f0dc',head:'#d9a400',canTop:'#c98a00',canBot:'#f6d21c',badge:'#1f6b3a',badgeText:'#ffffff',slice:'lemon',corner:'lemon',h1:'SUNNY',flavorName:'Lemon'},
+grapefruit:{n:'Pink grapefruit',bg:'#f4e6e3',head:'#de4a66',canTop:'#b8264a',canBot:'#f39a7a',badge:'#5a1430',badgeText:'#ffffff',slice:'grapefruit',corner:'grapefruit',h1:'PINK',flavorName:'Grapefruit'},
+blood:{n:'Blood orange',bg:'#f2e4dc',head:'#b3202e',canTop:'#6e0f1c',canBot:'#e2551f',badge:'#2b0a10',badgeText:'#ffffff',slice:'blood',corner:'orange',h1:'BOLD',flavorName:'Blood Orange'},
+strawberry:{n:'Strawberry',bg:'#f6e9ec',head:'#d91e3c',canTop:'#8f0f2a',canBot:'#ef3b55',badge:'#2f6b2a',badgeText:'#ffffff',slice:'strawberry',corner:'strawberry',h1:'BERRY',flavorName:'Strawberry'},
+grape:{n:'Grape',bg:'#ece8f2',head:'#6b2fa3',canTop:'#2c1458',canBot:'#8a3fc4',badge:'#2c1458',badgeText:'#ffffff',slice:'grape',corner:'grape',h1:'GRAPE',flavorName:'Grape'}};
+const BASE={brand:'Fizzo',h2:'Fizzo',font:'Anton',cur:'₱',price:'35.00',tagline:'Ice cold. Locally made.',mark:'FZ',tilt:-10,scale:100,droplets:true,mint:true,showSlices:true,showCorners:true,showBadge:true,blurCorners:true,ratio:'4:5',rmbg:false,tol:30,flavor:'lemonlime'};
+const RECIPE=['Layout: giant two-line condensed headline fills the frame; product overlaps it at center','Product: tilted about 10°, crisp, covered in cold condensation droplets','Garnish: citrus wedges floating in front, mint sprigs tucked behind the product','Depth: oversized blurred citrus cropped at opposite corners','Color: warm off-white ground, brand-color type, one deep accent for the price','Lighting: soft bright studio light from the upper left, glossy highlights, soft drop shadow','Price: solid circle badge with bold numerals','Brand mark: small logo at the bottom right','Mood: fresh, cold, clean, commercial'];
+const KEYS=['brand','flavorName','flavor','slice','corner','bg','head','canTop','canBot','badge','badgeText','h1','h2','font','cur','price','tagline','mark','tilt','scale','droplets','mint','showSlices','showCorners','showBadge','blurCorners','ratio','rmbg','tol'];
+let S={},raw=null,prod=null,refBlob=null,sampler=null,dl=null;
+const cv=$('cv'),X=cv.getContext('2d');
+const FILTER=(()=>{const t=document.createElement('canvas').getContext('2d');t.filter='blur(2px)';return t.filter==='blur(2px)'})();
+
+const opt=(sel,obj,lab)=>{sel.innerHTML=Object.keys(obj).map(k=>`<option value="${k}">${lab(k)}</option>`).join('')};
+opt($('flavor'),FL,k=>FL[k].n);opt($('slice'),FR,k=>FR[k].n);opt($('corner'),FR,k=>FR[k].n);opt($('font'),FONTS,k=>k);
+
+function applyFlavor(k){const f=FL[k];for(const p in f)if(p!=='n')S[p]=f[p];S.flavor=k}
+function sync(){for(const k of KEYS){const el=$(k);if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]}$('tiltv').textContent=`(${S.tilt}°)`;$('scalev').textContent=`(${S.scale}%)`}
+function showRecipe(list,title){$('rtitle').textContent=title;const ul=$('recipe');ul.innerHTML='';for(const t of list){const li=document.createElement('li');li.textContent=t;ul.appendChild(li)}}
+function reset(){const r=S.ratio||'4:5';S={...BASE,ratio:r};applyFlavor('lemonlime');sync();showRecipe(RECIPE,'Style recipe: fresh soda poster');process()}
+
+const hex=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const mix=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`};
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const fnt=px=>{const[w,f]=FONTS[S.font]||FONTS.Anton;return`${w} ${px}px ${f}, Impact, 'Arial Narrow', sans-serif`};
+const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+let q=0;const req=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
+const dims=()=>{const[a,b]=S.ratio.split(':').map(Number);return[1080,Math.round(1080*b/a)]};
+
+function fitText(c,t,x,y,w,h,fill,uniform){t=String(t||'').toUpperCase();if(!t.trim())return;c.save();c.font=fnt(100);c.textAlign='left';c.textBaseline='alphabetic';
+ const m=c.measureText(t),L=m.actualBoundingBoxLeft||0,asc=m.actualBoundingBoxAscent||72,des=m.actualBoundingBoxDescent||0,tw=(m.actualBoundingBoxRight+L)||m.width;
+ let sx=w/tw,sy=h/(asc+des);if(uniform){const s=Math.min(sx,sy);x+=(w-tw*s)/2;y+=(h-(asc+des)*s)/2;sx=sy=s}
+ c.translate(x,y);c.scale(sx,sy);c.fillStyle=fill;c.fillText(t,L,asc);c.restore()}
+
+function render(){const[W,H]=dims();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const u=W/1080,c=X;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+ const g=c.createRadialGradient(W*.45,H*.4,0,W*.5,H*.5,Math.hypot(W,H)*.6);g.addColorStop(0,mix(S.bg,'#ffffff',.55));g.addColorStop(1,S.bg);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const lh=Math.min(H*.37,W*.62),gap=H*.03,top=H*.48-(lh*2+gap)/2;
+ fitText(c,S.h1,W*.11,top,W*.78,lh,S.head);fitText(c,S.h2,W*.11,top+lh+gap,W*.78,lh,S.head);
+ const pH=Math.min(H*.62,W*1.2)*S.scale/100,cx=W*.5,cy=H*.5;
+ if(S.mint){mint(c,cx+pH*.22,cy-pH*.36,150*u,-.5);mint(c,cx-pH*.2,cy+pH*.33,135*u,2.7)}
+ const Ly=layer(pH,W);c.save();c.translate(cx,cy);c.rotate(S.tilt*Math.PI/180);c.shadowColor='rgba(0,0,0,.32)';c.shadowBlur=45*u;c.shadowOffsetX=18*u;c.shadowOffsetY=30*u;c.drawImage(Ly,-Ly.width/2,-Ly.height/2);c.restore();
+ if(S.showSlices&&S.slice!=='none'){piece(c,S.slice,'cut',W*.16,H*.52,118*u,.5,false);piece(c,S.slice,'cut',W*.86,H*.37,112*u,-.5,false)}
+ if(S.showBadge&&(S.price||S.cur)){const r=92*u,bx=W*.85,by=H*.7;c.save();c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=20*u;c.shadowOffsetY=8*u;c.fillStyle=S.badge;circ(c,bx,by,r);c.restore();
+  c.fillStyle=S.badgeText;c.textAlign='center';c.font=`700 ${28*u}px Inter, sans-serif`;c.fillText(S.cur,bx,by-r*.32);fitText(c,S.price,bx-r*.72,by-r*.2,r*1.44,r*.52,S.badgeText,true)}
+ c.textAlign='right';c.font=fnt(46*u);c.fillStyle=S.head;c.fillText(S.mark,W*.95,H*.965);
+ c.textAlign='center';c.font=`600 ${26*u}px Inter, sans-serif`;c.fillStyle=mix(S.head,'#000000',.35);c.fillText(S.tagline,W*.5,H*.965);
+ if(S.showCorners&&S.corner!=='none'){piece(c,S.corner,'round',W*.93,H*.02,230*u,.3,S.blurCorners);piece(c,S.corner,'round',W*.05,H*.95,250*u,-.2,S.blurCorners)}}
+
+function layer(pH,W){let h=pH,w=prod?h*prod.width/prod.height:h*.56;if(w>W*.62){h*=W*.62/w;w=W*.62}
+ const L=document.createElement('canvas');L.width=Math.ceil(w)+8;L.height=Math.ceil(h)+8;const c=L.getContext('2d');c.translate(L.width/2,L.height/2);
+ if(prod)c.drawImage(prod,-w/2,-h/2,w,h);else can(c,w,h);
+ if(S.droplets){c.globalCompositeOperation='source-atop';drops(c,w,h,W/1080)}return L}
+
+function can(c,w,h){const t=-h/2,b=h/2,P=new Path2D();P.moveTo(-.43*w,t+.03*h);P.lineTo(.43*w,t+.03*h);P.lineTo(.5*w,t+.1*h);P.lineTo(.5*w,b-.07*h);P.lineTo(.44*w,b-.012*h);P.lineTo(-.44*w,b-.012*h);P.lineTo(-.5*w,b-.07*h);P.lineTo(-.5*w,t+.1*h);P.closePath();
+ const sil=c.createLinearGradient(-w/2,0,w/2,0);[['#7d838a',0],['#e9ecef',.3],['#ffffff',.38],['#aeb4ba',.6],['#5f656b',1]].forEach(([k,o])=>sil.addColorStop(o,k));
+ c.fillStyle=sil;c.fill(P);c.save();c.clip(P);
+ const g=c.createLinearGradient(0,t,0,b);g.addColorStop(0,S.canTop);g.addColorStop(.35,S.canTop);g.addColorStop(.78,S.canBot);g.addColorStop(1,S.canBot);c.fillStyle=g;c.fillRect(-w/2,t+.1*h,w,h*.83);
+ c.save();c.translate(0,h*.02);c.rotate(-.14);const lw=w*.95,lh=h*.2;rr(c,-lw/2,-lh/2,lw,lh,lh*.28);c.fillStyle='#ffffff';c.fill();c.lineWidth=w*.025;c.strokeStyle=mix(S.canTop,'#000000',.2);c.stroke();
+ fitText(c,S.brand,-lw*.42,-lh*.36,lw*.84,lh*.72,S.canTop,true);c.restore();
+ c.fillStyle='#ffffff';c.textAlign='center';c.font=`700 ${w*.075}px Inter, sans-serif`;c.fillText(String(S.flavorName).toUpperCase(),0,h*.25);
+ const sh=c.createLinearGradient(-w/2,0,w/2,0);[['rgba(0,0,0,.45)',0],['rgba(0,0,0,0)',.18],['rgba(255,255,255,.38)',.3],['rgba(255,255,255,0)',.42],['rgba(0,0,0,0)',.68],['rgba(0,0,0,.5)',1]].forEach(([k,o])=>sh.addColorStop(o,k));c.fillStyle=sh;c.fillRect(-w/2,t,w,h);c.restore();
+ c.fillStyle=sil;c.beginPath();c.ellipse(0,t+.03*h,.43*w,.028*h,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(0,t+.034*h,.35*w,.019*h,0,0,Math.PI*2);c.fill()}
+
+function drops(c,w,h,u){const r=rng(7),n=Math.round(w*h/900);for(let i=0;i<n;i++){const x=(r()-.5)*w,y=(r()-.5)*h,s=(.6+Math.pow(r(),3)*5.5)*u*1.4;
+ c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(x,y,s,s*1.1,0,0,Math.PI*2);c.fill();
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x+s*.15,y+s*.35,s*.9,s*.6,0,0,Math.PI);c.fill();
+ c.fillStyle='rgba(255,255,255,.9)';circ(c,x-s*.35,y-s*.4,s*.28)}}
+
+function piece(c,k,mode,x,y,r,rot,blur){const Z=Math.ceil(r*2.5),sp=document.createElement('canvas');sp.width=sp.height=Z;const p=sp.getContext('2d');p.translate(Z/2,Z/2);fruit(p,k,mode,r);
+ c.save();c.translate(x,y);c.rotate(rot);
+ if(blur){if(FILTER){c.filter=`blur(${r*.06}px)`;c.drawImage(sp,-Z/2,-Z/2)}else{const sm=document.createElement('canvas');sm.width=sm.height=Math.max(1,Math.round(Z/7));const s2=sm.getContext('2d');s2.imageSmoothingQuality='high';s2.drawImage(sp,0,0,sm.width,sm.height);c.imageSmoothingQuality='high';c.drawImage(sm,-Z/2,-Z/2,Z,Z)}}
+ else{c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=r*.25;c.shadowOffsetX=r*.06;c.shadowOffsetY=r*.12;c.drawImage(sp,-Z/2,-Z/2)}c.restore()}
+
+function fruit(p,k,mode,r){if(k==='strawberry')return berry(p,r,mode==='cut');
+ if(k==='grape')return mode==='cut'?cluster(p,r):grape(p,0,0,r);
+ const f=FR[k];if(mode==='cut'){p.translate(0,-r*.42);p.save();p.beginPath();p.rect(-r*1.2,0,r*2.4,r*1.3);p.clip();citrus(p,r,f);p.restore();p.fillStyle='rgba(255,255,255,.35)';p.fillRect(-r*.9,-r*.01,r*1.8,r*.03)}else citrus(p,r,f)}
+
+function citrus(p,r,f){const rg=p.createRadialGradient(0,0,r*.85,0,0,r);rg.addColorStop(0,f.rind);rg.addColorStop(1,mix(f.rind,'#000000',.18));p.fillStyle=rg;circ(p,0,0,r);p.fillStyle=f.pith;circ(p,0,0,r*.9);
+ const n=10;for(let i=0;i<n;i++){const a0=i/n*Math.PI*2+.045,a1=(i+1)/n*Math.PI*2-.045,am=(a0+a1)/2,g=p.createRadialGradient(0,0,r*.1,0,0,r*.84);g.addColorStop(0,f.light);g.addColorStop(1,f.flesh);p.fillStyle=g;p.beginPath();p.moveTo(Math.cos(am)*r*.1,Math.sin(am)*r*.1);p.arc(0,0,r*.84,a0,a1);p.closePath();p.fill()}
+ const R=rng(3);p.strokeStyle='rgba(255,255,255,.35)';p.lineWidth=r*.014;p.lineCap='round';p.beginPath();for(let i=0;i<160;i++){const a=R()*Math.PI*2,d=r*(.18+R()*.6),l=r*(.03+R()*.06);p.moveTo(Math.cos(a)*d,Math.sin(a)*d);p.lineTo(Math.cos(a)*(d+l),Math.sin(a)*(d+l))}p.stroke();
+ p.fillStyle=f.pith;circ(p,0,0,r*.08);const gl=p.createRadialGradient(-r*.35,-r*.35,0,-r*.35,-r*.35,r*.9);gl.addColorStop(0,'rgba(255,255,255,.3)');gl.addColorStop(1,'rgba(255,255,255,0)');p.fillStyle=gl;circ(p,0,0,r)}
+
+function berry(p,r,cut){const P=new Path2D();P.moveTo(0,-.7*r);P.bezierCurveTo(.95*r,-1.05*r,1.05*r,0,0,r);P.bezierCurveTo(-1.05*r,0,-.95*r,-1.05*r,0,-.7*r);
+ if(cut){p.fillStyle='#d81f3c';p.fill(P);p.save();p.translate(0,r*.06);p.scale(.78,.8);p.fillStyle='#ff8a98';p.fill(P);p.restore();p.save();p.translate(0,r*.12);p.scale(.3,.6);p.fillStyle='#ffe6ea';p.fill(P);p.restore()}
+ else{const g=p.createRadialGradient(-.3*r,-.3*r,r*.1,0,0,r*1.1);g.addColorStop(0,'#ff6b7c');g.addColorStop(1,'#b3102b');p.fillStyle=g;p.fill(P);const T=p.getTransform(),R=rng(11);p.fillStyle='#ffe27a';
+  for(let i=0;i<90;i++){const x=(R()-.5)*1.9*r,y=(R()-.5)*1.9*r;if(p.isPointInPath(P,T.a*x+T.c*y+T.e,T.b*x+T.d*y+T.f)){p.beginPath();p.ellipse(x,y,r*.025,r*.04,0,0,Math.PI*2);p.fill()}}}
+ p.fillStyle='#3c9a2f';for(let i=0;i<6;i++){p.save();p.translate(0,-.74*r);p.rotate(Math.PI+i*Math.PI/5-Math.PI/2);p.beginPath();p.ellipse(r*.2,0,r*.22,r*.07,0,0,Math.PI*2);p.fill();p.restore()}}
+
+function grape(p,x,y,r){const g=p.createRadialGradient(x-.35*r,y-.35*r,r*.05,x,y,r);g.addColorStop(0,'#b78ae6');g.addColorStop(1,'#3a1263');p.fillStyle=g;circ(p,x,y,r);p.fillStyle='rgba(255,255,255,.35)';p.beginPath();p.ellipse(x-.38*r,y-.4*r,r*.18,r*.1,-.6,0,Math.PI*2);p.fill()}
+function cluster(p,r){p.strokeStyle='#6b4a2a';p.lineWidth=r*.06;p.beginPath();p.moveTo(0,-.6*r);p.lineTo(.12*r,-.95*r);p.stroke();[[-.36,-.4],[0,-.42],[.36,-.4],[-.18,-.05],[.18,-.05],[0,.3]].forEach(([x,y])=>grape(p,x*r,y*r,r*.24))}
+
+function mint(c,x,y,L,rot){c.save();c.translate(x,y);c.rotate(rot);c.shadowColor='rgba(0,0,0,.25)';c.shadowBlur=L*.12;c.shadowOffsetY=L*.06;[[-.5,1],[.15,.85],[.75,.7]].forEach(([a,s])=>leaf(c,L*s,a));c.restore()}
+function leaf(c,L,a){c.save();c.rotate(a);const g=c.createLinearGradient(0,-L*.3,0,L*.3);g.addColorStop(0,'#6fd05a');g.addColorStop(1,'#2e7a28');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.45,-L*.36,L,0);c.quadraticCurveTo(L*.45,L*.36,0,0);c.fill();
+ c.shadowColor='transparent';c.strokeStyle='rgba(220,255,200,.5)';c.lineWidth=L*.02;c.beginPath();c.moveTo(0,0);c.lineTo(L*.95,0);for(let i=1;i<5;i++){const px=L*i/5.5;c.moveTo(px,0);c.lineTo(px+L*.1,-L*.1);c.moveTo(px,0);c.lineTo(px+L*.1,L*.1)}c.stroke();c.restore()}
+
+function process(){if(!raw){prod=null;return req()}const s=Math.min(1,1400/Math.max(raw.width,raw.height)),c=document.createElement('canvas');c.width=Math.round(raw.width*s);c.height=Math.round(raw.height*s);const x=c.getContext('2d');x.drawImage(raw,0,0,c.width,c.height);
+ if(S.rmbg){const W=c.width,H=c.height,d=x.getImageData(0,0,W,H),a=d.data,t=S.tol*2.2,lim=t*1.6,seen=new Uint8Array(W*H),st=[];
+  const dist=i=>{const r=a[i*4],g=a[i*4+1],b=a[i*4+2],mn=Math.min(r,g,b),mx=Math.max(r,g,b);return 255-mn+(mx-mn)*1.5};
+  for(let i=0;i<W;i++)st.push(i,(H-1)*W+i);for(let j=0;j<H;j++)st.push(j*W,j*W+W-1);
+  while(st.length){const i=st.pop();if(seen[i])continue;seen[i]=1;const dd=dist(i);if(dd>=lim)continue;a[i*4+3]=dd<t?0:Math.min(a[i*4+3],Math.round(255*(dd-t)/(lim-t)));const px=i%W;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(i>=W)st.push(i-W);if(i<W*(H-1))st.push(i+W)}
+  x.putImageData(d,0,0)}
+ prod=trim(c);req()}
+function trim(c){const W=c.width,H=c.height,a=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)return c;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o}
+
+let pt=0;
+for(const k of KEYS){const el=$(k);el.addEventListener('input',()=>{const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;
+ if(k==='flavor'){applyFlavor(v);sync()}else{if(k==='brand'&&S.h2.toUpperCase()===S.brand.toUpperCase()){S.h2=v;$('h2').value=v}S[k]=v}
+ if(k==='tilt')$('tiltv').textContent=`(${v}°)`;if(k==='scale')$('scalev').textContent=`(${v}%)`;
+ if(k==='rmbg'||k==='tol'){clearTimeout(pt);pt=setTimeout(process,120)}req()})}
+
+$('prodfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{raw=im;process();$('prodclear').hidden=false};im.src=URL.createObjectURL(f);e.target.value=''});
+$('prodclear').addEventListener('click',()=>{raw=null;process();$('prodclear').hidden=true});
+$('reset').addEventListener('click',reset);
+
+$('reffile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;refBlob=f;$('refimg').src=URL.createObjectURL(f);$('refimg').hidden=false;
+ if(sampler){$('extract').hidden=false;$('aimsg').textContent='Ready. Press Extract style to copy this reference.'}else $('aimsg').textContent='Style extraction is not available in this view, so copy the look with the controls below.';e.target.value=''});
+
+const pick=(v,list,d)=>list.includes(v)?v:d,isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+function applyAI(v){if(!v||typeof v!=='object')throw 0;for(const k of['bg','head','canTop','canBot','badge','badgeText'])if(isHex(v[k]))S[k]=v[k].toLowerCase();
+ S.slice=pick(v.slice,Object.keys(FR),S.slice);S.corner=pick(v.corner,Object.keys(FR),S.corner);S.font=pick(v.font,Object.keys(FONTS),S.font);
+ if(typeof v.mint==='boolean')S.mint=v.mint;if(typeof v.droplets==='boolean')S.droplets=v.droplets;if(Number.isFinite(+v.tilt))S.tilt=Math.max(-30,Math.min(30,Math.round(+v.tilt)));
+ if(typeof v.h1==='string'&&v.h1.trim())S.h1=v.h1.trim().slice(0,14).toUpperCase();
+ const rec=Array.isArray(v.recipe)?v.recipe.filter(s=>typeof s==='string').slice(0,10).map(s=>s.slice(0,140)):[];
+ sync();if(rec.length)showRecipe(rec,'Style recipe: '+(typeof v.title==='string'?v.title.slice(0,60):'from your reference'));req()}
+
+$('extract').addEventListener('click',async()=>{const b=$('extract');b.disabled=true;$('aimsg').textContent='Reading the reference style…';
+ const prompt=`You are a design analyst. Look at the attached reference poster or photo and extract its visual style so it can be re-applied to a different drink product named "${S.brand}". Return JSON only, no prose, with keys:
+"title": 3-6 word name for this style;
+"recipe": array of 6-10 short strings (max 14 words each) covering layout, color palette, lighting, texture, typography, depth and mood, each starting with the element name and a colon;
+"bg","head","canTop","canBot","badge","badgeText": hex colors "#rrggbb" (bg = background, head = headline text, canTop/canBot = product colors that fit the palette, badge = accent badge, badgeText = text on the badge);
+"slice","corner": one of ${Object.keys(FR).join(', ')}, the garnish closest to what the reference shows (none if no fruit);
+"mint": boolean, leaves or herbs present; "droplets": boolean, condensation present; "tilt": number -30..30, product rotation in degrees (negative = top leans left);
+"h1": one short uppercase mood word for the headline, never a brand name from the reference;
+"font": one of ${Object.keys(FONTS).join(', ')}, closest to the headline typeface.`;
+ try{applyAI(await sampler.json(prompt,{images:[refBlob]}));$('aimsg').textContent='Style applied. Adjust anything below.'}
+ catch(e){const c=e&&e.code;$('aimsg').textContent=c==='rate_limited'?'Too many requests. Try again in a minute.':c==='not_granted'?'Style extraction was not allowed, so copy the look with the controls below.':'Could not read that image. Try another one.';if(c==='not_granted'){sampler=null;b.hidden=true}}
+ b.disabled=false});
+
+$('dl').addEventListener('click',()=>{cv.toBlob(async b=>{if(!b)return;const name=(String(S.brand).toLowerCase().replace(/[^a-z0-9]+/g,'-')||'poster')+'-'+S.flavor+'.png';
+ if(dl){try{await dl.save({filename:name,data:b});$('dlmsg').textContent='Saved as '+name;return}catch(e){}}
+ const o=$('out');o.src=URL.createObjectURL(b);o.style.display='block';$('dlmsg').textContent='Right-click or long-press the image below to save it.'},'image/png')});
+
+(async()=>{if(!(window.claude&&window.claude.use))return;
+ try{dl=await window.claude.use('downloads')}catch(e){}
+ try{sampler=await window.claude.use('sample');if(sampler){const l=await sampler.limits();if(!l||!l.images)sampler=null}}catch(e){sampler=null}
+ if(sampler&&refBlob){$('extract').hidden=false;$('aimsg').textContent='Ready. Press Extract style to copy this reference.'}})();
+
+reset();
+if(document.fonts){Promise.all(Object.values(FONTS).map(([w,f])=>document.fonts.load(`${w} 100px ${f}`).catch(()=>0))).then(req);document.fonts.ready.then(req)}
+}
+</script>
+</body></html>
