@@ -62,11 +62,11 @@ export function buildPoster(S: Style, product: HTMLCanvasElement | null): Poster
   headline('headline-2', 'Headline line 2', S.h2, top + lh + gap)
 
   const pH = Math.min(H * .62, W * 1.2) * S.scale / 100, cx = W * .5, cy = H * .5
-  const mint = (id: string, x: number, y: number, L: number, rot: number) => add('Mint', () =>
-    centered(id, 'Mint', mintCanvas(L), x, y, deg(rot), { color: 'rgba(0,0,0,.25)', blur: L * .12, x: 0, y: L * .06 }))
+  const mint = (id: string, name: string, x: number, y: number, L: number, rot: number) => add(name, () =>
+    centered(id, name, mintCanvas(L), x, y, deg(rot), { color: 'rgba(0,0,0,.25)', blur: L * .12, x: 0, y: L * .06 }))
   if (S.mint) {
-    mint('mint-1', cx + pH * .22, cy - pH * .36, 150 * u, -.5)
-    mint('mint-2', cx - pH * .2, cy + pH * .33, 135 * u, 2.7)
+    mint('mint-1', 'Mint (top)', cx + pH * .22, cy - pH * .36, 150 * u, -.5)
+    mint('mint-2', 'Mint (bottom)', cx - pH * .2, cy + pH * .33, 135 * u, 2.7)
   }
 
   add('Product', () => centered('product', 'Product', productCanvas(S, product, pH, W), cx, cy, S.tilt,
@@ -79,8 +79,8 @@ export function buildPoster(S: Style, product: HTMLCanvasElement | null): Poster
       : centered(id, name, sp, x, y, deg(rot), { color: 'rgba(0,0,0,.28)', blur: r * .25, x: r * .06, y: r * .12 })
   })
   if (S.showSlices && S.slice !== 'none') {
-    piece('slice-1', 'Slice', S.slice, 'cut', W * .16, H * .52, 118 * u, .5, false)
-    piece('slice-2', 'Slice', S.slice, 'cut', W * .86, H * .37, 112 * u, -.5, false)
+    piece('slice-1', 'Slice (left)', S.slice, 'cut', W * .16, H * .52, 118 * u, .5, false)
+    piece('slice-2', 'Slice (right)', S.slice, 'cut', W * .86, H * .37, 112 * u, -.5, false)
   }
 
   if (S.showBadge && (S.price || S.cur)) add('Price badge', () => {
@@ -104,9 +104,47 @@ export function buildPoster(S: Style, product: HTMLCanvasElement | null): Poster
   text('tagline', 'Tagline', S.tagline, `600 ${26 * u}px Inter, sans-serif`, mix(S.head, '#000000', .35), 'center', W * .5, H * .965)
 
   if (S.showCorners && S.corner !== 'none') {
-    piece('corner-1', 'Corner fruit', S.corner, 'round', W * .93, H * .02, 230 * u, .3, S.blurCorners)
-    piece('corner-2', 'Corner fruit', S.corner, 'round', W * .05, H * .95, 250 * u, -.2, S.blurCorners)
+    piece('corner-1', 'Corner fruit (top)', S.corner, 'round', W * .93, H * .02, 230 * u, .3, S.blurCorners)
+    piece('corner-2', 'Corner fruit (bottom)', S.corner, 'round', W * .05, H * .95, 250 * u, -.2, S.blurCorners)
   }
 
   return { W, H, elements, errors }
+}
+
+/** Every layer id the template can produce, in default back-to-front order. */
+export const LAYER_IDS = ['background', 'headline-1', 'headline-2', 'mint-1', 'mint-2', 'product', 'slice-1', 'slice-2', 'badge', 'mark', 'tagline', 'corner-1', 'corner-2']
+
+/** The user's move/resize/rotate on top of a layer's template position. Offsets are fractions of the poster size, so they survive a size change. */
+export interface Transform { dx: number; dy: number; rotation: number; scaleX: number; scaleY: number }
+
+/** Everything the user changed about the layers (not the style). */
+export interface Arrangement {
+  transforms: Record<string, Transform>
+  order: string[]
+  hidden: Record<string, boolean>
+  locked: Record<string, boolean>
+}
+
+export const defaultArrangement = (): Arrangement => ({ transforms: {}, order: [...LAYER_IDS], hidden: {}, locked: { background: true } })
+
+export interface PlacedElement extends PosterElement { scaleX: number; scaleY: number; hidden: boolean; locked: boolean }
+
+/** Applies the user's arrangement to the template layers: final position, stacking order, hidden and locked flags. */
+export function arrange(p: Poster, a: Arrangement): PlacedElement[] {
+  const rank = (id: string) => { const i = a.order.indexOf(id); return i < 0 ? LAYER_IDS.indexOf(id) : i }
+  return p.elements
+    .map(el => {
+      const t = a.transforms[el.id]
+      return {
+        ...el,
+        x: el.x + (t?.dx ?? 0) * p.W,
+        y: el.y + (t?.dy ?? 0) * p.H,
+        rotation: el.rotation + (t?.rotation ?? 0),
+        scaleX: t?.scaleX ?? 1,
+        scaleY: t?.scaleY ?? 1,
+        hidden: !!a.hidden[el.id],
+        locked: !!a.locked[el.id],
+      }
+    })
+    .sort((x, y) => rank(x.id) - rank(y.id))
 }

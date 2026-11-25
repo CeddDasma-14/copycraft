@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Controls } from './components/Controls'
+import { LayersPanel } from './components/LayersPanel'
 import { PosterStage } from './components/PosterStage'
-import { buildPoster } from './engine/layout'
+import { arrange, buildPoster } from './engine/layout'
 import { FONTS, RATIOS, type Ratio } from './engine/presets'
 import { processProduct } from './engine/product'
 import { usePoster } from './store'
@@ -11,6 +12,7 @@ const UI_FONTS = ['700 28px Inter', '600 26px Inter']
 
 export default function App() {
   const style = usePoster(s => s.style), raw = usePoster(s => s.raw), set = usePoster(s => s.set)
+  const arrangement = usePoster(s => s.arrangement)
   const [product, setProduct] = useState<HTMLCanvasElement | null>(null)
   const [fontsTick, setFontsTick] = useState(0)
   const [msg, setMsg] = useState('')
@@ -42,11 +44,14 @@ export default function App() {
 
   // fontsTick is a dependency only to force a redraw after fonts load.
   const poster = useMemo(() => buildPoster(style, product), [style, product, fontsTick])
+  const placed = useMemo(() => arrange(poster, arrangement), [poster, arrangement])
 
   const download = async () => {
+    const ui = stageRef.current?.findOne('.ui')
     try {
       const stage = stageRef.current
       if (!stage) throw new Error('The poster is not ready yet')
+      ui?.visible(false) // keep the selection handles out of the file
       const blob = await stage.toBlob({ pixelRatio: poster.W / stage.width(), mimeType: 'image/png' }) as Blob
       const name = `${style.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'poster'}-${style.flavor}.png`
       const a = document.createElement('a')
@@ -55,6 +60,8 @@ export default function App() {
       setMsg(`Saved as ${name}`)
     } catch (e) {
       setMsg(`Download failed: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      ui?.visible(true)
     }
   }
 
@@ -66,7 +73,7 @@ export default function App() {
       </header>
       <main className="wrap">
         <section className="stage">
-          <PosterStage poster={poster} stageRef={stageRef} />
+          <PosterStage poster={poster} placed={placed} stageRef={stageRef} />
           <div className="bar">
             <button className="pri" onClick={download}>Download PNG</button>
             <select aria-label="Poster size" value={style.ratio} onChange={e => set('ratio', e.target.value as Ratio)}>
@@ -74,6 +81,7 @@ export default function App() {
             </select>
           </div>
           <p className="msg" role="status">{[msg, ...poster.errors].filter(Boolean).join(' · ')}</p>
+          <LayersPanel placed={placed} />
         </section>
         <Controls />
       </main>

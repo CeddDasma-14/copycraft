@@ -20,12 +20,12 @@ function Check({ k, label }: { k: KeysOf<boolean>; label: string }) {
   return <label className="chk"><input type="checkbox" checked={v} onChange={e => set(k, e.target.checked)} /> {label}</label>
 }
 
-function Range({ k, label, min, max, unit }: { k: KeysOf<number>; label: string; min: number; max: number; unit?: string }) {
+function Range({ k, label, min, max, unit, disabled }: { k: KeysOf<number>; label: string; min: number; max: number; unit?: string; disabled?: boolean }) {
   const v = usePoster(s => s.style[k]), set = usePoster(s => s.set)
   return (
     <>
-      <label htmlFor={k}>{label}{unit && <> <span className="val">({v}{unit})</span></>}</label>
-      <input type="range" id={k} min={min} max={max} value={v} onChange={e => set(k, +e.target.value)} />
+      <label htmlFor={k} className={disabled ? 'off' : undefined}>{label}{unit && <> <span className="val">({v}{unit})</span></>}</label>
+      <input type="range" id={k} min={min} max={max} value={v} disabled={disabled} onChange={e => set(k, +e.target.value)} />
     </>
   )
 }
@@ -47,6 +47,7 @@ const fruitName = (k: string) => FR[k as FruitKey].n
 export function Controls() {
   const flavor = usePoster(s => s.style.flavor), applyFlavor = usePoster(s => s.applyFlavor)
   const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset)
+  const rmbg = usePoster(s => s.style.rmbg)
   const [msg, setMsg] = useState('')
 
   const onProduct = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -77,7 +78,7 @@ export function Controls() {
         </div>
         <p className="msg" role="status">{msg || 'Best with a cut-out PNG. For a photo on a white background, turn on removal.'}</p>
         <Check k="rmbg" label="Remove white background" />
-        <Range k="tol" label="Removal strength" min={5} max={80} />
+        <Range k="tol" label="Removal strength" min={5} max={80} disabled={!rmbg} />
         <div className="row"><Text k="brand" label="Brand name" /><Text k="flavorName" label="Flavor label (on can)" /></div>
       </section>
 

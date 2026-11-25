@@ -30,9 +30,9 @@
     "semantic_hash": "1e8bc1653c0723f7acd8b1c9e4c27c2b"
   },
   "tasks/todo.md": {
-    "mtime": 1795617854.641585,
-    "seen": 1795617862.9731512,
-    "ast_hash": "328f5b1ce9265e45c9618f1bc238bb1a",
+    "mtime": 1795619139.2651043,
+    "seen": 1795619143.4684665,
+    "ast_hash": "c4c48df65663db62a0f8857868a083f7",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -60,21 +60,21 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1795617731.321345,
-    "seen": 1795617862.9731512,
-    "ast_hash": "c57ad0c7da26279ac595e1bd5754f1c6",
+    "mtime": 1795618675.011641,
+    "seen": 1795619143.4684665,
+    "ast_hash": "3c35fb6bf7f4d0292ef09ba572ae6f88",
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795617710.916188,
-    "seen": 1795617862.9731512,
-    "ast_hash": "9615ca874424a8c461d6d26366a4c64f",
+    "mtime": 1795618677.360001,
+    "seen": 1795619143.4684665,
+    "ast_hash": "d773413e6629b468330a1fdca0ff8c64",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
-    "mtime": 1795617710.1280913,
-    "seen": 1795617862.9731512,
-    "ast_hash": "45dd151c7bdd82bf50a2172435626572",
+    "mtime": 1795618958.027708,
+    "seen": 1795619143.4684665,
+    "ast_hash": "edd6154a89bed14efd5004dd718f99a4",
     "semantic_hash": ""
   },
   "app/src/engine/draw/can.ts": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/layout.ts": {
-    "mtime": 1795617708.5618896,
-    "seen": 1795617862.9731512,
-    "ast_hash": "66ad211013a4396c39c2dcf6e27336fb",
+    "mtime": 1795618612.9711466,
+    "seen": 1795619143.4684665,
+    "ast_hash": "52a566541d8dc8e3d4fce856b6582613",
     "semantic_hash": ""
   },
   "app/src/engine/presets.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795617709.3502157,
-    "seen": 1795617862.9731512,
-    "ast_hash": "b59d0af6bd435dc8b845d9ce690c6ce4",
+    "mtime": 1795618613.7574513,
+    "seen": 1795619143.4684665,
+    "ast_hash": "6749b71f661a7e9e1b3f032c342e5601",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -147,6 +147,18 @@
     "mtime": 1795617504.0011878,
     "seen": 1795617862.9731512,
     "ast_hash": "c9a4df36a4d795b32858df5aa4b83e7a",
+    "semantic_hash": ""
+  },
+  "app/src/components/LayersPanel.tsx": {
+    "mtime": 1795619093.534314,
+    "seen": 1795619143.4684665,
+    "ast_hash": "9e4fb5ba85438cd23ac0502696417688",
+    "semantic_hash": ""
+  },
+  "app/src/engine/hit.ts": {
+    "mtime": 1795618645.2364814,
+    "seen": 1795619143.4684665,
+    "ast_hash": "e4fd3047fb4ae508d56fc4b1e9e29a9e",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

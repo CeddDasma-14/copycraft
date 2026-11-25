@@ -1,14 +1,19 @@
 # Graph Report - Media Copier Generator  (2026-11-25)
 
 ## Corpus Check
-- 21 files · ~13,222 words
+- 23 files · ~14,868 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .css 1)
+- Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
 
 ## Summary
-- 255 nodes · 492 edges · 10 communities (9 shown, 1 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.88)
+- 271 nodes · 545 edges · 10 communities (9 shown, 1 thin omitted)
+- Extraction: 94% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `57a1f8b9`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Dev Framework & Rules
@@ -23,28 +28,28 @@
 - Fonts
 
 ## God Nodes (most connected - your core abstractions)
-1. `buildPoster()` - 16 edges
-2. `makeCanvas()` - 14 edges
-3. `ctx()` - 13 edges
-4. `compilerOptions` - 13 edges
-5. `Poster Style Copier - Generator Plan` - 13 edges
-6. `usePoster` - 12 edges
+1. `usePoster` - 18 edges
+2. `makeCanvas()` - 16 edges
+3. `buildPoster()` - 16 edges
+4. `ctx()` - 15 edges
+5. `compilerOptions` - 13 edges
+6. `Poster Style Copier - Generator Plan` - 13 edges
 7. `Sprite Poster (Style Reference)` - 11 edges
 8. `CLAUDE.md - Vibe Coding Mastery Framework` - 10 edges
 9. `Poster Style Copier - Development Guide` - 10 edges
-10. `Controls()` - 9 edges
+10. `App()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Token Discipline` --semantically_similar_to--> `Token Efficiency Rules`  [INFERRED] [semantically similar]
   Poster-Copier-Dev-Guide.md → tasks/token-efficiency.md
 - `Windows Encoding Rule (no PowerShell edits)` --semantically_similar_to--> `Lesson: PowerShell Corrupted Peso/Emoji`  [INFERRED] [semantically similar]
   Poster-Copier-Dev-Guide.md → tasks/lessons.md
-- `Lesson: Do Only What Was Asked` --conceptually_related_to--> `Poster Style Copier - Development Guide`  [INFERRED]
-  tasks/lessons.md → Poster-Copier-Dev-Guide.md
 - `S1: Port Prototype Drawing to Konva` --references--> `render()`  [INFERRED]
   tasks/todo.md → poster-copier.html
-- `Todo: Poster Style Copier` --references--> `SlimSAM (object selection)`  [EXTRACTED]
-  tasks/todo.md → Poster-Style-Copier-Plan.md
+- `Lesson: Do Only What Was Asked` --conceptually_related_to--> `Poster Style Copier - Development Guide`  [INFERRED]
+  tasks/lessons.md → Poster-Copier-Dev-Guide.md
+- `S6: Background Removal (RMBG-1.4, lazy-loaded)` --implements--> `Lazy-Load Every AI Model`  [INFERRED]
+  tasks/todo.md → Poster-Copier-Dev-Guide.md
 
 ## Import Cycles
 - None detected.
@@ -61,28 +66,28 @@
 ## Communities (10 total, 1 thin omitted)
 
 ### Community 0 - "Dev Framework & Rules"
-Cohesion: 0.06
-Nodes (29): CLAUDE.md - Vibe Coding Mastery Framework, 5-Phase Project Framework (Discovery, Planning, Building, Polish, Handoff), Security Playbook (24 rules), poster-copier.html (prototype), Poster Style Copier - Development Guide, Obsidian Vault (Poster Style Copier hub), Vercel Hobby Hosting, Poster Style Copier - Generator Plan (+21 more)
+Cohesion: 0.05
+Nodes (32): CLAUDE.md - Vibe Coding Mastery Framework, 5-Phase Project Framework (Discovery, Planning, Building, Polish, Handoff), Security Playbook (24 rules), poster-copier.html (prototype), Poster Style Copier - Development Guide, Obsidian Vault (Poster Style Copier hub), Vercel Hobby Hosting, Poster Style Copier - Generator Plan (+24 more)
 
 ### Community 1 - "Security & Browser-Only"
 Cohesion: 0.07
-Nodes (34): dependencies, konva@10.9.1, react@19.3.1, react-dom@19.3.1, react-konva@19.3.2, zustand@5.1.0, devDependencies, @types/react@19.3.0 (+26 more)
+Nodes (32): dependencies, konva@10.9.1, react@19.3.1, react-dom@19.3.1, react-konva@19.3.2, zustand@5.1.0, devDependencies, @types/react@19.3.0 (+24 more)
 
 ### Community 2 - "Prototype Drawing Code"
-Cohesion: 0.07
-Nodes (35): applyAI() validate and apply extracted style, applyFlavor(), BASE (default settings), berry(), can() sample can drawing, citrus(), window.claude.use init (downloads, sample), cluster() (+27 more)
+Cohesion: 0.08
+Nodes (33): applyAI() validate and apply extracted style, applyFlavor(), BASE (default settings), berry(), can() sample can drawing, citrus(), window.claude.use init (downloads, sample), cluster() (+25 more)
 
 ### Community 3 - "Prototype Settings & Style Apply"
-Cohesion: 0.17
-Nodes (33): can(), drops(), productCanvas(), berry(), blurCanvas(), citrus(), cluster(), fruit() (+25 more)
+Cohesion: 0.14
+Nodes (37): can(), drops(), productCanvas(), berry(), blurCanvas(), citrus(), cluster(), fruit() (+29 more)
 
 ### Community 4 - "Editor Engine & Storage"
-Cohesion: 0.12
-Nodes (31): App(), UI_FONTS, Check(), Color(), Controls(), KeysOf, Pick(), Range() (+23 more)
+Cohesion: 0.09
+Nodes (43): App(), UI_FONTS, Check(), Color(), Controls(), KeysOf, Pick(), Range() (+35 more)
 
 ### Community 5 - "In-Browser AI Editing Tools"
-Cohesion: 0.27
-Nodes (11): Depth Anything V2 Small (lens blur / depth effects), img.ly background-removal-js, inpaint-web, LaMa ONNX / MI-GAN Inpainting, Photoshop-Style Editing Tools, Removal Flow (SlimSAM mask -> widen -> LaMa fill -> touch up), BRIA RMBG-1.4 (background removal model), SlimSAM (object selection) (+3 more)
+Cohesion: 0.29
+Nodes (10): Depth Anything V2 Small (lens blur / depth effects), img.ly background-removal-js, inpaint-web, LaMa ONNX / MI-GAN Inpainting, Photoshop-Style Editing Tools, Removal Flow (SlimSAM mask -> widen -> LaMa fill -> touch up), BRIA RMBG-1.4 (background removal model), SlimSAM (object selection) (+2 more)
 
 ### Community 6 - "Sprite Reference Style"
 Cohesion: 0.23
@@ -101,25 +106,25 @@ Nodes (9): Fizzo Lemon-Lime Soda Can, Lime Wedges, Mint Leaves and Blurred Lemon
   fizzo-lemonlime copy.png · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **19 isolated node(s):** `Obsidian Vault (Poster Style Copier hub)`, `Download PNG handler`, `FR (fruit color table)`, `BASE (default settings)`, `trim() alpha bounding-box crop` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 53 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 isolated node(s):** `Obsidian Vault (Poster Style Copier hub)`, `fabric.js (alternative canvas engine)`, `jsPDF Export`, `Category 2: Photo Style Copier`, `polotno-studio (editor reference)` (+14 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 57 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Poster Style Copier - Generator Plan` connect `Dev Framework & Rules` to `Prototype Drawing Code`, `In-Browser AI Editing Tools`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
-- **What connects `Obsidian Vault (Poster Style Copier hub)`, `Download PNG handler`, `FR (fruit color table)` to the rest of the system?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **What connects `Obsidian Vault (Poster Style Copier hub)`, `fabric.js (alternative canvas engine)`, `jsPDF Export` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Dev Framework & Rules` be split into smaller, more focused modules?**
-  _Cohesion score 0.05957767722473605 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05454545454545454 - nodes in this community are weakly interconnected._
 - **Why does `render()` connect `Prototype Drawing Code` to `Dev Framework & Rules`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `Security & Browser-Only` be split into smaller, more focused modules?**
-  _Cohesion score 0.07152496626180836 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0746031746031746 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Security & Browser-Only` to `Editor Engine & Storage`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

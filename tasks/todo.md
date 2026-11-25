@@ -9,7 +9,7 @@
 
 ## Phase 3: Building (each stage viewable)
 - [x] S1: Port the prototype's drawing onto Konva layers (same look)
-- [ ] S2: Drag/resize/rotate, edit text in place, layers panel
+- [x] S2: Drag/resize/rotate, edit text in place, layers panel
 - [ ] S3: Undo/redo history
 - [ ] S4: Brand kit + template library (IndexedDB)
 - [ ] S5: Color Thief palette + optional "Extract style" (user's own key)
@@ -18,6 +18,19 @@
 - [ ] S8: Deploy to Vercel
 
 ## Review
+
+### S2 (Nov 25): done
+- The user's layer edits live in `arrangement`, separate from `style`: move/resize/rotate, order, hidden, locked. `arrange()` in `layout.ts` applies them on top of the template.
+  - Offsets are stored as fractions of the poster size, so edits survive a size change.
+  - S3 undo can snapshot `{ style, arrangement }`.
+- `PosterStage`:
+  - Clicks pick only visible pixels (`engine/hit.ts`), so empty corners of a fruit's canvas pass through to the layer below.
+  - Konva Transformer handles resize and rotate (corners keep proportions, snaps at 0/90/180/270°).
+  - Double-click (or double-tap) on a headline, the tagline, the corner mark or the price opens a text box. Enter keeps the change; Esc undoes it.
+- `LayersPanel`: front-to-back list with select, forward/back, hide/show, lock/unlock, and "Reset positions and layers". The background starts locked.
+- Selection handles are kept out of downloads; export is byte-identical with or without a selection.
+- The removal strength slider is greyed out until "Remove white background" is on.
+- Verified in headless Chrome with real mouse events: 15/15 checks pass, no console errors. Covered: select, drag, corner resize, pixel hit-test, double-click edit, hide, lock, reorder, clean export, phone width.
 
 ### S1 (Nov 25): done
 - `app/src/engine/`: the prototype's drawing ported to TypeScript (`draw/`), `layout.ts` builds 13 layers back to front, and `product.ts` handles upload checks (real file type, 20 MB / 40 MP caps), white-background removal and trimming.
