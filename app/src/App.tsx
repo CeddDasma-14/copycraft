@@ -13,6 +13,8 @@ const UI_FONTS = ['700 28px Inter', '600 26px Inter']
 export default function App() {
   const style = usePoster(s => s.style), raw = usePoster(s => s.raw), set = usePoster(s => s.set)
   const arrangement = usePoster(s => s.arrangement)
+  const undo = usePoster(s => s.undo), redo = usePoster(s => s.redo)
+  const canUndo = usePoster(s => s.past.length > 0), canRedo = usePoster(s => s.future.length > 0)
   const [product, setProduct] = useState<HTMLCanvasElement | null>(null)
   const [fontsTick, setFontsTick] = useState(0)
   const [msg, setMsg] = useState('')
@@ -28,6 +30,19 @@ export default function App() {
     document.fonts.ready.then(bump).catch(() => null)
     return () => { live = false }
   }, [])
+
+  // Ctrl/Cmd+Z undo; Ctrl/Cmd+Shift+Z or Ctrl+Y redo. Text boxes keep the browser's own typing undo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+      if ((e.target as HTMLElement | null)?.matches?.('input[type=text], textarea, [contenteditable]')) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo() }
+      else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
 
   // Background removal is a heavy pixel pass, so wait for the slider to settle.
   useEffect(() => {
@@ -75,6 +90,8 @@ export default function App() {
         <section className="stage">
           <PosterStage poster={poster} placed={placed} stageRef={stageRef} />
           <div className="bar">
+            <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">Undo</button>
+            <button onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">Redo</button>
             <button className="pri" onClick={download}>Download PNG</button>
             <select aria-label="Poster size" value={style.ratio} onChange={e => set('ratio', e.target.value as Ratio)}>
               {Object.entries(RATIOS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}

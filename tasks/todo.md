@@ -10,14 +10,41 @@
 ## Phase 3: Building (each stage viewable)
 - [x] S1: Port the prototype's drawing onto Konva layers (same look)
 - [x] S2: Drag/resize/rotate, edit text in place, layers panel
-- [ ] S3: Undo/redo history
+- [x] S3: Undo/redo history
 - [ ] S4: Brand kit + template library (IndexedDB)
 - [ ] S5: Color Thief palette + optional "Extract style" (user's own key)
 - [ ] S6: Background removal (RMBG-1.4, lazy-loaded)
 - [ ] S7: Export PNG/JPG/PDF at 4:5, 1:1, 9:16
 - [ ] S8: Deploy to Vercel
 
+## Later (roadmap locked Nov 25, plan §10)
+- v2 photo editing:
+  - [ ] S9 Adjustments
+  - [ ] S10 Match Color
+  - [ ] S11 Photo style copier
+  - [ ] S12 Crop/perspective + text and layer effects
+- v3 AI tools:
+  - [ ] S13 Object select
+  - [ ] S14 Object removal + healing
+  - [ ] S15 Upscale
+  - [ ] S16 Depth blur
+- v4 categories:
+  - [ ] S17 Social post/carousel
+  - [ ] S18 Promo banner
+  - [ ] S19 YouTube thumbnail
+  - [ ] S20+ the rest
+
 ## Review
+
+### S3 (Nov 25): done
+- `store.ts`: every change goes through `change()`, which saves a snapshot `{ style, arrangement, raw }` before applying it.
+  - Changes to the same thing within 1 s (typing, slider drags, repeated moves of one layer) merge into one step.
+  - Flavor, reset, photo, hide, lock and reorder are always their own step.
+  - No-op changes are ignored. History is capped at 100 steps. A new change clears Redo.
+- Undo/Redo buttons in the poster bar, disabled when there's nothing to undo or redo.
+- Shortcuts: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y. Inside text boxes the browser's own typing undo is used instead.
+- Selection is not part of history.
+- Verified in headless Chrome: 17/17 undo/redo checks pass, and the 15 S2 checks still pass. No console errors.
 
 ### S2 (Nov 25): done
 - The user's layer edits live in `arrangement`, separate from `style`: move/resize/rotate, order, hidden, locked. `arrange()` in `layout.ts` applies them on top of the template.

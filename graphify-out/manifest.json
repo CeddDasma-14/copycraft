@@ -30,9 +30,9 @@
     "semantic_hash": "1e8bc1653c0723f7acd8b1c9e4c27c2b"
   },
   "tasks/todo.md": {
-    "mtime": 1795619139.2651043,
-    "seen": 1795619143.4684665,
-    "ast_hash": "c4c48df65663db62a0f8857868a083f7",
+    "mtime": 1795619498.7270932,
+    "seen": 1795619502.922083,
+    "ast_hash": "d062624e6d29bbed2e531fe5bc087821",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1795618675.011641,
-    "seen": 1795619143.4684665,
-    "ast_hash": "3c35fb6bf7f4d0292ef09ba572ae6f88",
+    "mtime": 1795619421.6542215,
+    "seen": 1795619502.922083,
+    "ast_hash": "4852f544ff43fee32bdafafac479f727",
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795618613.7574513,
-    "seen": 1795619143.4684665,
-    "ast_hash": "6749b71f661a7e9e1b3f032c342e5601",
+    "mtime": 1795619419.274089,
+    "seen": 1795619502.922083,
+    "ast_hash": "c654ae3555ac013c67dac4574e100403",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {

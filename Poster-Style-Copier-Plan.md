@@ -294,3 +294,49 @@ Rule: one dominant brand color for type, one deep accent for the price, fruit co
 | [PosterOmni](https://ephemeral182.github.io/PosterOmni/) | Image-to-poster following a reference |
 | [PosterCraft](https://arxiv.org/abs/2506.10741) | Unified text, art and layout |
 | [PosterVerse](https://github.com/wuhaer/PosterVerse) | HTML-based poster typography |
+
+## 10. Stage roadmap (locked Nov 25, 2026)
+
+Each stage is built, shown and tested before the next one starts.
+
+### v1: generator + product poster (category 1)
+
+| Stage | What |
+|---|---|
+| S1 | Port the prototype onto Konva layers |
+| S2 | Drag/resize/rotate, edit text on the poster, layers panel |
+| S3 | Undo/redo |
+| S4 | Brand kit + saved designs (covers most of category 9) |
+| S5 | Color Thief + optional Extract style |
+| S6 | Background removal (first Photoshop-style tool) |
+| S7 | Export PNG/JPG/PDF at 4:5, 1:1, 9:16 |
+| S8 | Deploy to Vercel |
+
+### v2: photo editing + Photo style copier (category 2)
+
+| Stage | What |
+|---|---|
+| S9 | Adjustments: exposure, levels, curves, HSL, white balance, vibrance, sharpen, vignette, grain |
+| S10 | Match Color |
+| S11 | Category 2: Photo style copier (built from S9 + S10) |
+| S12 | Crop, straighten, perspective; text and layer effects (stroke, shadow, glow, gradient text) |
+
+### v3: AI photo tools
+
+| Stage | What |
+|---|---|
+| S13 | Object select (SlimSAM) |
+| S14 | Object removal + spot healing (LaMa / MI-GAN) |
+| S15 | Upscale 2×–4× |
+| S16 | Lens blur / depth effects (Depth Anything V2) |
+
+### v4: more categories
+
+| Stage | What |
+|---|---|
+| S17 | Social media post and carousel (category 3) |
+| S18 | Promo / sale banner (category 5) |
+| S19 | YouTube thumbnail / cover (category 4) |
+| S20+ | Menu board, event flyer, quote card, website hero, packaging label (categories 6, 7, 8, 10, 11) |
+
+Simple photo tools come before AI tools because they're instant, free and have no model downloads. Category 2 comes right after them because it is those tools packaged up. Generative Fill / Expand stays out (it needs AI rendering; see §5).

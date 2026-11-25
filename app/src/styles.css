@@ -27,7 +27,7 @@ input[type=range] { width: 100%; height: 36px; accent-color: var(--acc) }
 .chk { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: var(--ink); font-size: 15px; cursor: pointer }
 .chk input { width: 20px; height: 20px; accent-color: var(--acc); flex: none }
 button, .file { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 15px Inter, sans-serif; cursor: pointer; margin: 0 }
-button:disabled { opacity: .55; cursor: wait }
+button:disabled { opacity: .45; cursor: default }
 .pri { background: var(--acc); color: var(--accInk); border-color: var(--acc) }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
 :focus-visible, .file:focus-within { outline: 3px solid var(--acc); outline-offset: 2px }

@@ -14,7 +14,7 @@
 | Hosting | Vercel Hobby, static site, no server |
 | Users | You, plus friends you send the link to. Personal, non-commercial |
 | AI rendering | Not now. Every pixel is drawn by code |
-| Build order | 1 Product poster → 2 Photo style copier → 9 Brand kit → 3 Social post → 5 Promo banner → 4 Thumbnail |
+| Build order | Stages S1–S20+ locked in plan §10: v1 generator (S1–S8) → v2 photo editing + Photo style copier (S9–S12) → v3 AI photo tools (S13–S16) → v4 more categories (S17+) |
 
 ### Project files
 
