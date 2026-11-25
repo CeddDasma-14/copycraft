@@ -35,7 +35,8 @@ function can(c: Ctx, w: number, h: number, S: Style) {
 }
 
 function drops(c: Ctx, w: number, h: number, u: number) {
-  const r = rng(7), n = Math.round(w * h / 900)
+  // Droplet count follows the can's area at 1080 px scale, so it stays the same at any drawing resolution.
+  const r = rng(7), n = Math.round(w * h / 900 / (u * u))
   for (let i = 0; i < n; i++) {
     const x = (r() - .5) * w, y = (r() - .5) * h, s = (.6 + Math.pow(r(), 3) * 5.5) * u * 1.4
     c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.ellipse(x, y, s, s * 1.1, 0, 0, Math.PI * 2); c.fill()

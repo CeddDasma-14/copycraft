@@ -2,6 +2,8 @@ import { ctx, makeCanvas } from './draw/util'
 
 const MAX_BYTES = 20 * 1024 * 1024
 const MAX_PIXELS = 40_000_000
+/** Longest side kept for product photos: enough for the product's full height at the 2x drawing resolution. */
+export const PRODUCT_MAX = 2400
 
 /** Checks the real file type from its first bytes (not the extension), then decodes it. */
 export async function readImageFile(file: File): Promise<HTMLImageElement> {
@@ -27,7 +29,7 @@ export async function readImageFile(file: File): Promise<HTMLImageElement> {
 
 /** Downscales the photo, optionally removes a white background (flood fill from the edges), and trims empty space. */
 export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number): HTMLCanvasElement {
-  const s = Math.min(1, 1400 / Math.max(raw.naturalWidth, raw.naturalHeight))
+  const s = Math.min(1, PRODUCT_MAX / Math.max(raw.naturalWidth, raw.naturalHeight))
   const c = makeCanvas(raw.naturalWidth * s, raw.naturalHeight * s), x = ctx(c)
   x.drawImage(raw, 0, 0, c.width, c.height)
   if (rmbg) {

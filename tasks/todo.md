@@ -11,7 +11,7 @@
 - [x] S1: Port the prototype's drawing onto Konva layers (same look)
 - [x] S2: Drag/resize/rotate, edit text in place, layers panel
 - [x] S3: Undo/redo history
-- [ ] S4: Brand kit + template library (IndexedDB)
+- [x] S4: Brand kit + template library (IndexedDB)
 - [ ] S5: Color Thief palette + optional "Extract style" (user's own key)
 - [ ] S6: Background removal (RMBG-1.4, lazy-loaded)
 - [ ] S7: Export PNG/JPG/PDF at 4:5, 1:1, 9:16
@@ -35,6 +35,39 @@
   - [ ] S20+ the rest
 
 ## Review
+
+### S4 (Nov 25): done
+- `engine/storage.ts`: IndexedDB via `idb-keyval` (6.3.0, pinned, audit clean). Everything stays in this browser.
+  - Brand kit is stored under `kit`.
+  - Design list (name, date, thumbnail) under `designs`; each full design under `design:<id>`.
+  - Photos are saved as PNG (product up to 1400 px, logo up to 800 px).
+  - Older saves are filled in with defaults when opened.
+  - Storage errors show a plain message (storage full, or private browsing).
+- Brand kit panel saves brand name, font, headline/badge colours, currency, tagline, corner mark, a 6-colour palette and the logo.
+  - "Apply my brand" is one undo step and keeps the flavor.
+  - The palette shows up as swatches in every colour picker (`<datalist>`).
+- The logo can replace the text corner mark (`style.markLogo`). The logo is part of undo snapshots.
+- Saved designs panel: save, save changes, save as new, close, open (one undo step), duplicate, delete (asks first), each with a JPEG thumbnail. Renaming = edit the name, then "Save changes".
+- Verified in headless Chrome:
+  - Real file uploads, and page reloads to prove things persist.
+  - S4 19/19, S3 17/17, S2 15/15; no console errors; no sideways scroll on phones.
+- Not scheduled yet: the plan's "custom fonts" and "extra images" uploads (plan §2). Ask the user where they go.
+- **Sharpness + speed fix** (user reported a pixelated logo):
+  - The poster is now drawn at 2× (`RES = 2`, 2160 px wide); downloads stay 1080 px (`OUTPUT_W`).
+  - The logo keeps up to 4× its poster size in pixels (`width`/`height` on the element). Product photos are kept up to 2400 px (`PRODUCT_MAX`).
+  - Drawn parts are cached by their inputs (`cached()` in `layout.ts`, 160 MB budget, oldest dropped first), so moving or tilting a part doesn't redraw it.
+  - Click maps are a third of the size and CPU-backed (`hit.ts`).
+  - Paint time after a change: tilt ~12 ms (was ~140), typing ~12 ms, flavor ~60 ms (was ~110).
+  - Dev-only `window.__poster` store hook so the browser tests reach the live store.
+  - All tests pass: S2 15, S3 17, S4 19, sharpness 2.
+- **Brand kit clarity** (user asked what the panel is for):
+  - The panel now explains itself.
+  - Colour squares are clickable: pick one, then use it for background, headline, price badge, badge text, can top or can bottom (undoable), or copy its code.
+  - Kit test 10/10.
+
+## Next session
+- S5: Color Thief + optional Extract style.
+- Open question for the user: where do custom font uploads and extra image uploads go? (Suggested: fonts in S12, images in S7.)
 
 ### S3 (Nov 25): done
 - `store.ts`: every change goes through `change()`, which saves a snapshot `{ style, arrangement, raw }` before applying it.

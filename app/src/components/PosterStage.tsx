@@ -102,6 +102,7 @@ export function PosterStage({ poster, placed, stageRef }: Props) {
                   key={el.id}
                   id={el.id}
                   image={el.image}
+                  width={el.width} height={el.height}
                   x={el.x} y={el.y}
                   offsetX={el.offsetX} offsetY={el.offsetY}
                   rotation={el.rotation}

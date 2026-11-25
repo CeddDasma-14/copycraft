@@ -3,7 +3,7 @@ import type Konva from 'konva'
 import { Controls } from './components/Controls'
 import { LayersPanel } from './components/LayersPanel'
 import { PosterStage } from './components/PosterStage'
-import { arrange, buildPoster } from './engine/layout'
+import { arrange, buildPoster, clearDrawCache, OUTPUT_W } from './engine/layout'
 import { FONTS, RATIOS, type Ratio } from './engine/presets'
 import { processProduct } from './engine/product'
 import { usePoster } from './store'
@@ -11,7 +11,7 @@ import { usePoster } from './store'
 const UI_FONTS = ['700 28px Inter', '600 26px Inter']
 
 export default function App() {
-  const style = usePoster(s => s.style), raw = usePoster(s => s.raw), set = usePoster(s => s.set)
+  const style = usePoster(s => s.style), raw = usePoster(s => s.raw), logo = usePoster(s => s.logo), set = usePoster(s => s.set)
   const arrangement = usePoster(s => s.arrangement)
   const undo = usePoster(s => s.undo), redo = usePoster(s => s.redo)
   const canUndo = usePoster(s => s.past.length > 0), canRedo = usePoster(s => s.future.length > 0)
@@ -23,7 +23,7 @@ export default function App() {
   // Canvas text only uses a web font once it has loaded, so redraw when fonts arrive.
   useEffect(() => {
     let live = true
-    const bump = () => { if (live) setFontsTick(t => t + 1) }
+    const bump = () => { if (live) { clearDrawCache(); setFontsTick(t => t + 1) } }
     const loads = [...Object.values(FONTS).map(([w, f]) => `${w} 100px ${f}`), ...UI_FONTS]
       .map(f => document.fonts.load(f).catch(() => null))
     Promise.all(loads).then(bump)
@@ -58,16 +58,26 @@ export default function App() {
   }, [raw, style.rmbg, style.tol])
 
   // fontsTick is a dependency only to force a redraw after fonts load.
-  const poster = useMemo(() => buildPoster(style, product), [style, product, fontsTick])
+  const poster = useMemo(() => buildPoster(style, product, logo), [style, product, logo, fontsTick])
   const placed = useMemo(() => arrange(poster, arrangement), [poster, arrangement])
 
-  const download = async () => {
-    const ui = stageRef.current?.findOne('.ui')
+  /** Renders the poster to an image file at the given width, without the selection handles. */
+  const render = async (width: number, mimeType: string, quality?: number) => {
+    const stage = stageRef.current
+    if (!stage) throw new Error('The poster is not ready yet')
+    const ui = stage.findOne('.ui')
+    ui?.visible(false)
     try {
-      const stage = stageRef.current
-      if (!stage) throw new Error('The poster is not ready yet')
-      ui?.visible(false) // keep the selection handles out of the file
-      const blob = await stage.toBlob({ pixelRatio: poster.W / stage.width(), mimeType: 'image/png' }) as Blob
+      return await stage.toBlob({ pixelRatio: width / stage.width(), mimeType, quality }) as Blob
+    } finally {
+      ui?.visible(true)
+    }
+  }
+  const thumbnail = () => render(240, 'image/jpeg', .8)
+
+  const download = async () => {
+    try {
+      const blob = await render(OUTPUT_W, 'image/png')
       const name = `${style.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'poster'}-${style.flavor}.png`
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob); a.download = name; a.click()
@@ -75,8 +85,6 @@ export default function App() {
       setMsg(`Saved as ${name}`)
     } catch (e) {
       setMsg(`Download failed: ${e instanceof Error ? e.message : String(e)}`)
-    } finally {
-      ui?.visible(true)
     }
   }
 
@@ -100,7 +108,7 @@ export default function App() {
           <p className="msg" role="status">{[msg, ...poster.errors].filter(Boolean).join(' · ')}</p>
           <LayersPanel placed={placed} />
         </section>
-        <Controls />
+        <Controls thumbnail={thumbnail} />
       </main>
     </>
   )

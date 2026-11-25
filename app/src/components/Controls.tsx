@@ -2,6 +2,8 @@ import { useState, type ChangeEvent } from 'react'
 import { FL, FONTS, FR, RECIPE, RECIPE_TITLE, type FlavorKey, type FontKey, type FruitKey, type Style } from '../engine/presets'
 import { readImageFile } from '../engine/product'
 import { usePoster } from '../store'
+import { BrandKitPanel } from './BrandKitPanel'
+import { SavedDesigns } from './SavedDesigns'
 
 type KeysOf<V> = { [K in keyof Style]: Style[K] extends V ? K : never }[keyof Style]
 
@@ -12,7 +14,7 @@ function Text({ k, label }: { k: KeysOf<string>; label: string }) {
 
 function Color({ k, label }: { k: KeysOf<string>; label: string }) {
   const v = usePoster(s => s.style[k]), set = usePoster(s => s.set)
-  return <div><label htmlFor={k}>{label}</label><input type="color" id={k} value={v} onChange={e => set(k, e.target.value)} /></div>
+  return <div><label htmlFor={k}>{label}</label><input type="color" id={k} list="brand-colors" value={v} onChange={e => set(k, e.target.value)} /></div>
 }
 
 function Check({ k, label }: { k: KeysOf<boolean>; label: string }) {
@@ -44,8 +46,9 @@ function Pick<O extends Record<string, unknown>>({ k, label, options, name }: { 
 
 const fruitName = (k: string) => FR[k as FruitKey].n
 
-export function Controls() {
+export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
   const flavor = usePoster(s => s.style.flavor), applyFlavor = usePoster(s => s.applyFlavor)
+  const palette = usePoster(s => s.kit?.palette)
   const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset)
   const rmbg = usePoster(s => s.style.rmbg)
   const [msg, setMsg] = useState('')
@@ -92,6 +95,7 @@ export function Controls() {
           <Pick k="slice" label="Floating slices" options={FR} name={fruitName} />
           <Pick k="corner" label="Corner fruit" options={FR} name={fruitName} />
         </div>
+        <datalist id="brand-colors">{palette?.map(c => <option key={c} value={c} />)}</datalist>
         <div className="colors">
           <Color k="bg" label="Background" /><Color k="head" label="Headline" /><Color k="badge" label="Price badge" />
           <Color k="canTop" label="Can top" /><Color k="canBot" label="Can bottom" /><Color k="badgeText" label="Badge text" />
@@ -117,6 +121,9 @@ export function Controls() {
         </div>
         <div className="bar"><button onClick={reset}>Reset to reference style</button></div>
       </section>
+
+      <BrandKitPanel />
+      <SavedDesigns thumbnail={thumbnail} />
     </div>
   )
 }

@@ -6,6 +6,10 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 4. Shipped a logo that looked pixelated on a real screen
+**Mistake:** Parts were drawn at exactly 1080 px poster size, so the logo blurred when enlarged or on a high-density screen. My tests checked behaviour, not sharpness or speed. The fix (2× drawing) then made every change take about 140 ms, and only measuring showed it.
+**Rule:** For anything visual, test at `deviceScaleFactor: 2` with the part enlarged, and look at a close-up. Measure the time to paint after a change (two animation frames); sliders and typing must stay under ~30 ms. Keep the source resolution of user images (logo, photo) instead of copying them into poster-sized canvases.
+
 ### Carried over from other projects
 
 ### 3. Expanded the task beyond what was asked

@@ -46,6 +46,8 @@ export interface Style {
   price: string
   tagline: string
   mark: string
+  /** Show the brand kit logo instead of the text corner mark. */
+  markLogo: boolean
   tilt: number
   scale: number
   droplets: boolean
@@ -75,7 +77,7 @@ export const FL = {
 export type FlavorKey = keyof typeof FL
 
 const BASE = {
-  brand: 'Fizzo', h2: 'Fizzo', font: 'Anton', cur: '₱', price: '35.00', tagline: 'Ice cold. Locally made.', mark: 'FZ',
+  brand: 'Fizzo', h2: 'Fizzo', font: 'Anton', cur: '₱', price: '35.00', tagline: 'Ice cold. Locally made.', mark: 'FZ', markLogo: false,
   tilt: -10, scale: 100, droplets: true, mint: true, showSlices: true, showCorners: true, showBadge: true, blurCorners: true,
   ratio: '4:5', rmbg: false, tol: 30,
 } as const satisfies Partial<Style>

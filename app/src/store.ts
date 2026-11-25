@@ -1,14 +1,25 @@
 import { create } from 'zustand'
 import { defaultArrangement, type Arrangement, type Transform } from './engine/layout'
 import { defaultStyle, flavorFields, type FlavorKey, type Style } from './engine/presets'
+import type { BrandKit } from './engine/storage'
 
-/** Everything undo/redo restores. The photo is kept by reference, so snapshots stay cheap. */
-interface Snapshot { style: Style; arrangement: Arrangement; raw: HTMLImageElement | null }
+/** Everything undo/redo restores. Images are kept by reference, so snapshots stay cheap. */
+export interface Snapshot { style: Style; arrangement: Arrangement; raw: HTMLImageElement | null; logo: HTMLImageElement | null }
 
 interface PosterState extends Snapshot {
   selected: string | null
   past: Snapshot[]
   future: Snapshot[]
+  /** The saved design currently open, if any (not part of undo). */
+  current: { id: string; name: string } | null
+  kit: BrandKit | null
+  setLogo: (im: HTMLImageElement | null) => void
+  /** Applies brand kit fields (and its logo) as one undo step. */
+  applyKit: (patch: Partial<Style>, logo: HTMLImageElement | null) => void
+  /** Replaces the whole poster with a saved design, as one undo step. */
+  openDesign: (d: Snapshot, current: { id: string; name: string }) => void
+  setCurrent: (c: { id: string; name: string } | null) => void
+  setKit: (k: BrandKit | null) => void
   set: <K extends keyof Style>(k: K, v: Style[K]) => void
   applyFlavor: (k: FlavorKey) => void
   reset: () => void
@@ -28,7 +39,7 @@ const HISTORY_LIMIT = 100
 const MERGE_MS = 1000
 
 const flip = (m: Record<string, boolean>, id: string) => ({ ...m, [id]: !m[id] })
-const snap = (s: Snapshot): Snapshot => ({ style: s.style, arrangement: s.arrangement, raw: s.raw })
+const snap = (s: Snapshot): Snapshot => ({ style: s.style, arrangement: s.arrangement, raw: s.raw, logo: s.logo })
 
 export const usePoster = create<PosterState>(set => {
   let lastKey: string | null = null, lastAt = 0
@@ -52,9 +63,24 @@ export const usePoster = create<PosterState>(set => {
     style: defaultStyle(),
     arrangement: defaultArrangement(),
     raw: null,
+    logo: null,
     selected: null,
     past: [],
     future: [],
+    current: null,
+    kit: null,
+    setLogo: logo => change(null, s => (s.logo === logo ? null : { logo, style: { ...s.style, markLogo: !!logo } })),
+    applyKit: (patch, logo) => change(null, ({ style }) => {
+      const next = { ...style, ...patch }
+      if (patch.brand && style.h2.toUpperCase() === style.brand.toUpperCase()) next.h2 = patch.brand
+      return { style: next, logo }
+    }),
+    openDesign: (d, current) => {
+      change(null, () => d)
+      set({ current, selected: null })
+    },
+    setCurrent: current => set({ current }),
+    setKit: kit => set({ kit }),
     set: (k, v) => change(`style:${k}`, ({ style }) => {
       if (style[k] === v) return null
       const next = { ...style, [k]: v }
@@ -98,3 +124,6 @@ export const usePoster = create<PosterState>(set => {
     }),
   }
 })
+
+// Lets the local browser tests reach the live store; Vite drops this from production builds.
+if (import.meta.env.DEV) Object.assign(window, { __poster: usePoster })
