@@ -65,7 +65,7 @@ export function BrandKitPanel() {
 
   return (
     <section className="sec">
-      <h2>6. Brand kit</h2>
+      <h2>Brand kit</h2>
       <p className="msg">
         Save your brand once, then put it on any poster in one click: name, font, colours, tagline, currency, corner mark and logo.
         Flavor, photo and layout stay as they are.

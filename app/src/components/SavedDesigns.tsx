@@ -69,7 +69,7 @@ export function SavedDesigns({ thumbnail }: { thumbnail: () => Promise<Blob> }) 
 
   return (
     <section className="sec">
-      <h2>7. Saved designs</h2>
+      <h2>Saved designs</h2>
       <label htmlFor="design-name">{current ? 'Design name (editing a saved design)' : 'Design name'}</label>
       <input type="text" id="design-name" value={name} placeholder={`${brand} poster`} onChange={e => setName(e.target.value)} />
       <div className="bar">

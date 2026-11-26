@@ -5,7 +5,10 @@ import { addFontFile } from '../engine/fonts'
 import { readImageFile } from '../engine/product'
 import { usePoster } from '../store'
 import { BrandKitPanel } from './BrandKitPanel'
+import { ExploreLayouts } from './ExploreLayouts'
+import { ExportPanel } from './ExportPanel'
 import { ReferencePanel } from './ReferencePanel'
+import { loadStep, saveStep, StepNav, Steps, type StepKey } from './Steps'
 import { SavedDesigns } from './SavedDesigns'
 
 type KeysOf<V> = { [K in keyof Style]: Style[K] extends V ? K : never }[keyof Style]
@@ -92,7 +95,13 @@ function Accents() {
   )
 }
 
-export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
+export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob>; product: HTMLCanvasElement | null }) {
+  const [step, setStep] = useState<StepKey>(loadStep)
+  const go = (s: StepKey) => {
+    setStep(s)
+    saveStep(s)
+    document.querySelector('.ctl')?.scrollTo({ top: 0 })
+  }
   const flavor = usePoster(s => s.style.flavor), applyFlavor = usePoster(s => s.applyFlavor)
   const palette = usePoster(s => s.kit?.palette), layout = usePoster(s => s.style.layout)
   usePoster(s => s.fontNames) // re-render the font menus when a font is uploaded
@@ -157,10 +166,16 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
 
   return (
     <div className="ctl">
-      <ReferencePanel />
+      <Steps step={step} onStep={go} />
 
+      <div hidden={step !== 'reference'}>
+        <ReferencePanel />
+        <StepNav step={step} onStep={go} />
+      </div>
+
+      <div hidden={step !== 'product'}>
       <section className="sec">
-        <h2>2. Your product</h2>
+        <h2>Your product</h2>
         <div className="bar top">
           <label className="file">Upload product photo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onProduct} /></label>
           {raw && <button className="pri" onClick={cutOut} disabled={cutBusy}>{cutBusy ? 'Removing background…' : 'Remove background (AI)'}</button>}
@@ -173,9 +188,17 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
         {raw && <ProductColour />}
         <div className="row"><Text k="brand" label="Brand name" /><Text k="flavorName" label="Flavor label (on can)" /></div>
       </section>
+      <StepNav step={step} onStep={go} />
+      </div>
 
+      <div hidden={step !== 'explore'}>
+        <ExploreLayouts product={product} />
+        <StepNav step={step} onStep={go} />
+      </div>
+
+      <div hidden={step !== 'design'}>
       <section className="sec">
-        <h2>3. Flavor and colors</h2>
+        <h2>Colours and garnish</h2>
         <label htmlFor="flavor">Flavor preset</label>
         <select id="flavor" value={flavor} onChange={e => applyFlavor(e.target.value as FlavorKey)}>
           {Object.keys(FL).map(k => <option key={k} value={k}>{FL[k as FlavorKey].n}</option>)}
@@ -192,7 +215,7 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
       </section>
 
       <section className="sec">
-        <h2>4. Text</h2>
+        <h2>Text</h2>
         <div className="row"><Text k="h1" label="Headline line 1" /><Text k="h2" label="Headline line 2" /></div>
         <div className="row">
           <Pick k="font" label="Headline font" options={fontOptions} name={k => k} />
@@ -208,7 +231,7 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
       </section>
 
       <section className="sec">
-        <h2>5. Layout and effects</h2>
+        <h2>Layout and effects</h2>
         <Pick k="layout" label="Layout" options={LAYOUTS} name={k => LAYOUTS[k].name} />
         <p className="hint">{LAYOUTS[layout].desc[0].toUpperCase() + LAYOUTS[layout].desc.slice(1)}.</p>
         <div className="row">
@@ -230,9 +253,15 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
         <Accents />
         <div className="bar"><button onClick={reset}>Reset to reference style</button></div>
       </section>
-
       <BrandKitPanel />
-      <SavedDesigns thumbnail={thumbnail} />
+      <StepNav step={step} onStep={go} />
+      </div>
+
+      <div hidden={step !== 'export'}>
+        <ExportPanel product={product} />
+        <SavedDesigns thumbnail={thumbnail} />
+        <StepNav step={step} onStep={go} />
+      </div>
     </div>
   )
 }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Controls } from './components/Controls'
-import { ExploreLayouts } from './components/ExploreLayouts'
 import { LayersPanel } from './components/LayersPanel'
 import { PosterStage } from './components/PosterStage'
 import { arrange, buildPoster, clearDrawCache, OUTPUT_W, RES } from './engine/layout'
 import { loadSavedFonts } from './engine/fonts'
+import { exportFiles, saveFiles } from './engine/export'
 import { adjustProduct, isNeutral } from './engine/adjust'
 import { fontSpec, RATIOS, type Ratio } from './engine/presets'
 import { processProduct } from './engine/product'
@@ -104,14 +104,13 @@ export default function App() {
   }
   const thumbnail = () => render(240, 'image/jpeg', .8)
 
+  // Quick download of the poster as shown (PNG, current size). The Export step offers JPG/PDF and several sizes.
   const download = async () => {
     try {
-      const blob = await render(OUTPUT_W, 'image/png')
-      const name = `${style.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'poster'}-${style.flavor}.png`
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob); a.download = name; a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-      setMsg(`Saved as ${name}`)
+      const files = await exportFiles({ style, product: shown, logo, extras, arrangement, ratios: [style.ratio], format: 'png', width: OUTPUT_W })
+      await saveFiles(files)
+      setMsg(`Saved as ${files[0].name}`)
+      setTimeout(() => setMsg(''), 5000)
     } catch (e) {
       setMsg(`Download failed: ${e instanceof Error ? e.message : String(e)}`)
     }
@@ -135,10 +134,9 @@ export default function App() {
             </select>
           </div>
           <p className="msg" role="status">{[msg, ...poster.errors].filter(Boolean).join(' · ')}</p>
-          <ExploreLayouts product={shown} />
           <LayersPanel placed={placed} />
         </section>
-        <Controls thumbnail={thumbnail} />
+        <Controls thumbnail={thumbnail} product={shown} />
       </main>
     </>
   )

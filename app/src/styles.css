@@ -97,3 +97,16 @@ progress.dl { width: 100%; height: 10px; margin-top: 10px; accent-color: var(--a
   .ctl, .stage { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
   .stage { position: static }
 }
+.steps { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-bottom: 6px; margin-bottom: 8px }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px }
+.steps button { width: 100%; flex-direction: column; gap: 2px; padding: 6px 2px; min-height: 52px; font-size: 13px; border-radius: 8px }
+.steps .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); font-size: 12px }
+.steps button.done .num { background: color-mix(in srgb, var(--acc) 30%, transparent); border-color: transparent }
+.steps button.on { border-color: var(--acc); color: var(--ink) }
+.steps button.on .num { background: var(--acc); color: var(--accInk); border-color: var(--acc) }
+.steps .hint { margin: 6px 2px 0 }
+.stepnav { display: flex; justify-content: space-between; gap: 10px; margin: 4px 0 14px }
+.seg { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; width: max-content; max-width: 100% }
+.seg button { border: 0; border-radius: 0; min-width: 72px }
+.seg button.on { background: var(--acc); color: var(--accInk) }
+.export .chk .val { margin-left: 4px; color: var(--mute); font-size: 13px }

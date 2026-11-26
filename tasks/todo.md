@@ -18,8 +18,10 @@
 - [x] S7: Flexible design engine (general layer types; soda poster rebuilt as the first design)
 - [x] S8: Layout library (~8) + decoration library + bigger font set + custom font + extra image upload
 - [x] S9: Claude builds a full design from the reference + "Explore" 3–4 variations (Color Thief + manual layout without a key)
-- [ ] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
-- [ ] S11: Deploy to Vercel
+- [x] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
+- [ ] S10b: Text effects (outline, shadow, glow, gradient text). In the original plan §2; not built in S7/S8 as the re-plan claimed.
+- [ ] S10c: Share a design as a file (export / open). In the original plan §2 ("designs can be shared as a file").
+- [ ] S11: Deploy to Vercel. ON HOLD until the user says go.
 
 ## Later (plan §10)
 - v2 photo editing:
@@ -86,6 +88,21 @@
 - All earlier tests still pass: S2 15, S3 17, S4 19, kit 10, sharpness 2.
 - Not yet tested against the real Claude API: needs the user's key (costs a few cents).
 
+### S10 (Nov 26): done
+- **Guided steps** (`components/Steps.tsx`): 1 Reference · 2 Product · 3 Explore · 4 Design · 5 Export.
+  - Tabs stay pinned at the top of the controls; each step shows only its panels (others hidden, not unmounted).
+  - Back/Next at the end of each step.
+  - The open step is remembered per browser (`localStorage`, wrapped in try/catch).
+  - Section headings lost their numbers; Explore moved from under the poster into step 3.
+- **Export** (`engine/export.ts` + `components/ExportPanel.tsx`):
+  - `renderPoster()` draws any size off-screen at the 2× resolution, then scales down. The user's moves and layer edits carry over to every size.
+  - PNG/JPG: one file per size (`brand-layout-4x5.png`), saved one after another.
+  - PDF: one file, a page per size (jsPDF 4.2.1, MIT, lazy-loaded).
+  - Large option = 2160 px wide. JPG/PDF get a white base (no transparency).
+  - The quick "Download PNG" under the poster uses the same renderer; its message clears after 5 s (fixes the old stale "Saved as…").
+- Verified: S10 test 18/18 (steps, remembered step, 1 and 3 sizes, JPG smaller, 3-page PDF at the correct page sizes, 2160×2700 large, download matches the preview within 0.65% of pixels, phone width).
+  - All earlier tests updated for the step layout (they open the step they need first) and pass.
+
 ### Product recolour (Nov 26): done (user request, between S6 and S10)
 - `engine/adjust.ts`: `adjustProduct()` recolours the prepared product photo; the original is never changed.
   - **Colorize** maps the product's own 2nd–98th percentile brightness range onto the chosen colour (deep shade → colour → light tint), so white products take the colour and keep their shading.
@@ -142,7 +159,11 @@
   - `document.fonts.check()` reports fonts as ready before they download, so the app always calls `fonts.load()`.
 
 ## Next session
-- Next: S10 guided flow + export, plus the "pro panels" idea (layer thumbnails, opacity, blend modes, History list, Swatches) if the user confirms. Then S11 deploy.
+- **S11 deploy is ON HOLD (user, Nov 26): "this is not done yet, do not publish it yet."** Don't deploy or publish until the user explicitly says so. The user does have a Vercel account.
+- When S11 is approved: deploy to Vercel.
+  - Add `vercel.json` with a Content-Security-Policy allowing api.anthropic.com, huggingface.co (+ its CDN) and Google Fonts.
+  - Remove the dev-only test hook (Vite drops it automatically) and check there's no `console.log`.
+- Pro panels (layer thumbnails, opacity, blend modes, History list, Swatches): still an open option.
 - The user should test AI background removal on their real sneaker photo.
 - Try Extract style again with the real key: Claude now also picks the layout and the alternatives (S9).
 - Extract style was verified with the user's real key on Nov 26 (torn-paper citrus reference → "Torn Paper Citrus Reveal").

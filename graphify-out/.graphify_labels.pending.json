@@ -2,12 +2,12 @@
   "0": "CLAUDE.md - Vibe Coding Mastery Framework",
   "2": "render",
   "4": "presets.ts",
-  "10": "applyAI() validate and apply extracted style",
-  "11": "storage.ts",
-  "12": "Controls.tsx",
+  "10": "fonts.ts",
+  "11": "Controls.tsx",
+  "12": "presets.ts",
   "13": "Recipe JSON Schema (template contract)",
-  "14": "Architecture Rules",
+  "14": "Poster Style Copier - Generator Plan",
   "15": "Generator Features (layers, undo/redo, brand kit, multi-size, templates, export)",
-  "16": "Poster Style Copier - Generator Plan",
+  "16": "CLAUDE.md - Vibe Coding Mastery Framework",
   "18": "mix"
 }

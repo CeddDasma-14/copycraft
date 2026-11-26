@@ -73,7 +73,7 @@ export function ReferencePanel() {
 
   return (
     <section className="sec">
-      <h2>1. Reference style</h2>
+      <h2>Reference style</h2>
       <p className="msg">
         Upload a poster you like. Its colours are copied instantly and for free. Claude can also read its whole style
         (optional, uses your own API key).

@@ -343,4 +343,8 @@ Each stage is built, shown and tested before the next one starts. The Nov 25 roa
 | S20 | Optional AI-painted backgrounds behind the real product (option C; needs a paid image service) |
 | S21+ | More layouts and sizes: social carousel, YouTube thumbnail 16:9, sale banners, menu board, event flyer |
 
-The old category templates (social post, promo banner, thumbnail, menu, flyer…) become layouts and sizes in the S8 library instead of separate builds. Text and layer effects moved from the old S12 into S7/S8. Generative Fill / Expand and copying a reference's actual artwork stay out (they need AI rendering; see §5).
+The old category templates (social post, promo banner, thumbnail, menu, flyer…) become layouts and sizes in the S8 library instead of separate builds.
+
+**Still open from the original v1 feature list (§2), found in the Nov 26 review of the plan PDF:**
+- **S10b, text effects:** outline, shadow, glow and gradient text for headlines. They were meant to move into S7/S8 but were not built.
+- **S10c, share a design as a file:** export a design file and open it on another device or from a friend. Generative Fill / Expand and copying a reference's actual artwork stay out (they need AI rendering; see §5).

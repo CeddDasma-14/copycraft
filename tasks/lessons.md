@@ -6,6 +6,10 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 6. Wrote in the plan that a feature had moved into a stage, then never built it
+**Mistake:** The Nov 26 re-plan said "text and layer effects moved into S7/S8", but S7/S8 shipped without them. "Share designs as a file" from the original plan was dropped without a stage. Both surfaced only when the user asked what's left.
+**Rule:** When re-planning, every feature from the old plan must land in a specific stage's checklist, not in a note. Before marking a stage done, re-read its plan row and tick each promised item.
+
 ### 5. Trusted a browser API and a test environment without checking them
 **Mistake:** `document.fonts.check()` said a font was ready when it hadn't downloaded, so Bebas Neue silently fell back to another font. Headless Chrome's GPU canvas also garbled small text, which looked like an app bug.
 **Rule:**
