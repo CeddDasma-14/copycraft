@@ -1,17 +1,17 @@
 # Graph Report - Media Copier Generator  (2026-11-26)
 
 ## Corpus Check
-- 43 files · ~34,486 words
+- 45 files · ~36,941 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
 
 ## Summary
-- 457 nodes · 1257 edges · 18 communities (17 shown, 1 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 123 edges (avg confidence: 0.86)
+- 482 nodes · 1364 edges · 18 communities (17 shown, 1 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 123 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `191ce854`
+- Built from commit: `56cc450a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - Plan & Category Roadmap
 - Fizzo Output Poster
 - Fonts
-- fonts.ts
+- designfile.ts
 - Controls.tsx
 - presets.ts
 - Recipe JSON Schema (template contract)
@@ -36,16 +36,16 @@
 - mix
 
 ## God Nodes (most connected - your core abstractions)
-1. `makeCanvas()` - 34 edges
-2. `ctx()` - 33 edges
-3. `usePoster` - 33 edges
-4. `Controls()` - 23 edges
-5. `mix()` - 21 edges
-6. `Builder` - 21 edges
-7. `Style` - 19 edges
+1. `makeCanvas()` - 38 edges
+2. `ctx()` - 37 edges
+3. `usePoster` - 34 edges
+4. `Controls()` - 24 edges
+5. `Style` - 22 edges
+6. `mix()` - 21 edges
+7. `Builder` - 21 edges
 8. `App()` - 16 edges
-9. `diagonal()` - 16 edges
-10. `ReferencePanel()` - 15 edges
+9. `SavedDesigns()` - 16 edges
+10. `diagonal()` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Windows Encoding Rule (no PowerShell edits)` --semantically_similar_to--> `Lesson: PowerShell Corrupted Peso/Emoji`  [INFERRED] [semantically similar]
@@ -78,20 +78,20 @@ Cohesion: 0.27
 Nodes (4): Poster Style Copier - Development Guide, Obsidian Vault (Poster Style Copier hub), Lessons Learned, Todo: Poster Style Copier
 
 ### Community 1 - "Security & Browser-Only"
-Cohesion: 0.06
-Nodes (41): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1, react-konva@19.3.2 (+33 more)
+Cohesion: 0.05
+Nodes (44): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1 (+36 more)
 
 ### Community 2 - "render"
 Cohesion: 0.07
 Nodes (34): applyAI() validate and apply extracted style, applyFlavor(), BASE (default settings), berry(), can() sample can drawing, citrus(), window.claude.use init (downloads, sample), cluster() (+26 more)
 
 ### Community 3 - "Prototype Settings & Style Apply"
-Cohesion: 0.10
-Nodes (47): CutoutPhase, getWorker(), removeBackground(), can(), drops(), productCanvas(), burstPath(), fruitPattern() (+39 more)
+Cohesion: 0.09
+Nodes (51): adjustProduct(), hueSatMatrix(), NEUTRAL_ADJUST, ProductAdjust, CutoutPhase, getWorker(), removeBackground(), can() (+43 more)
 
 ### Community 4 - "presets.ts"
-Cohesion: 0.09
-Nodes (35): konva@10.9.1, App(), UI_FONTS, FORMATS, Editing, FIELD_LABEL, PosterStage(), Props (+27 more)
+Cohesion: 0.06
+Nodes (68): konva@10.9.1, App(), UI_FONTS, KEYS, ExportPanel(), FORMATS, Editing, FIELD_LABEL (+60 more)
 
 ### Community 5 - "In-Browser AI Editing Tools"
 Cohesion: 0.27
@@ -109,17 +109,17 @@ Nodes (14): compilerOptions, isolatedModules, jsx, lib, module, moduleResolution
 Cohesion: 0.33
 Nodes (9): Fizzo Lemon-Lime Soda Can, Lime Wedges, Mint Leaves and Blurred Lemon Slices, Green / Navy / Off-White Palette, FIZZO Brand Logo, FRESH FIZZO Background Headline, Lemon-Lime Flavor, Fizzo Lemon-Lime Promotional Poster, PHP 35.00 Price Badge (+1 more)
 
-### Community 10 - "fonts.ts"
-Cohesion: 0.25
-Nodes (10): idb-keyval@6.3.0, addFontFile(), db, isFont(), loadSavedFonts(), nameFor(), register(), SavedFont (+2 more)
+### Community 10 - "designfile.ts"
+Cohesion: 0.14
+Nodes (32): errText(), SavedDesigns(), when(), CHOICES, clamp(), isHex(), isId(), makeDesignFile() (+24 more)
 
 ### Community 11 - "Controls.tsx"
-Cohesion: 0.07
-Nodes (66): BrandKitPanel(), errText(), Accents(), CASES, Check(), Color(), Controls(), KeysOf (+58 more)
+Cohesion: 0.11
+Nodes (39): BrandKitPanel(), errText(), Accents(), CASES, Check(), Color(), Controls(), FX_OFF (+31 more)
 
 ### Community 12 - "presets.ts"
-Cohesion: 0.08
-Nodes (40): hex(), explain(), extractStyle(), layoutList, prompt(), toJpegBase64(), AccentKey, ACCENTS (+32 more)
+Cohesion: 0.10
+Nodes (28): hex(), explain(), extractStyle(), layoutList, prompt(), toJpegBase64(), AccentKey, ACCENTS (+20 more)
 
 ### Community 13 - "Recipe JSON Schema (template contract)"
 Cohesion: 0.20
@@ -146,25 +146,25 @@ Nodes (18): texture(), mix(), diagonal(), frame(), hero(), minimal(), productHei
   fizzo-lemonlime copy.png · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **19 isolated node(s):** `Obsidian Vault (Poster Style Copier hub)`, `BASE (default settings)`, `trim() alpha bounding-box crop`, `Download PNG handler`, `Category 2: Photo Style Copier` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 81 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 isolated node(s):** `Obsidian Vault (Poster Style Copier hub)`, `Category 2: Photo Style Copier`, `polotno-studio (editor reference)`, `Later Server / AI Rendering Repos (rembg, IOPaint, IP-Adapter, InstantStyle, IC-Light)`, `Poster Generation Research (CreatiPoster, PosterOmni, PosterCraft, PosterVerse)` (+14 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 85 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Controls.tsx` to `Security & Browser-Only`, `presets.ts`?**
+- **Why does `react` connect `Controls.tsx` to `Security & Browser-Only`, `designfile.ts`, `presets.ts`?**
   _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **What connects `Obsidian Vault (Poster Style Copier hub)`, `BASE (default settings)`, `trim() alpha bounding-box crop` to the rest of the system?**
+- **What connects `Obsidian Vault (Poster Style Copier hub)`, `Category 2: Photo Style Copier`, `polotno-studio (editor reference)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Security & Browser-Only` be split into smaller, more focused modules?**
-  _Cohesion score 0.05990338164251208 - nodes in this community are weakly interconnected._
-- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `mix`, `Controls.tsx`, `presets.ts`, `presets.ts`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _Cohesion score 0.05333333333333334 - nodes in this community are weakly interconnected._
+- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `mix`, `designfile.ts`, `presets.ts`, `presets.ts`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `render` be split into smaller, more focused modules?**
   _Cohesion score 0.07207207207207207 - nodes in this community are weakly interconnected._
-- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `mix`, `Controls.tsx`, `presets.ts`, `presets.ts`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `mix`, `designfile.ts`, `presets.ts`, `presets.ts`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

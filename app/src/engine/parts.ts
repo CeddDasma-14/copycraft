@@ -3,6 +3,7 @@ import { productCanvas } from './draw/can'
 import { burstPath, fruitPattern, podium, sparkle, texture, tornStrip } from './draw/decor'
 import { blurCanvas, fruitCanvas, type FruitMode } from './draw/fruit'
 import { mintCanvas } from './draw/mint'
+import { applyTextFx, fxReach, hasFx } from './draw/textfx'
 import { circ, ctx, fitText, fnt, makeCanvas, mix, rng, rr, type Ctx } from './draw/util'
 import type { FruitKey } from './presets'
 
@@ -137,11 +138,13 @@ export class Builder {
     const { S } = this, text = S[field]
     this.add(name, () => {
       if (!String(text || '').trim()) return null
-      const pad = 8, upper = S.headCase === 'upper'
-      const cv = cached(`head|${box.w}|${box.h}|${text}|${color}|${S.font}|${mode}|${align}|${upper}`, () => {
+      // Effects (outline, shadow, glow, gradient) need room around the letters; with none, this is the plain headline.
+      const fx = hasFx(S), pad = 8 + (fx ? fxReach(S, this.u) : 0), upper = S.headCase === 'upper'
+      const fxKey = fx ? [S.fxOutline, S.fxOutlineColor, S.fxShadow, S.fxShadowColor, S.fxGlow, S.fxGlowColor, S.fxGradient, S.fxGradColor].join(',') : ''
+      const cv = cached(`head|${box.w}|${box.h}|${text}|${color}|${S.font}|${mode}|${align}|${upper}|${fxKey}`, () => {
         const cv = makeCanvas(box.w + pad * 2, box.h + pad * 2)
         fitText(ctx(cv), text, pad, pad, box.w, box.h, color, S.font, mode === 'fit', upper, align)
-        return cv
+        return fx ? applyTextFx(cv, S, this.u, pad, pad + box.h, color) : cv
       })
       if (rotation) return centered(id, name, cv, box.x + box.w / 2, box.y + box.h / 2, rotation, undefined, field)
       return { id, name, image: cv, x: box.x - pad, y: box.y - pad, offsetX: 0, offsetY: 0, rotation: 0, field }

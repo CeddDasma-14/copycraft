@@ -57,6 +57,7 @@ export const BG_STYLES = { radial: 'Soft glow', linear: 'Gradient', solid: 'Soli
 export const TEXTURES = { none: 'None', paper: 'Paper', grain: 'Film grain', dots: 'Halftone dots', lines: 'Fine lines' } as const
 export const SHADOWS = { soft: 'Soft drop shadow', long: 'Long shadow', floor: 'Floor shadow', none: 'No shadow' } as const
 export const BADGES = { circle: 'Circle', burst: 'Starburst', tag: 'Tag' } as const
+export const TEXT_SHADOWS = { none: 'None', soft: 'Soft', hard: 'Hard (offset)', long: 'Long (3D)' } as const
 export const ACCENTS = { sparkles: 'Sparkles', dots: 'Dot pattern', rings: 'Rings', confetti: 'Confetti' } as const
 export type AccentKey = keyof typeof ACCENTS
 
@@ -123,6 +124,15 @@ export interface Style {
   ratio: Ratio
   rmbg: boolean
   tol: number
+  /** Headline effects. Sizes are in pixels at 1080 width; 0 = off. */
+  fxOutline: number
+  fxOutlineColor: string
+  fxShadow: keyof typeof TEXT_SHADOWS
+  fxShadowColor: string
+  fxGlow: number
+  fxGlowColor: string
+  fxGradient: boolean
+  fxGradColor: string
   /** Product photo colour: colorize on/off, colour, strength (0–100), hue (±180°), saturation, brightness, contrast (±100). */
   pColorOn: boolean
   pColor: string
@@ -158,6 +168,8 @@ const BASE = {
   bodyFont: 'Inter', headCase: 'upper', layout: 'hero', bg2: '#ffffff', bgStyle: 'radial', texture: 'none',
   productShadow: 'soft', badgeShape: 'circle',
   pColorOn: false, pColor: '#d6334a', pStrength: 85, pHue: 0, pSat: 0, pBright: 0, pContrast: 0,
+  fxOutline: 0, fxOutlineColor: '#ffffff', fxShadow: 'none', fxShadowColor: '#000000', fxGlow: 0, fxGlowColor: '#ffffff',
+  fxGradient: false, fxGradColor: '#f39c1f',
 } as const satisfies Partial<Style>
 
 export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'> {

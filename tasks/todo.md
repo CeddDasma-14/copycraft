@@ -19,8 +19,8 @@
 - [x] S8: Layout library (~8) + decoration library + bigger font set + custom font + extra image upload
 - [x] S9: Claude builds a full design from the reference + "Explore" 3–4 variations (Color Thief + manual layout without a key)
 - [x] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
-- [ ] S10b: Text effects (outline, shadow, glow, gradient text). In the original plan §2; not built in S7/S8 as the re-plan claimed.
-- [ ] S10c: Share a design as a file (export / open). In the original plan §2 ("designs can be shared as a file").
+- [x] S10b: Text effects (outline, shadow, glow, gradient text). In the original plan §2.
+- [x] S10c: Share a design as a file (export / open). In the original plan §2.
 - [ ] S11: Deploy to Vercel. ON HOLD until the user says go.
 
 ## Later (plan §10)
@@ -88,6 +88,18 @@
 - All earlier tests still pass: S2 15, S3 17, S4 19, kit 10, sharpness 2.
 - Not yet tested against the real Claude API: needs the user's key (costs a few cents).
 
+### S10b + S10c (Nov 26): done
+- **S10b headline effects** (`engine/draw/textfx.ts`; Design → Text → Headline effects): outline (width + colour), shadow (soft/hard/long 3D + colour), glow (size + colour), gradient (to a colour), "Remove effects".
+  - Drawn around the letter shapes after stretching, so the outline is even on condensed text.
+  - With every effect off, the headline is pixel-identical to before.
+  - The outline uses a fixed 36 stamps: 20–60 ms per change with GPU canvas (about 300 ms in software-only canvas).
+- **S10c share a design as a file** (`engine/designfile.ts`; Export step → Saved designs → "Download design file" / "Open design file"):
+  - One `.poster.json` holding style, arrangement, photo, logo and added images.
+  - Opening is fully sanitized: known keys only, allowed choices, hex colours, clamped numbers, short strings, valid layer ids, images re-checked like uploads, ≤ 20 extras.
+  - Missing custom fonts are reported. Opening is one undo step and is not auto-saved.
+- Verified: effects test 9/9 (plus a speed check that passes with GPU canvas); share test 12/12, including a fresh second browser profile, a tampered file and a non-design file. All earlier suites pass; build OK; audit 0.
+- Note: two earlier reports overstated check counts (recolour said 13, really 11; S10 said 18, really 17). Counts now come from the test output.
+
 ### S10 (Nov 26): done
 - **Guided steps** (`components/Steps.tsx`): 1 Reference · 2 Product · 3 Explore · 4 Design · 5 Export.
   - Tabs stay pinned at the top of the controls; each step shows only its panels (others hidden, not unmounted).
@@ -100,7 +112,7 @@
   - PDF: one file, a page per size (jsPDF 4.2.1, MIT, lazy-loaded).
   - Large option = 2160 px wide. JPG/PDF get a white base (no transparency).
   - The quick "Download PNG" under the poster uses the same renderer; its message clears after 5 s (fixes the old stale "Saved as…").
-- Verified: S10 test 18/18 (steps, remembered step, 1 and 3 sizes, JPG smaller, 3-page PDF at the correct page sizes, 2160×2700 large, download matches the preview within 0.65% of pixels, phone width).
+- Verified: S10 test 17/17 (steps, remembered step, 1 and 3 sizes, JPG smaller, 3-page PDF at the correct page sizes, 2160×2700 large, download matches the preview within 0.65% of pixels, phone width).
   - All earlier tests updated for the step layout (they open the step they need first) and pass.
 
 ### Product recolour (Nov 26): done (user request, between S6 and S10)

@@ -110,3 +110,4 @@ progress.dl { width: 100%; height: 10px; margin-top: 10px; accent-color: var(--a
 .seg button { border: 0; border-radius: 0; min-width: 72px }
 .seg button.on { background: var(--acc); color: var(--accInk) }
 .export .chk .val { margin-left: 4px; color: var(--mute); font-size: 13px }
+.chk-cell { display: flex; align-items: flex-end; padding-bottom: 2px }

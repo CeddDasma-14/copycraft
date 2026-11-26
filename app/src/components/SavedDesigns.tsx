@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
+import { makeDesignFile, readDesignFile } from '../engine/designfile'
+import { saveFiles } from '../engine/export'
 import {
   blobToDataURL, blobToImage, getDesign, imageToBlob, listDesigns, putDesign, removeDesign, type DesignMeta, type SavedDesign,
 } from '../engine/storage'
@@ -59,6 +61,29 @@ export function SavedDesigns({ thumbnail }: { thumbnail: () => Promise<Blob> }) 
     return `Made "${n}".`
   })
 
+  /** The whole poster as one file, to send to someone or open on another device. */
+  const shareFile = () => run(async () => {
+    const s = usePoster.getState()
+    const f = await makeDesignFile(s, name.trim() || current?.name || `${s.style.brand} poster`)
+    await saveFiles([f])
+    return `Saved ${f.name}. Send it to anyone; they open it with "Open design file".`
+  })
+
+  const openFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    run(async () => {
+      const r = await readDesignFile(f)
+      openDesign(r.design, { id: '', name: r.name })
+      setCurrent(null)
+      const fonts = r.missingFonts.length
+        ? ` It uses ${r.missingFonts.join(' and ')}, which isn't on this device, so a standard font is shown. Upload it in Design → Text.`
+        : ''
+      return `Opened "${r.name}". Press Save design to keep it in this browser. Undo goes back to what you had.${fonts}`
+    })
+  }
+
   const remove = (m: DesignMeta) => run(async () => {
     if (!window.confirm(`Delete "${m.name}"? This can't be undone.`)) return ''
     await removeDesign(m.id)
@@ -78,6 +103,12 @@ export function SavedDesigns({ thumbnail }: { thumbnail: () => Promise<Blob> }) 
         {current && <button onClick={() => setCurrent(null)} disabled={busy}>Close</button>}
       </div>
       <p className="msg" role="status">{msg || 'Designs are saved in this browser only.'}</p>
+      <label className="sub">Share as a file</label>
+      <div className="bar top">
+        <button onClick={shareFile} disabled={busy}>Download design file</button>
+        <label className="file">Open design file<input type="file" accept=".json,application/json" onChange={openFile} /></label>
+      </div>
+      <p className="hint">One file with everything (style, layers, photo, logo, images), to send to a friend or open on another device.</p>
       {list.length > 0 && (
         <ul className="designs">
           {list.map(m => (

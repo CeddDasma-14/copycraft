@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { ACCENTS, allFontNames, BADGES, BG_STYLES, FL, FR, LAYOUTS, SHADOWS, TEXTURES, type AccentKey, type FlavorKey, type FruitKey, type Style } from '../engine/presets'
+import { ACCENTS, allFontNames, BADGES, BG_STYLES, FL, FR, LAYOUTS, SHADOWS, TEXT_SHADOWS, TEXTURES, type AccentKey, type FlavorKey, type FruitKey, type Style } from '../engine/presets'
 import { NEUTRAL_ADJUST } from '../engine/adjust'
 import { addFontFile } from '../engine/fonts'
 import { readImageFile } from '../engine/product'
@@ -78,6 +78,35 @@ function ProductColour() {
       <Range k="pBright" label="Brightness" min={-100} max={100} unit="" />
       <Range k="pContrast" label="Contrast" min={-100} max={100} unit="" />
       <div className="bar"><button onClick={() => patchStyle(NEUTRAL_ADJUST)}>Reset product colour</button></div>
+    </div>
+  )
+}
+
+const FX_OFF = { fxOutline: 0, fxShadow: 'none', fxGlow: 0, fxGradient: false } as const
+
+/** Headline effects: outline, shadow, glow and gradient (each undoable). */
+function TextEffects() {
+  const patchStyle = usePoster(s => s.patchStyle)
+  return (
+    <div className="pcolour">
+      <label className="sub">Headline effects</label>
+      <div className="row">
+        <div><Range k="fxOutline" label="Outline" min={0} max={20} unit="" /></div>
+        <Color k="fxOutlineColor" label="Outline colour" />
+      </div>
+      <div className="row">
+        <Pick k="fxShadow" label="Shadow" options={TEXT_SHADOWS} name={k => TEXT_SHADOWS[k]} />
+        <Color k="fxShadowColor" label="Shadow colour" />
+      </div>
+      <div className="row">
+        <div><Range k="fxGlow" label="Glow" min={0} max={40} unit="" /></div>
+        <Color k="fxGlowColor" label="Glow colour" />
+      </div>
+      <div className="row">
+        <div className="chk-cell"><Check k="fxGradient" label="Gradient" /></div>
+        <Color k="fxGradColor" label="Gradient to" />
+      </div>
+      <div className="bar"><button onClick={() => patchStyle(FX_OFF)}>Remove effects</button></div>
     </div>
   )
 }
@@ -222,6 +251,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
           <Pick k="bodyFont" label="Small text font" options={fontOptions} name={k => k} />
         </div>
         <Pick k="headCase" label="Headline letters" options={CASES} name={k => CASES[k]} />
+        <TextEffects />
         <div className="bar">
           <label className="file">Upload font<input type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" onChange={onFont} /></label>
         </div>

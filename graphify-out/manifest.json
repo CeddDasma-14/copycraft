@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795687687.027933,
-    "seen": 1795687961.9999616,
-    "ast_hash": "c439b6cdc10e37591eb5a5555f4bac6c",
+    "mtime": 1795688478.8003159,
+    "seen": 1795688483.2762408,
+    "ast_hash": "5efd755f93ef9c7b8cf848244312c88a",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795687107.1449802,
-    "seen": 1795687401.0969214,
-    "ast_hash": "51025a7c1f87bbd6bbda7f413d92316d",
+    "mtime": 1795688029.1040199,
+    "seen": 1795688483.2762408,
+    "ast_hash": "7c30f8713f78c0a89b6c03ef28a33164",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/presets.ts": {
-    "mtime": 1795682369.7625566,
-    "seen": 1795682618.6680522,
-    "ast_hash": "2f6640a946097d0d391acabf2db44e5a",
+    "mtime": 1795688004.9408276,
+    "seen": 1795688483.2762408,
+    "ast_hash": "5e2dc88fb0d74797f904c7a61afc323b",
     "semantic_hash": ""
   },
   "app/src/engine/product.ts": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "app/src/components/SavedDesigns.tsx": {
-    "mtime": 1795687107.1459725,
-    "seen": 1795687401.0969214,
-    "ast_hash": "fb8023c9914d88f4e8ff49d221b23d09",
+    "mtime": 1795688186.9168286,
+    "seen": 1795688483.2762408,
+    "ast_hash": "19ea0239e38c87bd8928ee9d03ec5877",
     "semantic_hash": ""
   },
   "app/src/engine/storage.ts": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/parts.ts": {
-    "mtime": 1795680150.9817445,
-    "seen": 1795680766.9195266,
-    "ast_hash": "a07b6a559cb5faca50d745f2042bd7bb",
+    "mtime": 1795688014.9212213,
+    "seen": 1795688483.2762408,
+    "ast_hash": "a267979c799990081357c496b8800541",
     "semantic_hash": ""
   },
   "app/src/engine/thumb.ts": {
@@ -297,6 +297,18 @@
     "mtime": 1795687047.61661,
     "seen": 1795687401.0969214,
     "ast_hash": "0ed7d306e831fdec893a1abf4d4f1cb2",
+    "semantic_hash": ""
+  },
+  "app/src/engine/designfile.ts": {
+    "mtime": 1795688168.792005,
+    "seen": 1795688483.2762408,
+    "ast_hash": "0a27b282e90e594898480c91b9d7791f",
+    "semantic_hash": ""
+  },
+  "app/src/engine/draw/textfx.ts": {
+    "mtime": 1795688096.915904,
+    "seen": 1795688483.2762408,
+    "ast_hash": "c72034557d5bba059a1caf6e06c01f20",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
