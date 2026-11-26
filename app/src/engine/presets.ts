@@ -59,6 +59,9 @@ export interface Style {
   ratio: Ratio
   rmbg: boolean
   tol: number
+  /** The style recipe shown in section 1 (from the template, Color Thief or Claude). */
+  recipeTitle: string
+  recipe: string[]
 }
 
 type FlavorFields = 'bg' | 'head' | 'canTop' | 'canBot' | 'badge' | 'badgeText' | 'slice' | 'corner' | 'h1' | 'flavorName'
@@ -87,7 +90,8 @@ export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'>
   return { ...fields, flavor: k }
 }
 
-export const defaultStyle = (ratio: Ratio = '4:5'): Style => ({ ...BASE, ...flavorFields('lemonlime'), ratio })
+export const defaultStyle = (ratio: Ratio = '4:5'): Style =>
+  ({ ...BASE, ...flavorFields('lemonlime'), ratio, recipeTitle: RECIPE_TITLE, recipe: RECIPE })
 
 export const RECIPE_TITLE = 'Style recipe: fresh soda poster'
 export const RECIPE = [

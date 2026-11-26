@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent } from 'react'
-import { FL, FONTS, FR, RECIPE, RECIPE_TITLE, type FlavorKey, type FontKey, type FruitKey, type Style } from '../engine/presets'
+import { FL, FONTS, FR, type FlavorKey, type FontKey, type FruitKey, type Style } from '../engine/presets'
 import { readImageFile } from '../engine/product'
 import { usePoster } from '../store'
 import { BrandKitPanel } from './BrandKitPanel'
+import { ReferencePanel } from './ReferencePanel'
 import { SavedDesigns } from './SavedDesigns'
 
 type KeysOf<V> = { [K in keyof Style]: Style[K] extends V ? K : never }[keyof Style]
@@ -67,11 +68,7 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
 
   return (
     <div className="ctl">
-      <section className="sec">
-        <h2>1. Reference style</h2>
-        <strong className="rtitle">{RECIPE_TITLE}</strong>
-        <ul className="recipe">{RECIPE.map(t => <li key={t}>{t}</li>)}</ul>
-      </section>
+      <ReferencePanel />
 
       <section className="sec">
         <h2>2. Your product</h2>

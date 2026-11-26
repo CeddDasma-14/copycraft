@@ -10,6 +10,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "colorthief": "3.5.0",
     "idb-keyval": "6.3.0",
     "konva": "10.9.1",
     "react": "19.3.1",

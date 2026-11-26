@@ -12,27 +12,29 @@
 - [x] S2: Drag/resize/rotate, edit text in place, layers panel
 - [x] S3: Undo/redo history
 - [x] S4: Brand kit + template library (IndexedDB)
-- [ ] S5: Color Thief palette + optional "Extract style" (user's own key)
-- [ ] S6: Background removal (RMBG-1.4, lazy-loaded)
-- [ ] S7: Export PNG/JPG/PDF at 4:5, 1:1, 9:16
-- [ ] S8: Deploy to Vercel
+- [x] S5: Color Thief palette + optional "Extract style" (user's own key)
+**Re-planned Nov 26 (plan §1 Direction + §10):** a versatile poster maker. Any reference + any raw product; not one soda template. Flow: reference first → product → explore → edit.
+- [ ] S6: AI background removal for the product (RMBG-1.4, lazy-loaded)
+- [ ] S7: Flexible design engine (general layer types; soda poster rebuilt as the first design)
+- [ ] S8: Layout library (~8) + decoration library + bigger font set + custom font + extra image upload
+- [ ] S9: Claude builds a full design from the reference + "Explore" 3–4 variations (Color Thief + manual layout without a key)
+- [ ] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
+- [ ] S11: Deploy to Vercel
 
-## Later (roadmap locked Nov 25, plan §10)
+## Later (plan §10)
 - v2 photo editing:
-  - [ ] S9 Adjustments
-  - [ ] S10 Match Color
-  - [ ] S11 Photo style copier
-  - [ ] S12 Crop/perspective + text and layer effects
+  - [ ] S12 Adjustments
+  - [ ] S13 Match Color
+  - [ ] S14 Photo style copier
+  - [ ] S15 Crop/straighten/perspective
 - v3 AI tools:
-  - [ ] S13 Object select
-  - [ ] S14 Object removal + healing
-  - [ ] S15 Upscale
-  - [ ] S16 Depth blur
-- v4 categories:
-  - [ ] S17 Social post/carousel
-  - [ ] S18 Promo banner
-  - [ ] S19 YouTube thumbnail
-  - [ ] S20+ the rest
+  - [ ] S16 Object select
+  - [ ] S17 Object removal + healing
+  - [ ] S18 Upscale
+  - [ ] S19 Depth blur
+- v4 extras:
+  - [ ] S20 Optional AI backgrounds (paid image service)
+  - [ ] S21+ More layouts and sizes (carousel, 16:9 thumbnail, banners, menu, flyer)
 
 ## Review
 
@@ -65,9 +67,28 @@
   - Colour squares are clickable: pick one, then use it for background, headline, price badge, badge text, can top or can bottom (undoable), or copy its code.
   - Kit test 10/10.
 
+### S5 (Nov 26): done
+- `engine/recipe.ts`: the style recipe is the contract (plan §8).
+  - `sanitizeRecipe()` treats any reply as untrusted. It keeps only known fields: hex colours, listed fruits and fonts, booleans, tilt clamped to ±30, h1 ≤ 14 chars, ≤ 10 lines of ≤ 140 chars.
+  - `paletteToRecipe()` maps the reference palette: lightest → background, most vivid → headline and can, darkest → badge, contrast for badge text.
+- Section 1 (`ReferencePanel`):
+  - Upload a reference (real file-type check). Color Thief 3.5.0 (MIT) shows 8 clickable colours.
+  - "Use these colours" is one undo step. Optional Claude section below it.
+- `engine/extract.ts`, lazy-loaded (its own 371 KB chunk, only on click), using `@anthropic-ai/sdk` 1.8.0 (Apache-2.0):
+  - Request: `claude-opus-5-5`, effort `low`, `max_tokens` 4096, structured JSON output, server-side refusal fallback (`fallbacks: "default"`), image downscaled to ≤ 1024 px JPEG.
+  - Typed errors become plain messages (401, 403, 429, 5xx/529, offline, refusal, cut-off reply).
+  - Note: SDK 1.x sends the key as `Authorization: Bearer` (API version 2026-10-21), as designed.
+- `engine/apiKey.ts`: the key is kept in memory by default, or in localStorage with "Remember on this device". "Forget key" removes it. Format check before any request. Sent only to api.anthropic.com.
+- Shared `components/Swatches.tsx` (`SwatchPicker`, `ImageThumb`), now used by the brand kit too.
+- Style now carries `recipeTitle` + `recipe` lines, so a saved design keeps its recipe.
+- Verified in headless Chrome with a mocked Claude API: 22/22 checks. Covered: request headers and body, bad reply cleaned, 401/429/refusal messages, key remember/forget, SDK not loaded before click, phone width.
+- All earlier tests still pass: S2 15, S3 17, S4 19, kit 10, sharpness 2.
+- Not yet tested against the real Claude API: needs the user's key (costs a few cents).
+
 ## Next session
-- S5: Color Thief + optional Extract style.
-- Open question for the user: where do custom font uploads and extra image uploads go? (Suggested: fonts in S12, images in S7.)
+- S6: Background removal (RMBG-1.4 via Transformers.js, lazy-loaded).
+- Custom fonts + extra images: answered by the re-plan; both are in S8.
+- Extract style verified with the user's real key (Nov 26): a torn-paper citrus reference → "Torn Paper Citrus Reveal", correct recipe, colours, tilt 0, orange slices. It can't be drawn faithfully until S7–S9 (the only design is still the soda poster).
 
 ### S3 (Nov 25): done
 - `store.ts`: every change goes through `change()`, which saves a snapshot `{ style, arrangement, raw }` before applying it.

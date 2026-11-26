@@ -1,0 +1,122 @@
+import { useState, type ChangeEvent } from 'react'
+import { getPaletteSync } from 'colorthief'
+import { forgetKey, loadKey, looksLikeKey, saveKey } from '../engine/apiKey'
+import { readImageFile } from '../engine/product'
+import { paletteToRecipe, sanitizeRecipe } from '../engine/recipe'
+import { usePoster } from '../store'
+import { ImageThumb, SwatchPicker } from './Swatches'
+
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** Section 1: copy a reference poster's colours (Color Thief, free) or its whole style (Claude, optional). */
+export function ReferencePanel() {
+  const recipeTitle = usePoster(s => s.style.recipeTitle), recipe = usePoster(s => s.style.recipe)
+  const patchStyle = usePoster(s => s.patchStyle)
+  const [ref, setRef] = useState<HTMLImageElement | null>(null)
+  const [palette, setPalette] = useState<{ hex: string; share: number }[]>([])
+  const [key, setKey] = useState(loadKey)
+  const [keyInput, setKeyInput] = useState('')
+  const [remember, setRemember] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    try {
+      const im = await readImageFile(f)
+      const colors = getPaletteSync(im, { colorCount: 8 }) ?? []
+      setRef(im)
+      setPalette(colors.map(c => ({ hex: c.hex().toLowerCase(), share: c.proportion })).sort((a, b) => b.share - a.share))
+      setMsg(colors.length ? 'Colours found. Press "Use these colours", or click one to place it yourself.' : 'No colours could be read from that image.')
+    } catch (err) {
+      setMsg(errText(err))
+    }
+  }
+
+  const useColors = () => {
+    try {
+      patchStyle(paletteToRecipe(palette).style)
+      setMsg('Colours applied. Undo puts the old ones back.')
+    } catch (err) {
+      setMsg(errText(err))
+    }
+  }
+
+  const useKey = () => {
+    const k = keyInput.trim()
+    if (!looksLikeKey(k)) { setMsg('That does not look like an Anthropic API key (it starts with "sk-ant-").'); return }
+    saveKey(k, remember)
+    setKey(k); setKeyInput('')
+    setMsg(remember ? 'Key saved on this device.' : 'Key ready for this visit only.')
+  }
+
+  const forget = () => { forgetKey(); setKey(''); setMsg('Key removed from this browser.') }
+
+  const extract = async () => {
+    if (!ref || !key || busy) return
+    setBusy(true)
+    setMsg('Reading the style… this takes a few seconds.')
+    try {
+      const { extractStyle } = await import('../engine/extract')
+      const r = sanitizeRecipe(await extractStyle(key, ref, usePoster.getState().style.brand))
+      patchStyle(r.style)
+      setMsg(`Applied "${r.title ?? 'style from your reference'}". Undo puts the old look back.`)
+    } catch (err) {
+      setMsg(errText(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="sec">
+      <h2>1. Reference style</h2>
+      <p className="msg">
+        Upload a poster you like. Its colours are copied instantly and for free. Claude can also read its whole style
+        (optional, uses your own API key).
+      </p>
+      <div className="bar top">
+        {ref && <ImageThumb im={ref} label="Your reference" w={70} h={88} />}
+        <label className="file">{ref ? 'Change reference' : 'Upload reference'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onUpload} /></label>
+      </div>
+
+      {palette.length > 0 && (
+        <>
+          <label className="sub">Colours in your reference</label>
+          <SwatchPicker colors={palette.map(p => p.hex)} label="Reference colour" onMsg={setMsg} />
+          <div className="bar"><button className="pri" onClick={useColors}>Use these colours</button></div>
+        </>
+      )}
+
+      {ref && (
+        <div className="claude">
+          <label className="sub">Read the whole style with Claude (optional)</label>
+          {key ? (
+            <>
+              <div className="bar top">
+                <button className="pri" onClick={extract} disabled={busy}>{busy ? 'Reading the style…' : 'Extract style'}</button>
+                <button onClick={forget} disabled={busy}>Forget key</button>
+              </div>
+              <p className="hint">Uses Claude Opus 5.5 on your Anthropic account, about 2–5 US cents per press. The image goes only to Anthropic.</p>
+            </>
+          ) : (
+            <>
+              <label htmlFor="api-key">Your Anthropic API key</label>
+              <input type="password" id="api-key" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={keyInput}
+                onChange={e => setKeyInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') useKey() }} />
+              <label className="chk"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Remember on this device</label>
+              <div className="bar top"><button onClick={useKey} disabled={!keyInput.trim()}>Use this key</button></div>
+              <p className="hint">Your key stays in this browser and is sent only to Anthropic. Create one at console.anthropic.com.</p>
+            </>
+          )}
+        </div>
+      )}
+
+      <p className="msg" role="status">{msg}</p>
+      <strong className="rtitle">{recipeTitle}</strong>
+      <ul className="recipe">{recipe.map(t => <li key={t}>{t}</li>)}</ul>
+    </section>
+  )
+}

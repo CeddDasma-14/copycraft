@@ -1,26 +1,10 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { readImageFile } from '../engine/product'
 import { blobToImage, imageToBlob, loadKit, saveKit, type BrandKit } from '../engine/storage'
 import { usePoster } from '../store'
+import { ImageThumb, SwatchPicker } from './Swatches'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
-
-const COLOR_ROLES = [
-  ['bg', 'Background'], ['head', 'Headline'], ['badge', 'Price badge'], ['badgeText', 'Badge text'], ['canTop', 'Can top'], ['canBot', 'Can bottom'],
-] as const
-
-/** Draws the logo into a small canvas (its file address is released after loading, so an <img> can't show it). */
-function LogoThumb({ im }: { im: HTMLImageElement }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const c = ref.current?.getContext('2d')
-    if (!c || !ref.current) return
-    const cv = ref.current, s = Math.min(cv.width / im.naturalWidth, cv.height / im.naturalHeight)
-    c.clearRect(0, 0, cv.width, cv.height)
-    c.drawImage(im, (cv.width - im.naturalWidth * s) / 2, (cv.height - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s)
-  }, [im])
-  return <canvas ref={ref} className="logo-thumb" width={112} height={88} role="img" aria-label="Your logo" />
-}
 
 /** Save your brand once (name, font, colours, text, logo) and apply it to any design. */
 export function BrandKitPanel() {
@@ -29,16 +13,6 @@ export function BrandKitPanel() {
   const markLogo = usePoster(s => s.style.markLogo), set = usePoster(s => s.set)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const [picked, setPicked] = useState<string | null>(null)
-
-  const copy = async (c: string) => {
-    try {
-      await navigator.clipboard.writeText(c)
-      setMsg(`Copied ${c}.`)
-    } catch {
-      setMsg(`Could not copy. The colour code is ${c}.`)
-    }
-  }
 
   useEffect(() => {
     loadKit().then(setKit).catch(e => setMsg(errText(e)))
@@ -98,23 +72,7 @@ export function BrandKitPanel() {
       </p>
       {kit ? (
         <div className="kit">
-          <div className="swatches" role="group" aria-label="Brand colours. Click one to use it.">
-            {kit.palette.map(c => (
-              <button key={c} className={c === picked ? 'on' : undefined} style={{ background: c }} title={c}
-                aria-label={`Brand colour ${c}`} aria-expanded={c === picked} onClick={() => setPicked(c === picked ? null : c)} />
-            ))}
-          </div>
-          {picked ? (
-            <div className="use-color">
-              <span>Use <code>{picked}</code> for:</span>
-              {COLOR_ROLES.map(([k, label]) => (
-                <button key={k} onClick={() => { set(k, picked); setMsg(`${label} set to ${picked}.`) }}>{label}</button>
-              ))}
-              <button onClick={() => copy(picked)}>Copy code</button>
-            </div>
-          ) : (
-            <p className="hint">Click a colour to use it on this poster.</p>
-          )}
+          <SwatchPicker colors={kit.palette} label="Brand colour" onMsg={setMsg} />
           <p className="kit-line"><strong>{kit.brand}</strong> · {kit.font}{kit.logo && ' · logo'}</p>
         </div>
       ) : (
@@ -128,7 +86,7 @@ export function BrandKitPanel() {
 
       <label className="sub">Logo</label>
       <div className="bar top">
-        {logo && <LogoThumb im={logo} />}
+        {logo && <ImageThumb im={logo} label="Your logo" />}
         <label className="file">{logo ? 'Change logo' : 'Upload logo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onLogo} /></label>
         {logo && <button onClick={() => setLogo(null)}>Remove logo</button>}
       </div>

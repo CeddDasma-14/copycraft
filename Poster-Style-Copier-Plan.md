@@ -28,6 +28,8 @@ The Vercel generator starts from this prototype and adds the features in section
 | Use | Personal, shared with friends by link |
 | AI rendering | Not now; everything is code-drawn |
 | Categories | Product poster first, then more (see roadmap) |
+| Direction (Nov 26) | **Versatile poster maker, not a soda template.** Any reference + any raw product photo. The style is copied through a general design engine (layouts, text blocks, decorations, product treatments). Claude picks and fills the design; without a key, Color Thief + manual layout choice. "Explore" shows 3–4 variations. Copies the style, not the reference's artwork |
+| Flow (Nov 26) | Reference first → your product → explore variations → edit → export |
 
 ## 2. Generator features (moved from Claude Design)
 
@@ -295,48 +297,49 @@ Rule: one dominant brand color for type, one deep accent for the price, fruit co
 | [PosterCraft](https://arxiv.org/abs/2506.10741) | Unified text, art and layout |
 | [PosterVerse](https://github.com/wuhaer/PosterVerse) | HTML-based poster typography |
 
-## 10. Stage roadmap (locked Nov 25, 2026)
+## 10. Stage roadmap (re-planned Nov 26, 2026: versatile poster maker)
 
-Each stage is built, shown and tested before the next one starts.
+Each stage is built, shown and tested before the next one starts. The Nov 25 roadmap was one fixed soda design plus separate category templates. It is replaced by one flexible design engine that any reference can drive (see §1 Direction).
 
-### v1: generator + product poster (category 1)
+### v1: versatile poster maker
+
+| Stage | What | Status |
+|---|---|---|
+| S1 | Port the prototype onto Konva layers | Done |
+| S2 | Drag/resize/rotate, edit text on the poster, layers panel | Done |
+| S3 | Undo/redo | Done |
+| S4 | Brand kit + saved designs | Done |
+| S5 | Reference colours (Color Thief) + optional Claude style read | Done |
+| S6 | AI background removal for the product photo (RMBG-1.4, in the browser) | |
+| S7 | Flexible design engine: general layer types (background, text block, product, shape/decoration, image); the soda poster rebuilt as the first design | |
+| S8 | Layout library (~8: centred hero, split, stage/podium, big type behind, card frame, diagonal band, grid…), decoration library, bigger font set, custom font + extra image upload | |
+| S9 | Claude reads the reference and builds a full design (layout, fonts, text styles, decorations, product treatment); "Explore" shows 3–4 variations; Color Thief + manual layout without a key | |
+| S10 | Guided flow: Reference → Product → Explore → Edit; export PNG/JPG/PDF in 4:5, 1:1, 9:16 | |
+| S11 | Deploy to Vercel | |
+
+### v2: photo editing
 
 | Stage | What |
 |---|---|
-| S1 | Port the prototype onto Konva layers |
-| S2 | Drag/resize/rotate, edit text on the poster, layers panel |
-| S3 | Undo/redo |
-| S4 | Brand kit + saved designs (covers most of category 9) |
-| S5 | Color Thief + optional Extract style |
-| S6 | Background removal (first Photoshop-style tool) |
-| S7 | Export PNG/JPG/PDF at 4:5, 1:1, 9:16 |
-| S8 | Deploy to Vercel |
-
-### v2: photo editing + Photo style copier (category 2)
-
-| Stage | What |
-|---|---|
-| S9 | Adjustments: exposure, levels, curves, HSL, white balance, vibrance, sharpen, vignette, grain |
-| S10 | Match Color |
-| S11 | Category 2: Photo style copier (built from S9 + S10) |
-| S12 | Crop, straighten, perspective; text and layer effects (stroke, shadow, glow, gradient text) |
+| S12 | Adjustments: exposure, levels, curves, HSL, white balance, vibrance, sharpen, vignette, grain |
+| S13 | Match Color (copy a reference photo's colour grade onto the product photo) |
+| S14 | Photo style copier (category 2), built from S12 + S13 |
+| S15 | Crop, straighten, perspective |
 
 ### v3: AI photo tools
 
 | Stage | What |
 |---|---|
-| S13 | Object select (SlimSAM) |
-| S14 | Object removal + spot healing (LaMa / MI-GAN) |
-| S15 | Upscale 2×–4× |
-| S16 | Lens blur / depth effects (Depth Anything V2) |
+| S16 | Object select (SlimSAM) |
+| S17 | Object removal + spot healing (LaMa / MI-GAN) |
+| S18 | Upscale 2×–4× |
+| S19 | Lens blur / depth effects (Depth Anything V2) |
 
-### v4: more categories
+### v4: extras
 
 | Stage | What |
 |---|---|
-| S17 | Social media post and carousel (category 3) |
-| S18 | Promo / sale banner (category 5) |
-| S19 | YouTube thumbnail / cover (category 4) |
-| S20+ | Menu board, event flyer, quote card, website hero, packaging label (categories 6, 7, 8, 10, 11) |
+| S20 | Optional AI-painted backgrounds behind the real product (option C; needs a paid image service) |
+| S21+ | More layouts and sizes: social carousel, YouTube thumbnail 16:9, sale banners, menu board, event flyer |
 
-Simple photo tools come before AI tools because they're instant, free and have no model downloads. Category 2 comes right after them because it is those tools packaged up. Generative Fill / Expand stays out (it needs AI rendering; see §5).
+The old category templates (social post, promo banner, thumbnail, menu, flyer…) become layouts and sizes in the S8 library instead of separate builds. Text and layer effects moved from the old S12 into S7/S8. Generative Fill / Expand and copying a reference's actual artwork stay out (they need AI rendering; see §5).

@@ -6,15 +6,15 @@
     "semantic_hash": "4a852f5bb015145e77234c58eeffadad"
   },
   "Poster-Copier-Dev-Guide.md": {
-    "mtime": 1795619666.9137316,
-    "seen": 1795620434.6090515,
-    "ast_hash": "c3abcee68170ced84870bf3dd5971396",
+    "mtime": 1795678397.734563,
+    "seen": 1795679023.6906157,
+    "ast_hash": "eb857f11efdce50c90af601bcea63948",
     "semantic_hash": ""
   },
   "Poster-Style-Copier-Plan.md": {
-    "mtime": 1795619665.8654,
-    "seen": 1795620434.6090515,
-    "ast_hash": "2573a491fb8733e1b1a858662bc51501",
+    "mtime": 1795678362.3061087,
+    "seen": 1795679023.6906157,
+    "ast_hash": "1828bcc95faa5029a135baee90837c3c",
     "semantic_hash": ""
   },
   "poster-copier.html": {
@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795621840.9255757,
-    "seen": 1795621843.827512,
-    "ast_hash": "39476b74871b4f173397b4ad375f7ceb",
+    "mtime": 1795678846.0481653,
+    "seen": 1795679023.6906157,
+    "ast_hash": "8f0e0e51a9843327a6b15e72e3641aa4",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -54,9 +54,9 @@
     "semantic_hash": "7e04b8dd8382b296907c986eff74ef81"
   },
   "app/package.json": {
-    "mtime": 1795620020.1869254,
-    "seen": 1795620434.6090515,
-    "ast_hash": "879302e6455b4997efc6cfb7c80ba5ee",
+    "mtime": 1795676879.9870255,
+    "seen": 1795677325.5494332,
+    "ast_hash": "ebc673f46814e45d9f5ccb03f5400f2c",
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795620154.3535666,
-    "seen": 1795620434.6090515,
-    "ast_hash": "7f681922e61264b1e5792d14760ffdaf",
+    "mtime": 1795677044.8300955,
+    "seen": 1795677325.5494332,
+    "ast_hash": "9322015473fce3fdc8f47e5522f533b1",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/presets.ts": {
-    "mtime": 1795620072.8082883,
-    "seen": 1795620434.6090515,
-    "ast_hash": "b61dea398638b8f3510c9d906b32733b",
+    "mtime": 1795676965.5441902,
+    "seen": 1795677325.5494332,
+    "ast_hash": "5f0f50014aee6fb5dcfa804a082d93ed",
     "semantic_hash": ""
   },
   "app/src/engine/product.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795620958.6544304,
-    "seen": 1795621843.827512,
-    "ast_hash": "028fec186ac2073e04f1fc03799f4110",
+    "mtime": 1795676967.101011,
+    "seen": 1795677325.5494332,
+    "ast_hash": "b0f05b2b5cd92cec5d55941f5df5346a",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "app/src/components/BrandKitPanel.tsx": {
-    "mtime": 1795621767.7171726,
-    "seen": 1795621843.827512,
-    "ast_hash": "419104c2a10e5367e8a0db239e58f1ae",
+    "mtime": 1795676996.2007892,
+    "seen": 1795677325.5494332,
+    "ast_hash": "48bea0ed5ad3c0b7780c562cd822460c",
     "semantic_hash": ""
   },
   "app/src/components/SavedDesigns.tsx": {
@@ -179,10 +179,58 @@
     "ast_hash": "7f87b418e5d9a210c5bc53da6ad9091e",
     "semantic_hash": ""
   },
+  "app/src/components/ReferencePanel.tsx": {
+    "mtime": 1795677032.9639242,
+    "seen": 1795677325.5494332,
+    "ast_hash": "8b6009867c9edc3e1e0fed45d72b3859",
+    "semantic_hash": ""
+  },
+  "app/src/components/Swatches.tsx": {
+    "mtime": 1795676980.5957363,
+    "seen": 1795677325.5494332,
+    "ast_hash": "a915c1fdf5bbadfab24ee9094f538e4a",
+    "semantic_hash": ""
+  },
+  "app/src/engine/apiKey.ts": {
+    "mtime": 1795677032.1885364,
+    "seen": 1795677325.5494332,
+    "ast_hash": "00e198216efcd9532c76817c9c53b6e9",
+    "semantic_hash": ""
+  },
+  "app/src/engine/extract.ts": {
+    "mtime": 1795676951.09768,
+    "seen": 1795677325.5494332,
+    "ast_hash": "ff92f8cfc8c2e6b51a4c5f994e1ae07b",
+    "semantic_hash": ""
+  },
+  "app/src/engine/recipe.ts": {
+    "mtime": 1795676950.3080678,
+    "seen": 1795677325.5494332,
+    "ast_hash": "06e3949005d55e9975ffc897a838e9a8",
+    "semantic_hash": ""
+  },
+  "Pizza ref.jpg": {
+    "mtime": 1795677600.6156251,
+    "seen": 1795679023.6906157,
+    "ast_hash": "55b6847c88f986985079eb309c4b5363",
+    "semantic_hash": ""
+  },
+  "juice.jpg": {
+    "mtime": 1795678563.8208497,
+    "seen": 1795679023.6906157,
+    "ast_hash": "307322dbb3d17e57cbc435fa9f794d84",
+    "semantic_hash": ""
+  },
+  "white sneaker.jpg": {
+    "mtime": 1795677807.9716873,
+    "seen": 1795679023.6906157,
+    "ast_hash": "88a696e975094ebcd18aae60bcf7cd5b",
+    "semantic_hash": ""
+  },
   "app/package-lock.json": {
-    "mtime": 1795620020.198925,
-    "seen": 1795620434.6090515,
-    "ast_hash": "45b23c6be704b49b48c31cd05f3c65e3",
+    "mtime": 1795676880.000078,
+    "seen": 1795677325.5494332,
+    "ast_hash": "80c59293e96833fb8410e0fa264acd62",
     "semantic_hash": ""
   }
 }

@@ -9,12 +9,13 @@
 
 | | |
 |---|---|
-| What | Browser-only generator that copies a reference poster's **style** (not its brand) onto your own product |
-| Status | Phase 2 (Planning). Prototype done: `poster-copier.html`. Nothing else is built until the plan is approved |
+| What | Browser-only, **versatile** poster maker: copies any reference poster's **style** (not its brand or artwork) onto your own raw product photo. Not limited to the soda design |
+| Flow | Reference first → your product → explore 3–4 variations → edit → export |
+| Status | Phase 3 (Building). S1–S5 done; re-planned Nov 26 to a flexible design engine (plan §10) |
 | Hosting | Vercel Hobby, static site, no server |
 | Users | You, plus friends you send the link to. Personal, non-commercial |
 | AI rendering | Not now. Every pixel is drawn by code |
-| Build order | Stages S1–S20+ locked in plan §10: v1 generator (S1–S8) → v2 photo editing + Photo style copier (S9–S12) → v3 AI photo tools (S13–S16) → v4 more categories (S17+) |
+| Build order | Plan §10: v1 versatile poster maker (S1–S11) → v2 photo editing (S12–S15) → v3 AI photo tools (S16–S19) → v4 extras (S20+) |
 
 ### Project files
 
@@ -45,8 +46,8 @@
 | Phase | For this project |
 |---|---|
 | 1 Discovery | Done. Decisions are in plan §1 |
-| 2 Planning | Now. Lock v1 = category 1 (product poster) on the new engine: Konva layers, undo/redo, brand kit, 3 sizes, PNG/JPG/PDF export |
-| 3 Building | One stage at a time, each one viewable in the browser. Check in after each stage |
+| 2 Planning | Done. v1 = versatile poster maker (plan §10) |
+| 3 Building | Now. One stage at a time, each one viewable in the browser. Check in after each stage |
 | 4 Polish | Matches the reference look, works on phones, clear errors (model download failed, no WebGPU, file too big) |
 | 5 Handoff | Vercel deploy, a short README on how to use it and add a new category |
 
@@ -61,7 +62,7 @@
 ### Definition of done
 A task is done only when it has been shown to work:
 - [ ] Opens and runs in the browser with no console errors
-- [ ] Output checked against `Sprite Poster.jpg` (layout, layer order, colors from plan §8)
+- [ ] Output checked visually: the soda design still matches `Sprite Poster.jpg`, and at least one other reference (e.g. a food or fashion poster) gives a clearly different, fitting design
 - [ ] All three sizes (4:5, 1:1, 9:16) export correctly
 - [ ] Works without an API key (Color Thief fallback)
 - [ ] Tested at phone width
@@ -74,7 +75,7 @@ A task is done only when it has been shown to work:
 
 - **No server.** Everything runs in the browser. If a feature needs a server (co-editing, comments, AI rendering), it goes on the "later" list. Don't build it.
 - **The recipe JSON (plan §8) is the contract.** Templates read a recipe; "Extract style" and Color Thief write one. Don't hard-code a style inside a template.
-- **One engine, many templates.** Layers, brand kit, history and export are shared. A new category adds a template and a recipe only (plan §6).
+- **One engine, many layouts.** Every poster is built from general layer types (background, text block, product, decoration, image). A new look is a new layout or decoration in the library, never a hard-coded template. The soda poster is just one design.
 - **Same settings, same poster.** Random elements (droplets, garnish) use a fixed seed.
 - **Lazy-load every AI model.** RMBG, SlimSAM, LaMa and Depth Anything load only when their tool opens, are cached after the first download, and show a progress bar.
 - **WebGPU first, WASM fallback.** Detect support and tell the user when a tool will be slow.

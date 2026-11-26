@@ -14,6 +14,8 @@ interface PosterState extends Snapshot {
   current: { id: string; name: string } | null
   kit: BrandKit | null
   setLogo: (im: HTMLImageElement | null) => void
+  /** Applies several style settings at once (e.g. a style recipe) as one undo step. */
+  patchStyle: (patch: Partial<Style>) => void
   /** Applies brand kit fields (and its logo) as one undo step. */
   applyKit: (patch: Partial<Style>, logo: HTMLImageElement | null) => void
   /** Replaces the whole poster with a saved design, as one undo step. */
@@ -70,6 +72,7 @@ export const usePoster = create<PosterState>(set => {
     current: null,
     kit: null,
     setLogo: logo => change(null, s => (s.logo === logo ? null : { logo, style: { ...s.style, markLogo: !!logo } })),
+    patchStyle: patch => change(null, ({ style }) => ({ style: { ...style, ...patch } })),
     applyKit: (patch, logo) => change(null, ({ style }) => {
       const next = { ...style, ...patch }
       if (patch.brand && style.h2.toUpperCase() === style.brand.toUpperCase()) next.h2 = patch.brand
