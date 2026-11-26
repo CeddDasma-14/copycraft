@@ -11,7 +11,7 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** Section 1: copy a reference poster's colours (Color Thief, free) or its whole style (Claude, optional). */
 export function ReferencePanel() {
   const recipeTitle = usePoster(s => s.style.recipeTitle), recipe = usePoster(s => s.style.recipe)
-  const patchStyle = usePoster(s => s.patchStyle)
+  const patchStyle = usePoster(s => s.patchStyle), setSuggested = usePoster(s => s.setSuggested)
   const [ref, setRef] = useState<HTMLImageElement | null>(null)
   const [palette, setPalette] = useState<{ hex: string; share: number }[]>([])
   const [key, setKey] = useState(loadKey)
@@ -62,7 +62,8 @@ export function ReferencePanel() {
       const { extractStyle } = await import('../engine/extract')
       const r = sanitizeRecipe(await extractStyle(key, ref, usePoster.getState().style.brand))
       patchStyle(r.style)
-      setMsg(`Applied "${r.title ?? 'style from your reference'}". Undo puts the old look back.`)
+      setSuggested(r.layouts ?? [])
+      setMsg(`Applied "${r.title ?? 'style from your reference'}". See Explore layouts under the poster for other fits. Undo puts the old look back.`)
     } catch (err) {
       setMsg(errText(err))
     } finally {

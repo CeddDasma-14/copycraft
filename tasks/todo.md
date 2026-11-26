@@ -14,10 +14,10 @@
 - [x] S4: Brand kit + template library (IndexedDB)
 - [x] S5: Color Thief palette + optional "Extract style" (user's own key)
 **Re-planned Nov 26 (plan §1 Direction + §10):** a versatile poster maker. Any reference + any raw product; not one soda template. Flow: reference first → product → explore → edit.
-- [ ] S6: AI background removal for the product (RMBG-1.4, lazy-loaded)
-- [ ] S7: Flexible design engine (general layer types; soda poster rebuilt as the first design)
-- [ ] S8: Layout library (~8) + decoration library + bigger font set + custom font + extra image upload
-- [ ] S9: Claude builds a full design from the reference + "Explore" 3–4 variations (Color Thief + manual layout without a key)
+- [x] S6: AI background removal for the product (RMBG-1.4, lazy-loaded) — built after S9 at the user's request (Nov 26)
+- [x] S7: Flexible design engine (general layer types; soda poster rebuilt as the first design)
+- [x] S8: Layout library (~8) + decoration library + bigger font set + custom font + extra image upload
+- [x] S9: Claude builds a full design from the reference + "Explore" 3–4 variations (Color Thief + manual layout without a key)
 - [ ] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
 - [ ] S11: Deploy to Vercel
 
@@ -27,8 +27,9 @@
   - [ ] S13 Match Color
   - [ ] S14 Photo style copier
   - [ ] S15 Crop/straighten/perspective
+  - [ ] S15b Colour zones part A: zoomable product editor; zones with their own colour settings; brush, eraser, magic wand (plan §10, saved Nov 26)
 - v3 AI tools:
-  - [ ] S16 Object select
+  - [ ] S16 Object select + colour zones part B ("Smart select (AI)" for zones)
   - [ ] S17 Object removal + healing
   - [ ] S18 Upscale
   - [ ] S19 Depth blur
@@ -85,10 +86,66 @@
 - All earlier tests still pass: S2 15, S3 17, S4 19, kit 10, sharpness 2.
 - Not yet tested against the real Claude API: needs the user's key (costs a few cents).
 
+### Product recolour (Nov 26): done (user request, between S6 and S10)
+- `engine/adjust.ts`: `adjustProduct()` recolours the prepared product photo; the original is never changed.
+  - **Colorize** maps the product's own 2nd–98th percentile brightness range onto the chosen colour (deep shade → colour → light tint), so white products take the colour and keep their shading.
+  - Hue and saturation use the CSS filter colour matrices; brightness and contrast are linear. Transparent pixels are skipped.
+- The settings live in `style` (`pColorOn`, `pColor`, `pStrength`, `pHue`, `pSat`, `pBright`, `pContrast`), so they're undoable and saved with designs.
+  - App applies them after a 60 ms settle; Explore previews use the recoloured product.
+- UI (section 2, when a photo is in): Colorize + colour (picking one turns it on) + strength; "Use headline / badge / background 2 colour"; hue, saturation, brightness, contrast; "Reset product colour". Slider values now show for unitless ranges.
+- Verified: 11/11 recolour checks (white → blue with shading kept, transparency kept, hue/brightness, undo, reset, badge-colour button). About 150 ms for a 1400×2400 photo. All earlier tests pass.
+
+### Editor layout (Nov 26): done (user request)
+- Desktop (> 820 px): the app fills the window. The title stays on top and the controls and poster columns each scroll on their own (`overscroll-behavior: contain`, thin scrollbars), so the poster stays visible while scrolling the controls. Phones keep normal page scrolling.
+- Verified: 9/9 scroll checks (last control reachable, poster in view, page never scrolls, Explore/Layers reachable, phone unchanged). All earlier tests pass.
+- Later: recolouring only one part (e.g. the sole) needs object selection (S16).
+
+### S6 (Nov 26): done
+- `engine/cutout.worker.ts` runs BRIA RMBG-1.4 through Transformers.js 4.3.2 (Apache-2.0; the model itself is non-commercial, fine for personal use) in a Web Worker.
+  - WebGPU (fp16) when available, otherwise WASM (q8, ~44 MB download, cached by the browser).
+  - The library's ready-made background-removal pipeline rejects RMBG-1.4's model type, so the model loads with `model_type: 'custom'`. Pre- and post-processing are ours: resize to 1024², centre on 0.5, min-max mask stretched back to full size into the alpha channel.
+- `engine/cutout.ts`: main-thread wrapper with progress phases. Download errors become a plain message.
+- Section 2: a "Remove background (AI)" button with a download progress bar.
+  - The result replaces the photo as one undo step (`setCutout`, which also turns off the simple white removal).
+  - The old option is renamed "Simple white removal (plain white backgrounds only)".
+  - Note in the UI: only use photos you own.
+- `vite.config.ts`: Transformers.js excluded from dep pre-bundling (avoids a dev-server reload); workers built as ES modules. The ONNX runtime (6.8 MB gzipped) ships with the app and loads only on first use.
+- Verified with the real model in headless Chrome (CPU path):
+  - First run including download 14 s; cached run 2 s.
+  - Grey-gradient background → transparent; white product kept; undo restores the original.
+  - All earlier tests still pass (108 checks).
+- Limitation: a hard-edged shadow can be kept as part of the product; soft real-photo shadows are usually removed.
+
+### S7–S9 (Nov 26): done
+- **S7 engine:**
+  - `engine/parts.ts` holds `Builder`, the shared parts: background (radial/linear/solid + texture), headline (stretch/fit, left/centre, rotatable), text line (shrinks to max width), product (soft/long/floor/no shadow), fruit, mint, price badge (circle/burst/tag), mark/logo, torn strip, podium, accents, added images.
+  - `engine/layouts.ts` has 8 layouts (Type behind = the original soda poster, Torn strip, Split panel, Stage, Framed card, Diagonal band, Minimal, Bold stack). `layout.ts` picks the layout and merges the user's layer order.
+  - Each layer carries `field` for on-poster text editing.
+  - Switching layout resets moves (one undo step).
+  - Product size is capped by width so 9:16 posters don't get an over-wide product.
+- **Soda look unchanged:** old vs new exports compared pixel by pixel against the previous commit, ≤ 0.008% of pixels differ (anti-aliasing noise) in 4 setups.
+- **S8:**
+  - 14 fonts (serif, sans, condensed, script), loaded only when used.
+  - Small-text font, headline case, second background colour, background style, texture, product shadow, badge shape, accents (sparkles/dots/rings/confetti).
+  - Custom font upload (`engine/fonts.ts`): TTF/OTF/WOFF/WOFF2 checked by signature, ≤ 10 MB, saved in IndexedDB, reloaded on start.
+  - Added images (`extras` in the snapshot; Add image / Remove in Layers), saved with designs, covered by undo.
+- **S9:**
+  - Claude's schema now picks layout + 3 alternatives and every new style field; all sanitized (unknown values dropped, max 2 accents).
+  - `ExploreLayouts` renders the current style in all 8 layouts (`engine/thumb.ts`, debounced), Claude's picks first ("Suggested", "Also fits").
+- **Text layers** are clickable anywhere in their box; pictures still use visible-pixel hits.
+- **Verified in headless Chrome:**
+  - S7–S9 test 23/23; all earlier tests pass (S2 15, S3 17, S4 19, kit 10, S5 22, sharp 2).
+  - Paint after a change: tilt ~25 ms, layout switch ~55 ms.
+  - No console errors; phone width OK.
+- **Testing notes:**
+  - Headless Chrome's GPU canvas garbles some small text, so visual checks run with `--disable-accelerated-2d-canvas --disable-gpu`.
+  - `document.fonts.check()` reports fonts as ready before they download, so the app always calls `fonts.load()`.
+
 ## Next session
-- S6: Background removal (RMBG-1.4 via Transformers.js, lazy-loaded).
-- Custom fonts + extra images: answered by the re-plan; both are in S8.
-- Extract style verified with the user's real key (Nov 26): a torn-paper citrus reference → "Torn Paper Citrus Reveal", correct recipe, colours, tilt 0, orange slices. It can't be drawn faithfully until S7–S9 (the only design is still the soda poster).
+- Next: S10 guided flow + export, plus the "pro panels" idea (layer thumbnails, opacity, blend modes, History list, Swatches) if the user confirms. Then S11 deploy.
+- The user should test AI background removal on their real sneaker photo.
+- Try Extract style again with the real key: Claude now also picks the layout and the alternatives (S9).
+- Extract style was verified with the user's real key on Nov 26 (torn-paper citrus reference → "Torn Paper Citrus Reveal").
 
 ### S3 (Nov 25): done
 - `store.ts`: every change goes through `change()`, which saves a snapshot `{ style, arrangement, raw }` before applying it.

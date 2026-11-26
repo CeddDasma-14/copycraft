@@ -1,5 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
-import { FL, FONTS, FR, type FlavorKey, type FontKey, type FruitKey, type Style } from '../engine/presets'
+import { ACCENTS, allFontNames, BADGES, BG_STYLES, FL, FR, LAYOUTS, SHADOWS, TEXTURES, type AccentKey, type FlavorKey, type FruitKey, type Style } from '../engine/presets'
+import { NEUTRAL_ADJUST } from '../engine/adjust'
+import { addFontFile } from '../engine/fonts'
 import { readImageFile } from '../engine/product'
 import { usePoster } from '../store'
 import { BrandKitPanel } from './BrandKitPanel'
@@ -27,7 +29,7 @@ function Range({ k, label, min, max, unit, disabled }: { k: KeysOf<number>; labe
   const v = usePoster(s => s.style[k]), set = usePoster(s => s.set)
   return (
     <>
-      <label htmlFor={k} className={disabled ? 'off' : undefined}>{label}{unit && <> <span className="val">({v}{unit})</span></>}</label>
+      <label htmlFor={k} className={disabled ? 'off' : undefined}>{label}{unit !== undefined && <> <span className="val">({v}{unit})</span></>}</label>
       <input type="range" id={k} min={min} max={max} value={v} disabled={disabled} onChange={e => set(k, +e.target.value)} />
     </>
   )
@@ -46,13 +48,100 @@ function Pick<O extends Record<string, unknown>>({ k, label, options, name }: { 
 }
 
 const fruitName = (k: string) => FR[k as FruitKey].n
+const CASES = { upper: 'ALL CAPS', asis: 'As typed' }
+
+/** Recolour the product photo: colorize (keeps shading), hue, saturation, brightness, contrast. Each change is undoable. */
+function ProductColour() {
+  const S = usePoster(s => s.style), patchStyle = usePoster(s => s.patchStyle)
+  const use = (c: string) => patchStyle({ pColor: c, pColorOn: true })
+  return (
+    <div className="pcolour">
+      <label className="sub">Product colour</label>
+      <Check k="pColorOn" label="Colorize (keeps the shading)" />
+      <div className="row">
+        <div>
+          <label htmlFor="pColor">Colour</label>
+          <input type="color" id="pColor" list="brand-colors" value={S.pColor} onChange={e => use(e.target.value)} />
+        </div>
+        <div><Range k="pStrength" label="Strength" min={0} max={100} unit="%" disabled={!S.pColorOn} /></div>
+      </div>
+      <div className="bar top">
+        <button onClick={() => use(S.head)}>Use headline colour</button>
+        <button onClick={() => use(S.badge)}>Use badge colour</button>
+        <button onClick={() => use(S.bg2)}>Use background 2</button>
+      </div>
+      <Range k="pHue" label="Hue shift" min={-180} max={180} unit="°" />
+      <Range k="pSat" label="Saturation" min={-100} max={100} unit="" />
+      <Range k="pBright" label="Brightness" min={-100} max={100} unit="" />
+      <Range k="pContrast" label="Contrast" min={-100} max={100} unit="" />
+      <div className="bar"><button onClick={() => patchStyle(NEUTRAL_ADJUST)}>Reset product colour</button></div>
+    </div>
+  )
+}
+
+/** Optional accents on top of any layout (several can be on at once). */
+function Accents() {
+  const accents = usePoster(s => s.style.accents), set = usePoster(s => s.set)
+  const toggle = (k: AccentKey) => set('accents', accents.includes(k) ? accents.filter(a => a !== k) : [...accents, k])
+  return (
+    <div className="chks">
+      {(Object.keys(ACCENTS) as AccentKey[]).map(k => (
+        <label key={k} className="chk"><input type="checkbox" checked={accents.includes(k)} onChange={() => toggle(k)} /> {ACCENTS[k]}</label>
+      ))}
+    </div>
+  )
+}
 
 export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
   const flavor = usePoster(s => s.style.flavor), applyFlavor = usePoster(s => s.applyFlavor)
-  const palette = usePoster(s => s.kit?.palette)
+  const palette = usePoster(s => s.kit?.palette), layout = usePoster(s => s.style.layout)
+  usePoster(s => s.fontNames) // re-render the font menus when a font is uploaded
+  const fontOptions = Object.fromEntries(allFontNames().map(n => [n, n]))
+  const addFonts = usePoster(s => s.addFonts), set = usePoster(s => s.set)
+  const [fontMsg, setFontMsg] = useState('')
+
+  const onFont = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    try {
+      const name = await addFontFile(f)
+      addFonts([name])
+      set('font', name)
+      setFontMsg(`"${name}" added and used for the headline. It's also in both font menus.`)
+    } catch (err) {
+      setFontMsg(err instanceof Error ? err.message : 'Could not add that font.')
+    }
+  }
   const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset)
   const rmbg = usePoster(s => s.style.rmbg)
   const [msg, setMsg] = useState('')
+  const setCutout = usePoster(s => s.setCutout)
+  const [cutBusy, setCutBusy] = useState(false)
+  const [pct, setPct] = useState<number | null>(null)
+
+  /** AI background removal; the model (~44 MB) downloads on first use and is cached by the browser. */
+  const cutOut = async () => {
+    if (!raw || cutBusy) return
+    setCutBusy(true)
+    setMsg('Getting the AI model ready…')
+    try {
+      const { removeBackground } = await import('../engine/cutout')
+      let slow = false
+      const img = await removeBackground(raw, p => {
+        if (p.phase === 'device') slow = p.device === 'wasm'
+        else if (p.phase === 'download') { setPct(p.progress); setMsg(`Downloading the AI model (first time only)… ${Math.round(p.progress)}%`) }
+        else { setPct(null); setMsg(slow ? 'Cutting out your product… (this browser has no GPU support, so it can take up to a minute)' : 'Cutting out your product…') }
+      })
+      setCutout(img)
+      setMsg('Background removed. Undo brings the original photo back.')
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : 'The background could not be removed.')
+    } finally {
+      setCutBusy(false)
+      setPct(null)
+    }
+  }
 
   const onProduct = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -74,11 +163,14 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
         <h2>2. Your product</h2>
         <div className="bar top">
           <label className="file">Upload product photo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onProduct} /></label>
-          {raw && <button onClick={() => setRaw(null)}>Use sample can</button>}
+          {raw && <button className="pri" onClick={cutOut} disabled={cutBusy}>{cutBusy ? 'Removing background…' : 'Remove background (AI)'}</button>}
+          {raw && <button onClick={() => setRaw(null)} disabled={cutBusy}>Use sample can</button>}
         </div>
-        <p className="msg" role="status">{msg || 'Best with a cut-out PNG. For a photo on a white background, turn on removal.'}</p>
-        <Check k="rmbg" label="Remove white background" />
+        {pct !== null && <progress className="dl" max={100} value={pct} aria-label="AI model download" />}
+        <p className="msg" role="status">{msg || (raw ? 'Press Remove background (AI) to cut your product out cleanly. Only use photos you own.' : 'Upload a photo of your product. Any background works.')}</p>
+        <Check k="rmbg" label="Simple white removal (plain white backgrounds only)" />
         <Range k="tol" label="Removal strength" min={5} max={80} disabled={!rmbg} />
+        {raw && <ProductColour />}
         <div className="row"><Text k="brand" label="Brand name" /><Text k="flavorName" label="Flavor label (on can)" /></div>
       </section>
 
@@ -94,7 +186,7 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
         </div>
         <datalist id="brand-colors">{palette?.map(c => <option key={c} value={c} />)}</datalist>
         <div className="colors">
-          <Color k="bg" label="Background" /><Color k="head" label="Headline" /><Color k="badge" label="Price badge" />
+          <Color k="bg" label="Background" /><Color k="bg2" label="Background 2" /><Color k="head" label="Headline" /><Color k="badge" label="Price badge" />
           <Color k="canTop" label="Can top" /><Color k="canBot" label="Can bottom" /><Color k="badgeText" label="Badge text" />
         </div>
       </section>
@@ -102,13 +194,31 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
       <section className="sec">
         <h2>4. Text</h2>
         <div className="row"><Text k="h1" label="Headline line 1" /><Text k="h2" label="Headline line 2" /></div>
-        <Pick k="font" label="Headline font" options={FONTS} name={(k: FontKey) => k} />
+        <div className="row">
+          <Pick k="font" label="Headline font" options={fontOptions} name={k => k} />
+          <Pick k="bodyFont" label="Small text font" options={fontOptions} name={k => k} />
+        </div>
+        <Pick k="headCase" label="Headline letters" options={CASES} name={k => CASES[k]} />
+        <div className="bar">
+          <label className="file">Upload font<input type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" onChange={onFont} /></label>
+        </div>
+        <p className="msg" role="status">{fontMsg || 'Your own font files (TTF, OTF, WOFF, WOFF2) are saved in this browser.'}</p>
         <div className="row"><Text k="cur" label="Currency" /><Text k="price" label="Price" /></div>
         <div className="row"><Text k="tagline" label="Tagline" /><Text k="mark" label="Corner mark" /></div>
       </section>
 
       <section className="sec">
         <h2>5. Layout and effects</h2>
+        <Pick k="layout" label="Layout" options={LAYOUTS} name={k => LAYOUTS[k].name} />
+        <p className="hint">{LAYOUTS[layout].desc[0].toUpperCase() + LAYOUTS[layout].desc.slice(1)}.</p>
+        <div className="row">
+          <Pick k="bgStyle" label="Background" options={BG_STYLES} name={k => BG_STYLES[k]} />
+          <Pick k="texture" label="Texture" options={TEXTURES} name={k => TEXTURES[k]} />
+        </div>
+        <div className="row">
+          <Pick k="productShadow" label="Product shadow" options={SHADOWS} name={k => SHADOWS[k]} />
+          <Pick k="badgeShape" label="Price badge shape" options={BADGES} name={k => BADGES[k]} />
+        </div>
         <Range k="tilt" label="Product tilt" min={-30} max={30} unit="°" />
         <Range k="scale" label="Product size" min={60} max={130} unit="%" />
         <div className="chks">
@@ -116,6 +226,8 @@ export function Controls({ thumbnail }: { thumbnail: () => Promise<Blob> }) {
           <Check k="showSlices" label="Floating slices" /><Check k="showCorners" label="Corner fruit" />
           <Check k="blurCorners" label="Blur corners" /><Check k="showBadge" label="Price badge" />
         </div>
+        <label className="sub">Accents</label>
+        <Accents />
         <div className="bar"><button onClick={reset}>Reset to reference style</button></div>
       </section>
 

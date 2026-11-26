@@ -1,6 +1,6 @@
 import { createStore, del, get, set, update } from 'idb-keyval'
 import { defaultArrangement, type Arrangement } from './layout'
-import { defaultStyle, type FontKey, type Style } from './presets'
+import { defaultStyle, type Style } from './presets'
 import { ctx, makeCanvas } from './draw/util'
 
 // Everything is saved in this browser only (IndexedDB). Nothing leaves the device.
@@ -8,7 +8,7 @@ const db = createStore('poster-style-copier', 'kv')
 
 export interface BrandKit {
   brand: string
-  font: FontKey
+  font: string
   head: string
   badge: string
   badgeText: string
@@ -21,7 +21,11 @@ export interface BrandKit {
 }
 
 export interface DesignMeta { id: string; name: string; updatedAt: number; thumb: string }
-export interface SavedDesign { id: string; style: Style; arrangement: Arrangement; product: Blob | null; logo: Blob | null }
+export interface SavedDesign {
+  id: string; style: Style; arrangement: Arrangement; product: Blob | null; logo: Blob | null
+  /** Images the user added to the poster (older saves have none). */
+  extras?: { id: string; w: number; image: Blob }[]
+}
 
 const friendly = (e: unknown, what: string) => new Error(`Could not ${what}. ${
   e instanceof DOMException && e.name === 'QuotaExceededError'

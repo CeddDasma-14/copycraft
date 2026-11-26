@@ -1,12 +1,64 @@
 // Style data ported from the prototype (poster-copier.html). Values match plan §8.
 
+/** Built-in fonts: [headline weight, CSS family]. All load from Google Fonts, only when first used. */
 export const FONTS = {
   Anton: [400, 'Anton'],
   'Bebas Neue': [400, "'Bebas Neue'"],
   Oswald: [700, 'Oswald'],
   'Archivo Black': [400, "'Archivo Black'"],
+  Montserrat: [800, 'Montserrat'],
+  Poppins: [700, 'Poppins'],
+  Inter: [800, 'Inter'],
+  'Playfair Display': [700, "'Playfair Display'"],
+  'DM Serif Display': [400, "'DM Serif Display'"],
+  'Cormorant Garamond': [600, "'Cormorant Garamond'"],
+  'Abril Fatface': [400, "'Abril Fatface'"],
+  Lobster: [400, 'Lobster'],
+  Pacifico: [400, 'Pacifico'],
+  Caveat: [700, 'Caveat'],
 } as const satisfies Record<string, readonly [number, string]>
 export type FontKey = keyof typeof FONTS
+
+/** Weight used for small text (tagline, kicker, price currency) in each built-in font. */
+const BODY_WEIGHT: Partial<Record<FontKey, number>> = {
+  Inter: 600, Montserrat: 600, Poppins: 600, Oswald: 600, 'Playfair Display': 600, 'Cormorant Garamond': 600, Caveat: 600,
+}
+
+/** Fonts the user uploaded this session (name → CSS family), registered by the font loader. */
+export const customFonts: Record<string, readonly [number, string]> = {}
+
+/** [weight, CSS family] for any font name, built-in or uploaded; unknown names fall back to Anton. */
+export function fontSpec(name: string): readonly [number, string] {
+  return (FONTS as Record<string, readonly [number, string]>)[name] ?? customFonts[name] ?? FONTS.Anton
+}
+
+/** CSS font for small text in the chosen body font (weight can be forced, e.g. 700 for the price currency). */
+export function bodyFont(name: string, px: number, weight?: number): string {
+  const [, family] = fontSpec(name)
+  return `${weight ?? BODY_WEIGHT[name as FontKey] ?? 400} ${px}px ${family}, sans-serif`
+}
+
+export const allFontNames = () => [...Object.keys(FONTS), ...Object.keys(customFonts)]
+
+/** Poster layouts. Every layout is built from the same parts; the description is also what Claude chooses from. */
+export const LAYOUTS = {
+  hero: { name: 'Type behind', desc: 'giant two-line headline filling the frame behind a tilted product, fruit garnish floating around' },
+  strip: { name: 'Torn strip', desc: 'upright centred product with a torn paper strip across the middle revealing fruit or colour, textured paper background, small title on top' },
+  split: { name: 'Split panel', desc: 'solid colour panel on the left with stacked headline, tagline and price; product on the right' },
+  stage: { name: 'Stage', desc: 'product standing on a round podium with a large circle behind it, headline on top' },
+  frame: { name: 'Framed card', desc: 'elegant bordered card on a paper background, serif title at the top, product centred, thin rules, minimal decoration' },
+  diagonal: { name: 'Diagonal band', desc: 'bold diagonal colour band carrying the headline, product overlapping it, starburst price' },
+  minimal: { name: 'Minimal', desc: 'lots of empty space, small title top-left with a thin rule, product off-centre with a floor shadow' },
+  stack: { name: 'Bold stack', desc: 'big stacked headline across the top, large product below, halftone dots, starburst price' },
+} as const
+export type LayoutKey = keyof typeof LAYOUTS
+
+export const BG_STYLES = { radial: 'Soft glow', linear: 'Gradient', solid: 'Solid' } as const
+export const TEXTURES = { none: 'None', paper: 'Paper', grain: 'Film grain', dots: 'Halftone dots', lines: 'Fine lines' } as const
+export const SHADOWS = { soft: 'Soft drop shadow', long: 'Long shadow', floor: 'Floor shadow', none: 'No shadow' } as const
+export const BADGES = { circle: 'Circle', burst: 'Starburst', tag: 'Tag' } as const
+export const ACCENTS = { sparkles: 'Sparkles', dots: 'Dot pattern', rings: 'Rings', confetti: 'Confetti' } as const
+export type AccentKey = keyof typeof ACCENTS
 
 export interface CitrusColors { rind: string; pith: string; flesh: string; light: string }
 export type Fruit = { n: string } & Partial<CitrusColors>
@@ -41,7 +93,19 @@ export interface Style {
   badgeText: string
   h1: string
   h2: string
-  font: FontKey
+  /** Headline font (built-in or uploaded). */
+  font: string
+  /** Font for small text: tagline, kicker, currency. */
+  bodyFont: string
+  headCase: 'upper' | 'asis'
+  layout: LayoutKey
+  /** Second background colour (glow centre, gradient end, paper card). */
+  bg2: string
+  bgStyle: keyof typeof BG_STYLES
+  texture: keyof typeof TEXTURES
+  productShadow: keyof typeof SHADOWS
+  badgeShape: keyof typeof BADGES
+  accents: AccentKey[]
   cur: string
   price: string
   tagline: string
@@ -59,6 +123,14 @@ export interface Style {
   ratio: Ratio
   rmbg: boolean
   tol: number
+  /** Product photo colour: colorize on/off, colour, strength (0–100), hue (±180°), saturation, brightness, contrast (±100). */
+  pColorOn: boolean
+  pColor: string
+  pStrength: number
+  pHue: number
+  pSat: number
+  pBright: number
+  pContrast: number
   /** The style recipe shown in section 1 (from the template, Color Thief or Claude). */
   recipeTitle: string
   recipe: string[]
@@ -83,6 +155,9 @@ const BASE = {
   brand: 'Fizzo', h2: 'Fizzo', font: 'Anton', cur: '₱', price: '35.00', tagline: 'Ice cold. Locally made.', mark: 'FZ', markLogo: false,
   tilt: -10, scale: 100, droplets: true, mint: true, showSlices: true, showCorners: true, showBadge: true, blurCorners: true,
   ratio: '4:5', rmbg: false, tol: 30,
+  bodyFont: 'Inter', headCase: 'upper', layout: 'hero', bg2: '#ffffff', bgStyle: 'radial', texture: 'none',
+  productShadow: 'soft', badgeShape: 'circle',
+  pColorOn: false, pColor: '#d6334a', pStrength: 85, pHue: 0, pSat: 0, pBright: 0, pContrast: 0,
 } as const satisfies Partial<Style>
 
 export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'> {
@@ -91,7 +166,7 @@ export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'>
 }
 
 export const defaultStyle = (ratio: Ratio = '4:5'): Style =>
-  ({ ...BASE, ...flavorFields('lemonlime'), ratio, recipeTitle: RECIPE_TITLE, recipe: RECIPE })
+  ({ ...BASE, ...flavorFields('lemonlime'), ratio, recipeTitle: RECIPE_TITLE, recipe: RECIPE, accents: [] })
 
 export const RECIPE_TITLE = 'Style recipe: fresh soda poster'
 export const RECIPE = [

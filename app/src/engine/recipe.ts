@@ -1,21 +1,24 @@
-import { FONTS, FR, type FontKey, type FruitKey, type Style } from './presets'
+import { ACCENTS, BADGES, BG_STYLES, FONTS, FR, LAYOUTS, SHADOWS, TEXTURES, type AccentKey, type FontKey, type FruitKey, type LayoutKey, type Style } from './presets'
 import { hex } from './draw/util'
 
 /**
  * A style recipe (plan §8): what Color Thief or Claude read from a reference poster.
  * It only ever fills in style settings; it never draws anything itself.
  */
-export interface Recipe { title?: string; lines?: string[]; style: Partial<Style> }
+export interface Recipe { title?: string; lines?: string[]; style: Partial<Style>; /** Best layout first, then alternatives (Explore). */ layouts?: LayoutKey[] }
 
 const FRUITS = Object.keys(FR) as FruitKey[]
 const FONT_NAMES = Object.keys(FONTS) as FontKey[]
+const LAYOUT_KEYS = Object.keys(LAYOUTS) as LayoutKey[]
+const ACCENT_KEYS = Object.keys(ACCENTS) as AccentKey[]
+const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T & string)[]
 const COLOR_KEYS = ['bg', 'head', 'canTop', 'canBot', 'badge', 'badgeText'] as const
 
 /** JSON schema Claude must answer in (structured outputs). Ranges are enforced again in sanitizeRecipe. */
 export const RECIPE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['title', 'recipe', ...COLOR_KEYS, 'slice', 'corner', 'mint', 'droplets', 'tilt', 'h1', 'font'],
+  required: ['title', 'recipe', 'layout', 'altLayouts', ...COLOR_KEYS, 'bg2', 'bgStyle', 'texture', 'slice', 'corner', 'mint', 'droplets', 'tilt', 'h1', 'font', 'bodyFont', 'headCase', 'productShadow', 'badgeShape', 'accents'],
   properties: {
     title: { type: 'string', description: '3-6 word name for this style' },
     recipe: { type: 'array', items: { type: 'string' }, description: '6-10 short lines, each "Element: description"' },
@@ -27,6 +30,16 @@ export const RECIPE_SCHEMA = {
     tilt: { type: 'number', description: 'product rotation in degrees, -30 to 30; negative = top leans left' },
     h1: { type: 'string', description: 'one short uppercase mood word' },
     font: { type: 'string', enum: FONT_NAMES },
+    layout: { type: 'string', enum: LAYOUT_KEYS },
+    altLayouts: { type: 'array', items: { type: 'string', enum: LAYOUT_KEYS }, description: '3 other layouts that would also suit, best first' },
+    bg2: { type: 'string', description: 'second background colour #rrggbb (glow centre, gradient end, card/paper colour)' },
+    bgStyle: { type: 'string', enum: keysOf(BG_STYLES) },
+    texture: { type: 'string', enum: keysOf(TEXTURES) },
+    bodyFont: { type: 'string', enum: FONT_NAMES },
+    headCase: { type: 'string', enum: ['upper', 'asis'] },
+    productShadow: { type: 'string', enum: keysOf(SHADOWS) },
+    badgeShape: { type: 'string', enum: keysOf(BADGES) },
+    accents: { type: 'array', items: { type: 'string', enum: ACCENT_KEYS }, description: '0-2 decorative accents' },
   },
 } as const
 
@@ -50,7 +63,21 @@ export function sanitizeRecipe(raw: unknown): Recipe {
   const title = typeof v.title === 'string' && v.title.trim() ? v.title.trim().slice(0, 60) : undefined
   if (title) style.recipeTitle = `Style recipe: ${title}`
   if (lines.length) style.recipe = lines
-  return { title, lines, style }
+  if (isHex(v.bg2)) style.bg2 = (v.bg2 as string).toLowerCase()
+  const bodyF = pick(v.bodyFont, FONT_NAMES), bgStyle = pick(v.bgStyle, keysOf(BG_STYLES)), tex = pick(v.texture, keysOf(TEXTURES))
+  const headCase = pick(v.headCase, ['upper', 'asis'] as const), shadow = pick(v.productShadow, keysOf(SHADOWS)), badge = pick(v.badgeShape, keysOf(BADGES))
+  if (bodyF) style.bodyFont = bodyF
+  if (bgStyle) style.bgStyle = bgStyle
+  if (tex) style.texture = tex
+  if (headCase) style.headCase = headCase
+  if (shadow) style.productShadow = shadow
+  if (badge) style.badgeShape = badge
+  if (Array.isArray(v.accents)) style.accents = [...new Set(v.accents.filter((a): a is AccentKey => ACCENT_KEYS.includes(a as AccentKey)))].slice(0, 2)
+  const layout = pick(v.layout, LAYOUT_KEYS)
+  const alts = Array.isArray(v.altLayouts) ? v.altLayouts.filter((l): l is LayoutKey => LAYOUT_KEYS.includes(l as LayoutKey)) : []
+  const layouts = [...new Set([...(layout ? [layout] : []), ...alts])].slice(0, 4)
+  if (layout) style.layout = layout
+  return { title, lines, style, layouts }
 }
 
 // --- Colour helpers (hex in, hex out) ---

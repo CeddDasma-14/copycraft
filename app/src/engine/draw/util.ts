@@ -1,4 +1,4 @@
-import { FONTS, type FontKey } from '../presets'
+import { fontSpec } from '../presets'
 
 export type Ctx = CanvasRenderingContext2D
 
@@ -21,8 +21,8 @@ export const rng = (s: number) => () => {
   return ((t ^ t >>> 14) >>> 0) / 4294967296
 }
 
-export const fnt = (font: FontKey, px: number) => {
-  const [w, f] = FONTS[font] ?? FONTS.Anton
+export const fnt = (font: string, px: number) => {
+  const [w, f] = fontSpec(font)
   return `${w} ${px}px ${f}, Impact, 'Arial Narrow', sans-serif`
 }
 
@@ -45,15 +45,19 @@ export function ctx(cv: HTMLCanvasElement): Ctx {
   return c
 }
 
-/** Stretches text to fill the box exactly (or fits it uniformly, centered). */
-export function fitText(c: Ctx, text: string, x: number, y: number, w: number, h: number, fill: string, font: FontKey, uniform = false) {
-  const t = String(text || '').toUpperCase()
+/**
+ * Stretches text to fill the box exactly, or (uniform) scales it evenly to fit, centred or left-aligned.
+ * Text is upper-cased unless `upper` is false.
+ */
+export function fitText(c: Ctx, text: string, x: number, y: number, w: number, h: number, fill: string, font: string,
+  uniform = false, upper = true, align: 'center' | 'left' = 'center') {
+  const t = upper ? String(text || '').toUpperCase() : String(text || '')
   if (!t.trim()) return
   c.save(); c.font = fnt(font, 100); c.textAlign = 'left'; c.textBaseline = 'alphabetic'
   const m = c.measureText(t), L = m.actualBoundingBoxLeft || 0, asc = m.actualBoundingBoxAscent || 72, des = m.actualBoundingBoxDescent || 0
   const tw = (m.actualBoundingBoxRight + L) || m.width
   let sx = w / tw, sy = h / (asc + des)
-  if (uniform) { const s = Math.min(sx, sy); x += (w - tw * s) / 2; y += (h - (asc + des) * s) / 2; sx = sy = s }
+  if (uniform) { const s = Math.min(sx, sy); x += align === 'left' ? 0 : (w - tw * s) / 2; y += (h - (asc + des) * s) / 2; sx = sy = s }
   c.translate(x, y); c.scale(sx, sy); c.fillStyle = fill; c.fillText(t, L, asc); c.restore()
 }
 

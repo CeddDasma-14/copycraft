@@ -1,6 +1,7 @@
 // Loaded only when the user presses "Extract style", so the Claude SDK never weighs down the first page load.
 import Anthropic from '@anthropic-ai/sdk'
 import { ctx, makeCanvas } from './draw/util'
+import { LAYOUTS } from './presets'
 import { RECIPE_SCHEMA } from './recipe'
 
 const MODEL = 'claude-opus-5-5'
@@ -15,16 +16,23 @@ function toJpegBase64(im: HTMLImageElement): string {
   return cv.toDataURL('image/jpeg', .85).split(',')[1]
 }
 
-const prompt = (brand: string) => `You are a design analyst. Look at the attached reference poster or photo and describe its visual style so it can be re-applied to a different drink product named "${brand}".
+const layoutList = Object.entries(LAYOUTS).map(([k, l]) => `- ${k}: ${l.desc}`).join('\n')
+
+const prompt = (brand: string) => `You are a poster designer. Look at the attached reference poster or photo and describe how to rebuild its visual style as a poster for a different product named "${brand}".
+The poster is assembled from these layouts. Pick the one closest to the reference's composition (layout), plus 3 others that would also suit it, best first (altLayouts):
+${layoutList}
 Fill every field:
 - title: a 3-6 word name for this style.
 - recipe: 6-10 short lines (max 14 words each) covering layout, colour palette, lighting, texture, typography, depth and mood. Start each with the element name and a colon.
-- bg, head, canTop, canBot, badge, badgeText: hex colours "#rrggbb". bg = background, head = headline text, canTop/canBot = product colours that fit the palette, badge = accent badge, badgeText = text on the badge (must contrast with badge).
-- slice, corner: the garnish closest to what the reference shows ("none" if there is no fruit).
-- mint: true if leaves or herbs appear. droplets: true if there is condensation.
-- tilt: product rotation in degrees from -30 to 30 (negative = top leans left).
-- h1: one short uppercase mood word for the headline. Never a brand name from the reference.
-- font: the listed font closest to the headline typeface.
+- bg, bg2: main background colour and a second, lighter or contrasting one (glow centre, gradient end, card or paper colour), hex "#rrggbb".
+- bgStyle: radial (soft glow), linear (gradient) or solid. texture: the surface feel (paper, grain, dots, lines or none).
+- head: headline colour. badge, badgeText: accent colour for the price and the text on it (must contrast). canTop, canBot: product colours for the sample can that fit the palette.
+- font: the listed font closest to the headline typeface. bodyFont: the listed font closest to the small text. headCase: "upper" if headlines are in capitals, otherwise "asis".
+- slice, corner: the garnish closest to what the reference shows ("none" if there is no fruit). mint: true if leaves or herbs appear. droplets: true if there is condensation.
+- tilt: product rotation in degrees from -30 to 30 (negative = top leans left, 0 = upright).
+- productShadow: soft, long, floor or none, matching how the product sits. badgeShape: circle, burst or tag.
+- accents: 0-2 decorative touches that appear in the reference (sparkles, dots, rings, confetti); empty if none.
+- h1: one short mood word or phrase for the headline. Never a brand name or wording from the reference.
 Describe only the style. Do not copy the reference's brand, logo or wording.`
 
 /** Plain-language message for anything that can go wrong talking to Claude. */

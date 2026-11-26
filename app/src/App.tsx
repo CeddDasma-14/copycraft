@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Controls } from './components/Controls'
+import { ExploreLayouts } from './components/ExploreLayouts'
 import { LayersPanel } from './components/LayersPanel'
 import { PosterStage } from './components/PosterStage'
-import { arrange, buildPoster, clearDrawCache, OUTPUT_W } from './engine/layout'
-import { FONTS, RATIOS, type Ratio } from './engine/presets'
+import { arrange, buildPoster, clearDrawCache, OUTPUT_W, RES } from './engine/layout'
+import { loadSavedFonts } from './engine/fonts'
+import { adjustProduct, isNeutral } from './engine/adjust'
+import { fontSpec, RATIOS, type Ratio } from './engine/presets'
 import { processProduct } from './engine/product'
 import { usePoster } from './store'
 
@@ -12,7 +15,7 @@ const UI_FONTS = ['700 28px Inter', '600 26px Inter']
 
 export default function App() {
   const style = usePoster(s => s.style), raw = usePoster(s => s.raw), logo = usePoster(s => s.logo), set = usePoster(s => s.set)
-  const arrangement = usePoster(s => s.arrangement)
+  const arrangement = usePoster(s => s.arrangement), extras = usePoster(s => s.extras), addFonts = usePoster(s => s.addFonts)
   const undo = usePoster(s => s.undo), redo = usePoster(s => s.redo)
   const canUndo = usePoster(s => s.past.length > 0), canRedo = usePoster(s => s.future.length > 0)
   const [product, setProduct] = useState<HTMLCanvasElement | null>(null)
@@ -20,16 +23,25 @@ export default function App() {
   const [msg, setMsg] = useState('')
   const stageRef = useRef<Konva.Stage | null>(null)
 
-  // Canvas text only uses a web font once it has loaded, so redraw when fonts arrive.
+  // Fonts uploaded earlier are stored in this browser; register them so saved designs render with them.
+  useEffect(() => {
+    loadSavedFonts().then(names => { if (names.length) { addFonts(names); clearDrawCache(); setFontsTick(t => t + 1) } })
+      .catch(() => null)
+  }, [addFonts])
+
+  // Canvas text only uses a web font once it has loaded, so load the poster's fonts on demand and redraw when they arrive.
   useEffect(() => {
     let live = true
-    const bump = () => { if (live) { clearDrawCache(); setFontsTick(t => t + 1) } }
-    const loads = [...Object.values(FONTS).map(([w, f]) => `${w} 100px ${f}`), ...UI_FONTS]
-      .map(f => document.fonts.load(f).catch(() => null))
-    Promise.all(loads).then(bump)
-    document.fonts.ready.then(bump).catch(() => null)
+    const [hw, hf] = fontSpec(style.font), [, bf] = fontSpec(style.bodyFont)
+    const wanted = [`${hw} 100px ${hf}`, `400 100px ${bf}`, `600 100px ${bf}`, `700 100px ${bf}`, ...UI_FONTS]
+    // document.fonts.check() reports fonts as ready before they download, so always load (instant when cached)
+    // and redraw only if new font files actually arrived.
+    const loadedCount = () => [...document.fonts].filter(f => f.status === 'loaded').length
+    const before = loadedCount()
+    Promise.all(wanted.map(f => document.fonts.load(f).catch(() => null)))
+      .then(() => { if (live && loadedCount() !== before) { clearDrawCache(); setFontsTick(t => t + 1) } })
     return () => { live = false }
-  }, [])
+  }, [style.font, style.bodyFont])
 
   // Ctrl/Cmd+Z undo; Ctrl/Cmd+Shift+Z or Ctrl+Y redo. Text boxes keep the browser's own typing undo.
   useEffect(() => {
@@ -57,8 +69,25 @@ export default function App() {
     return () => clearTimeout(t)
   }, [raw, style.rmbg, style.tol])
 
+  // Product colour (colorize, hue, saturation, brightness, contrast) is applied on top of the prepared photo,
+  // after the sliders settle; the original photo is never changed.
+  const { pColorOn, pColor, pStrength, pHue, pSat, pBright, pContrast } = style
+  const [shown, setShown] = useState<HTMLCanvasElement | null>(null)
+  useEffect(() => {
+    const a = { pColorOn, pColor, pStrength, pHue, pSat, pBright, pContrast }
+    if (!product || isNeutral(a)) { setShown(product); return }
+    const t = setTimeout(() => {
+      try {
+        setShown(adjustProduct(product, a))
+      } catch (e) {
+        setMsg(`Could not recolour the product: ${e instanceof Error ? e.message : String(e)}`)
+      }
+    }, 60)
+    return () => clearTimeout(t)
+  }, [product, pColorOn, pColor, pStrength, pHue, pSat, pBright, pContrast])
+
   // fontsTick is a dependency only to force a redraw after fonts load.
-  const poster = useMemo(() => buildPoster(style, product, logo), [style, product, logo, fontsTick])
+  const poster = useMemo(() => buildPoster(style, shown, logo, RES, extras), [style, shown, logo, extras, fontsTick])
   const placed = useMemo(() => arrange(poster, arrangement), [poster, arrangement])
 
   /** Renders the poster to an image file at the given width, without the selection handles. */
@@ -92,7 +121,7 @@ export default function App() {
     <>
       <header>
         <h1>Poster Style Copier</h1>
-        <p>Copy a reference poster's style onto your own product. The style from your Sprite reference is already loaded. Add your product photo, then change the flavor, colors and text.</p>
+        <p>Copy any poster's style onto your own product: upload a reference, add your product photo, then explore layouts and fine-tune colours, text and layers.</p>
       </header>
       <main className="wrap">
         <section className="stage">
@@ -106,6 +135,7 @@ export default function App() {
             </select>
           </div>
           <p className="msg" role="status">{[msg, ...poster.errors].filter(Boolean).join(' · ')}</p>
+          <ExploreLayouts product={shown} />
           <LayersPanel placed={placed} />
         </section>
         <Controls thumbnail={thumbnail} />

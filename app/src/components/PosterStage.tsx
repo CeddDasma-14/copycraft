@@ -3,15 +3,12 @@ import { Image as KImage, Layer, Stage, Transformer } from 'react-konva'
 import type Konva from 'konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { hitVisiblePixels } from '../engine/hit'
-import type { PlacedElement, Poster } from '../engine/layout'
+import type { PlacedElement, Poster, TextField } from '../engine/layout'
 import type { Style } from '../engine/presets'
 import { usePoster } from '../store'
 
 interface Props { poster: Poster; placed: PlacedElement[]; stageRef: RefObject<Konva.Stage | null> }
 
-type TextField = 'h1' | 'h2' | 'mark' | 'tagline' | 'price'
-/** Layers whose text can be edited by double-clicking them on the poster. */
-const TEXT_FIELDS: Record<string, TextField> = { 'headline-1': 'h1', 'headline-2': 'h2', mark: 'mark', tagline: 'tagline', badge: 'price' }
 const FIELD_LABEL: Record<TextField, string> = { h1: 'Headline line 1', h2: 'Headline line 2', mark: 'Corner mark', tagline: 'Tagline', price: 'Price' }
 
 interface Editing { field: TextField; original: Style[TextField]; x: number; y: number; w: number }
@@ -78,8 +75,7 @@ export function PosterStage({ poster, placed, stageRef }: Props) {
     })
   }
 
-  const startEdit = (id: string, node: Konva.Node) => {
-    const field = TEXT_FIELDS[id]
+  const startEdit = (field: TextField | undefined, node: Konva.Node) => {
     if (!field) return
     const r = node.getClientRect()
     select(null)
@@ -115,13 +111,14 @@ export function PosterStage({ poster, placed, stageRef }: Props) {
                   shadowBlur={el.shadow?.blur}
                   shadowOffsetX={el.shadow?.x}
                   shadowOffsetY={el.shadow?.y}
-                  hitFunc={(ctx, shape) => hitVisiblePixels(ctx, shape, el.image)}
+                  // Text is picked anywhere in its box (like any editor); pictures only on their visible pixels.
+                  hitFunc={el.field ? undefined : (ctx, shape) => hitVisiblePixels(ctx, shape, el.image)}
                   onMouseDown={() => select(el.id)}
                   onTouchStart={() => select(el.id)}
                   onDragEnd={e => commit(el.id, e.target)}
                   onTransformEnd={e => commit(el.id, e.target)}
-                  onDblClick={e => startEdit(el.id, e.target)}
-                  onDblTap={e => startEdit(el.id, e.target)}
+                  onDblClick={e => startEdit(el.field, e.target)}
+                  onDblTap={e => startEdit(el.field, e.target)}
                 />
               ))}
             </Layer>

@@ -33,6 +33,7 @@ export function SavedDesigns({ thumbnail }: { thumbnail: () => Promise<Blob> }) 
       id, style: s.style, arrangement: s.arrangement,
       product: s.raw ? await imageToBlob(s.raw, PRODUCT_MAX) : null,
       logo: s.logo ? await imageToBlob(s.logo, 800) : null,
+      extras: await Promise.all(s.extras.map(async e => ({ id: e.id, w: e.w, image: await imageToBlob(e.image, 1600) }))),
     }
     const meta: DesignMeta = { id, name: n, updatedAt: Date.now(), thumb: await blobToDataURL(await thumbnail()) }
     await putDesign(meta, d)
@@ -43,8 +44,11 @@ export function SavedDesigns({ thumbnail }: { thumbnail: () => Promise<Blob> }) 
 
   const open = (m: DesignMeta) => run(async () => {
     const d = await getDesign(m.id)
-    const [raw, logo] = await Promise.all([d.product && blobToImage(d.product), d.logo && blobToImage(d.logo)])
-    openDesign({ style: d.style, arrangement: d.arrangement, raw: raw || null, logo: logo || null }, { id: m.id, name: m.name })
+    const [raw, logo, extras] = await Promise.all([
+      d.product && blobToImage(d.product), d.logo && blobToImage(d.logo),
+      Promise.all((d.extras ?? []).map(async e => ({ id: e.id, w: e.w, image: await blobToImage(e.image) }))),
+    ])
+    openDesign({ style: d.style, arrangement: d.arrangement, raw: raw || null, logo: logo || null, extras }, { id: m.id, name: m.name })
     return `Opened "${m.name}". Undo goes back to what you had before.`
   })
 

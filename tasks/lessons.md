@@ -6,6 +6,13 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 5. Trusted a browser API and a test environment without checking them
+**Mistake:** `document.fonts.check()` said a font was ready when it hadn't downloaded, so Bebas Neue silently fell back to another font. Headless Chrome's GPU canvas also garbled small text, which looked like an app bug.
+**Rule:**
+- When rewriting rendering code, compare exports pixel by pixel against the previous commit (run the old version side by side), not just fingerprints.
+- Run visual checks in headless Chrome with `--disable-accelerated-2d-canvas --disable-gpu`.
+- Always `document.fonts.load()` the fonts a canvas needs.
+
 ### 4. Shipped a logo that looked pixelated on a real screen
 **Mistake:** Parts were drawn at exactly 1080 px poster size, so the logo blurred when enlarged or on a high-density screen. My tests checked behaviour, not sharpness or speed. The fix (2× drawing) then made every change take about 140 ms, and only measuring showed it.
 **Rule:** For anything visual, test at `deviceScaleFactor: 2` with the part enlarged, and look at a close-up. Measure the time to paint after a change (two animation frames); sliders and typing must stay under ~30 ms. Keep the source resolution of user images (logo, photo) instead of copying them into poster-sized canvases.

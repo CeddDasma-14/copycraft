@@ -325,12 +325,13 @@ Each stage is built, shown and tested before the next one starts. The Nov 25 roa
 | S13 | Match Color (copy a reference photo's colour grade onto the product photo) |
 | S14 | Photo style copier (category 2), built from S12 + S13 |
 | S15 | Crop, straighten, perspective |
+| S15b | **Colour zones, part A** (saved Nov 26): "Edit colours by area" opens a zoomable product editor. Zones each have their own colorize/strength/hue/saturation/brightness; unzoned areas keep the whole-product colour. Tools: brush (size, softness), eraser, magic wand (connected similar colour, tolerance). Undo + saved with designs. No downloads |
 
 ### v3: AI photo tools
 
 | Stage | What |
 |---|---|
-| S16 | Object select (SlimSAM) |
+| S16 | Object select (SlimSAM), also **colour zones part B**: "Smart select (AI)": click a part (sole, laces) and the whole part becomes a zone, even white-on-white. ~50 MB one-time download, runs in the browser |
 | S17 | Object removal + spot healing (LaMa / MI-GAN) |
 | S18 | Upscale 2×–4× |
 | S19 | Lens blur / depth effects (Depth Anything V2) |
