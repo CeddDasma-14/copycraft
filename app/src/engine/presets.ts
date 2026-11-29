@@ -53,6 +53,8 @@ export const LAYOUTS = {
   thumb: { name: 'Thumbnail', use: 'YouTube & video covers', desc: 'YouTube-style: huge outlined headline on the left, big product on the right with a spotlight, an arrow pointing at it (best at 16:9)' },
   sale: { name: 'Sale banner', use: 'Discounts & sales', desc: 'promo/sale: colour band with a big SALE word, giant discount starburst, crossed-out old price next to the new price, dates strip at the bottom' },
   quote: { name: 'Quote card', use: 'Quotes & announcements', desc: 'announcement or quote: large quotation marks, a wrapped quote in the middle, the author underneath, small product in a corner' },
+  spotlight: { name: 'Centre spotlight', use: 'Product launches', desc: 'large product centred in a soft spotlight, price badge beside it, a bold headline across the bottom' },
+  swoosh: { name: 'Swoosh', use: 'Food & menu promos', desc: 'small kicker and a huge headline at the top, a sweeping diagonal colour swoosh behind a large centred product, price badge bottom right' },
 } as const
 export type LayoutKey = keyof typeof LAYOUTS
 

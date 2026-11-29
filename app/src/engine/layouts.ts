@@ -265,4 +265,50 @@ function quote(b: Builder) {
   b.accentsFront()
 }
 
-export const LAYOUT_FNS: Record<LayoutKey, (b: Builder) => void> = { hero, strip, split, stage, frame, diagonal, minimal, stack, thumb, sale, quote }
+/** Centre spotlight: large product centred in a soft glow, price beside it, bold headline across the bottom. */
+function spotlight(b: Builder) {
+  const { S, W, H, u } = b
+  b.background()
+  const R = Math.min(W * .46, H * .34)
+  b.part('glow', 'Spotlight', `${S.bg}|${S.bg2}`, R * 2.2, R * 2.2, (c, w, h) => {
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
+    g.addColorStop(0, mix(S.bg, S.bg2 === '#ffffff' ? '#ffffff' : S.bg2, .55)); g.addColorStop(1, 'rgba(0,0,0,0)')
+    c.fillStyle = g; c.fillRect(0, 0, w, h)
+  }, W * .5, H * .38)
+  b.accentsBehind(W * .5, H * .38, R)
+  const pH = productHeight(b, .52)
+  if (S.mint) b.mint('mint-1', 'Mint', W * .5 + pH * .3, H * .38 - pH * .32, 130 * u, -.5)
+  b.product(W * .5, H * .38, pH, S.tilt)
+  if (S.showSlices && S.slice !== 'none') {
+    b.piece('slice-1', 'Slice (left)', S.slice, 'cut', W * .2, H * .5, 96 * u, .5, false)
+    b.piece('slice-2', 'Slice (right)', S.slice, 'cut', W * .84, H * .24, 88 * u, -.5, false)
+  }
+  b.badge(W * .8, H * .56, 86 * u)
+  b.headline('headline-1', 'Headline line 1', 'h1', { x: W * .07, y: H * .68, w: W * .86, h: H * .14 })
+  b.headline('headline-2', 'Headline line 2', 'h2', { x: W * .16, y: H * .835, w: W * .68, h: H * .07 }, 'fit', 'center', S.badge)
+  b.bodyLine('tagline', 'Tagline', 'tagline', S.tagline, 24, mix(S.head, '#000000', .3), 'center', W * .5, H * .955, W * .6)
+  b.mark(W * .93, H * .06)
+  b.accentsFront()
+}
+
+/** Swoosh: small kicker and huge headline on top, a sweeping colour swoosh behind a big centred product. */
+function swoosh(b: Builder) {
+  const { S, W, H, u } = b
+  b.background()
+  const sw = W * 1.5, sh = H * .42
+  b.part('swoosh', 'Colour swoosh', `${S.badge}|${S.texture}|${S.bg}`, sw, sh, (c, w, h) => {
+    c.fillStyle = S.badge; c.beginPath(); c.roundRect(0, 0, w, h, h / 2); c.fill(); texture(c, w, h, S.texture, S.bg, u, 19)
+  }, W * .55, H * .64, -24)
+  b.accentsBehind(W * .5, H * .6, W * .36)
+  b.headline('headline-1', 'Headline line 1', 'h1', { x: W * .2, y: H * .05, w: W * .6, h: H * .07 }, 'fit', 'center', S.badge)
+  b.headline('headline-2', 'Headline line 2', 'h2', { x: W * .08, y: H * .125, w: W * .84, h: H * .15 }, 'fit')
+  b.bodyLine('tagline', 'Tagline', 'tagline', S.tagline, 26, S.head, 'center', W * .5, H * .315, W * .8, 600)
+  const pH = productHeight(b, .5)
+  b.product(W * .5, H * .62, pH, S.tilt)
+  if (S.showSlices && S.slice !== 'none') b.piece('slice-1', 'Slice', S.slice, 'cut', W * .14, H * .5, 92 * u, .5, false)
+  b.badge(W * .8, H * .87, 84 * u, S.head, S.bg)
+  b.mark(W * .1, H * .955)
+  b.accentsFront()
+}
+
+export const LAYOUT_FNS: Record<LayoutKey, (b: Builder) => void> = { hero, strip, split, stage, frame, diagonal, minimal, stack, thumb, sale, quote, spotlight, swoosh }

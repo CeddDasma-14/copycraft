@@ -50,6 +50,16 @@
   - After "Use these colours": message says the free copy cannot see the layout, plus a **Choose a layout →** button that opens Explore.
   - Start fresh placeholder card is neutral off-white/grey on any background.
   - Test 8/8 (pizza + Sprite references); all 15 other suites pass.
+- [ ] **Reference-aware layouts (user brief, Nov 29): approved with F; stage 1 done**
+  - Findings: free path reads colours only (Color Thief → paletteToRecipe); layout stays 'hero' (defaultStyle) unless Claude's Extract style sets it. Claude returns layout + 3 alternatives (store.suggested, not saved). Product upload only cuts out/recolours; its shape is never analysed. Layouts are 11 fixed functions; per-layout knobs are product scale, tilt, badge, bg style, accents.
+  - [x] A. engine/analyze.ts: free, in-browser reference analysis (no AI): background colour + treatment, subject position and size, headline band position, diagonal energy, negative space, density, contrast. Output a RefAnalysis object.
+  - [x] B. Composition profile per layout (product position/size, headline position, diagonal, density, family) next to LAYOUTS.
+  - [x] C. engine/recommend.ts: score layouts against RefAnalysis + product shape (tall/square/wide); return 3 options from different composition families: Like your reference / Product spotlight / Something different, each = layout + small style patch; best one marked Recommended.
+  - [ ] D. Step 3 becomes "Choose a design": 3 big previews, plain names, one-line reasons, Recommended tag, Use this design, Auto (pick for me), See all 11 layouts (current grid). Auto-applies the recommendation when product + reference are both in, so the soda layout is only a fallback.
+  - [ ] E. Claude Extract style also returns the same RefAnalysis fields (more accurate); local analysis is the fallback.
+  - [x] F. (Optional, user decides) 2 new presets for common poster types the 11 don't cover: centre spotlight with bottom headline; top headline + product on a colour swoosh.
+  - Stage 1 review: analysis grid (empty/flat/text/photo cells, dominant slant direction), profiles measured from the engine, families keep options distinct; Product spotlight draws from spotlight/stage/swoosh/stack/hero; sale and quote only as closest match. New layouts: Centre spotlight, Swoosh. Test cdp-rec 14/14: correct first pick for 6 references (Sprite→hero, pizza→swoosh, split, diagonal, stack, quote), options 37–83% different. All 17 suites pass (layout counts 11→13).
+  - [ ] Tests with the user's three 7UP references (need them saved to disk).
 - [ ] Polish: quick wins (from the outside review, Nov 29; personal + portfolio use)
   - [x] App icon (tab icon + mark next to the title) and page description
   - [x] Headline: "Your product. Any style. Ready to post." + supporting line
