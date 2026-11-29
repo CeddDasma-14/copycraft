@@ -9,7 +9,7 @@ import { usePoster } from '../store'
 
 interface Props { poster: Poster; placed: PlacedElement[]; stageRef: RefObject<Konva.Stage | null> }
 
-const FIELD_LABEL: Record<TextField, string> = { h1: 'Headline line 1', h2: 'Headline line 2', mark: 'Corner mark', tagline: 'Tagline', price: 'Price' }
+const FIELD_LABEL: Record<TextField, string> = { h1: 'Headline line 1', h2: 'Headline line 2', mark: 'Corner mark', tagline: 'Tagline', price: 'Price', discount: 'Discount', oldPrice: 'Old price', dates: 'Dates', quote: 'Quote', author: 'Quote author' }
 
 interface Editing { field: TextField; original: Style[TextField]; x: number; y: number; w: number }
 

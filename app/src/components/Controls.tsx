@@ -258,6 +258,12 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         <p className="msg" role="status">{fontMsg || 'Your own font files (TTF, OTF, WOFF, WOFF2) are saved in this browser.'}</p>
         <div className="row"><Text k="cur" label="Currency" /><Text k="price" label="Price" /></div>
         <div className="row"><Text k="tagline" label="Tagline" /><Text k="mark" label="Corner mark" /></div>
+        <label className="sub">Sale and quote text</label>
+        <p className="hint">Used by the Sale banner and Quote card layouts.</p>
+        <div className="row"><Text k="discount" label="Discount" /><Text k="oldPrice" label="Old price" /></div>
+        <Text k="dates" label="Dates" />
+        <Text k="quote" label="Quote" />
+        <Text k="author" label="Quote author" />
       </section>
 
       <section className="sec">

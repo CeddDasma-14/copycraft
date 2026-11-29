@@ -1,4 +1,4 @@
-import { mix } from './draw/util'
+import { fitText, fnt, mix } from './draw/util'
 import { texture } from './draw/decor'
 import { rotPt, type Builder } from './parts'
 import type { LayoutKey } from './presets'
@@ -206,4 +206,63 @@ function stack(b: Builder) {
   b.accentsFront()
 }
 
-export const LAYOUT_FNS: Record<LayoutKey, (b: Builder) => void> = { hero, strip, split, stage, frame, diagonal, minimal, stack }
+/** Thumbnail (YouTube style, best at 16:9): huge headline left, big product right in a spotlight, arrow pointing at it. */
+function thumb(b: Builder) {
+  const { S, W, H } = b, m = Math.min(W, H)
+  b.background()
+  const R = Math.min(W * .3, H * .48)
+  b.part('spot', 'Spotlight', `${S.bg2}|${S.head}`, R * 2.3, R * 2.3, (c, w, h) => {
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
+    g.addColorStop(0, mix(S.bg2, '#ffffff', .2)); g.addColorStop(.6, mix(S.bg2, S.bg, .5)); g.addColorStop(1, 'rgba(0,0,0,0)')
+    c.fillStyle = g; c.fillRect(0, 0, w, h)
+  }, W * .72, H * .52)
+  b.accentsBehind(W * .72, H * .52, R)
+  b.headline('headline-1', 'Headline line 1', 'h1', { x: W * .05, y: H * .08, w: W * .52, h: H * .4 }, 'fit', 'left')
+  b.headline('headline-2', 'Headline line 2', 'h2', { x: W * .05, y: H * .5, w: W * .48, h: H * .28 }, 'fit', 'left', S.badge)
+  const pH = Math.min(H * .9, W * .52) * S.scale / 100
+  b.product(W * .72, H * .54, pH, S.tilt)
+  b.arrow(W * .42, H * .9, W * .58, H * .7, S.badge)
+  b.badge(W * .9, H * .2, m * .11)
+  b.mark(W * .97, H * .96)
+  b.accentsFront()
+}
+
+/** Sale banner: colour band with the headline (e.g. SALE), discount starburst, new and crossed-out old price, dates strip. */
+function sale(b: Builder) {
+  const { S, W, H, u } = b, m = Math.min(W, H)
+  b.background()
+  b.part('band', 'Top band', `${S.head}|${S.texture}|${S.bg}`, W, H * .22, (c, w, h) => {
+    c.fillStyle = S.head; c.fillRect(0, 0, w, h); texture(c, w, h, S.texture, S.bg, u, 17)
+  }, W * .5, H * .11)
+  b.headline('headline-1', 'Headline line 1', 'h1', { x: W * .08, y: H * .025, w: W * .84, h: H * .17 }, 'fit', 'center', S.bg)
+  b.headline('headline-2', 'Headline line 2', 'h2', { x: W * .1, y: H * .245, w: W * .8, h: H * .075 }, 'fit')
+  b.accentsBehind(W * .66, H * .58, m * .3)
+  const pH = productHeight(b, .5)
+  if (S.showSlices && S.slice !== 'none') b.piece('slice-1', 'Slice', S.slice, 'cut', W * .88, H * .44, 90 * u, -.5, false)
+  b.product(W * .66, H * .6, pH, S.tilt)
+  b.discountBurst(W * .27, H * .48, m * .2)
+  b.badge(W * .27, H * .76, m * .1)
+  b.oldPrice(W * .27, H * .865, 34 * u, mix(S.head, '#000000', .35))
+  b.part('dates-band', 'Dates strip', `${S.badge}`, W, H * .07, c => { c.fillStyle = S.badge; c.fillRect(0, 0, W, H) }, W * .5, H * .965)
+  b.bodyLine('dates', 'Dates', 'dates', S.dates, 28, S.badgeText, 'center', W * .5, H * .975, W * .8, 700)
+  b.mark(W * .95, H * .9)
+  b.accentsFront()
+}
+
+/** Quote card: big quotation marks, the wrapped quote, the author, a small product in the corner. */
+function quote(b: Builder) {
+  const { S, W, H, u } = b, m = Math.min(W, H)
+  b.background()
+  b.accentsBehind(W * .5, H * .45, m * .4)
+  b.part('quote-mark', 'Quote mark', `${S.head}|${S.font}|${m}`, m * .4, m * .34, (c, w, h) => {
+    c.globalAlpha = .22; fitText(c, '“', 0, 0, w, h * 1.6, S.head, S.font, true, false, 'left')
+  }, W * .2, H * .15)
+  b.paragraph('quote', 'Quote', 'quote', S.quote, { x: W * .1, y: H * .2, w: W * .8, h: H * .44 }, p => fnt(S.font, p), 130 * u, S.head)
+  b.bodyLine('author', 'Quote author', 'author', S.author ? `— ${S.author}` : '', 30, mix(S.head, '#000000', .3), 'center', W * .5, H * .71, W * .7, 600)
+  const pH = Math.min(H * .28, W * .34) * S.scale / 100
+  b.product(W * .8, H * .84, pH, S.tilt)
+  b.mark(W * .14, H * .94)
+  b.accentsFront()
+}
+
+export const LAYOUT_FNS: Record<LayoutKey, (b: Builder) => void> = { hero, strip, split, stage, frame, diagonal, minimal, stack, thumb, sale, quote }

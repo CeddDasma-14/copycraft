@@ -46,7 +46,7 @@ export function sanitizeStyle(raw: unknown): Style {
     if (typeof def === 'number') { const n = num(val); if (n !== undefined) out[key] = RANGES[key] ? clamp(n, ...RANGES[key]!) : n; continue }
     if (typeof def === 'string') {
       if (isHex(def)) { if (isHex(val)) out[key] = val.toLowerCase() }
-      else if (typeof val === 'string') out[key] = val.slice(0, key === 'tagline' || key === 'recipeTitle' ? 140 : 60)
+      else if (typeof val === 'string') out[key] = val.slice(0, key === 'quote' ? 220 : key === 'tagline' || key === 'recipeTitle' ? 140 : 60)
     }
   }
   return out as unknown as Style

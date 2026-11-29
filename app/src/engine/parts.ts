@@ -29,7 +29,7 @@ export interface PosterElement {
   field?: TextField
 }
 
-export type TextField = 'h1' | 'h2' | 'mark' | 'tagline' | 'price'
+export type TextField = 'h1' | 'h2' | 'mark' | 'tagline' | 'price' | 'discount' | 'oldPrice' | 'dates' | 'quote' | 'author'
 
 /** An image the user added to the poster (a logo, extra fruit, sticker…). `w` is its width as a share of the poster width. */
 export interface Extra { id: string; image: HTMLImageElement; w: number }
@@ -282,6 +282,105 @@ export class Builder {
         return cv
       })
       return { id: e.id, name: `Image ${n}`, image: cv, width: w, height: h, x: this.W * .5, y: this.H * .5, offsetX: w / 2, offsetY: h / 2, rotation: 0 }
+    })
+  }
+
+  /** Wrapped text that fills a box: the largest size (up to maxPx) at which every line fits. */
+  paragraph(id: string, name: string, field: TextField, text: string, box: Box, fontAt: (px: number) => string,
+    maxPx: number, color: string, align: 'center' | 'left' = 'center') {
+    const { S } = this
+    this.add(name, () => {
+      const t = (S.headCase === 'upper' ? String(text || '').toUpperCase() : String(text || '')).trim()
+      if (!t) return null
+      const words = t.split(/\s+/), m = this.measure
+      const wrap = (px: number) => {
+        m.font = fontAt(px)
+        const lines: string[] = []
+        let line = ''
+        for (const w of words) {
+          const next = line ? `${line} ${w}` : w
+          if (line && m.measureText(next).width > box.w) { lines.push(line); line = w } else line = next
+        }
+        if (line) lines.push(line)
+        return lines
+      }
+      let px = maxPx, lines = wrap(px)
+      while (px > 8 && (lines.length * px * 1.15 > box.h || lines.some(l => m.measureText(l).width > box.w))) { px *= .94; lines = wrap(px) }
+      const pad = 8
+      const cv = cached(`para|${box.w}|${box.h}|${t}|${color}|${fontAt(px)}|${align}`, () => {
+        const cv = makeCanvas(box.w + pad * 2, box.h + pad * 2), c = ctx(cv)
+        c.font = fontAt(px); c.fillStyle = color; c.textBaseline = 'middle'; c.textAlign = align
+        const lh = px * 1.15, top = pad + (box.h - lines.length * lh) / 2 + lh / 2
+        lines.forEach((l, i) => c.fillText(l, align === 'center' ? pad + box.w / 2 : pad, top + i * lh))
+        return cv
+      })
+      return { id, name, image: cv, x: box.x - pad, y: box.y - pad, offsetX: 0, offsetY: 0, rotation: 0, field }
+    })
+  }
+
+  /** A big starburst carrying the discount text ("30% OFF"). */
+  discountBurst(x: number, y: number, r: number, rotation = -8) {
+    const { S, u } = this
+    if (!S.discount.trim()) return
+    this.add('Discount', () => {
+      const pad = 30 * u, size = 2 * (r * 1.12 + pad)
+      const cv = cached(`disc|${r}|${S.discount}|${S.badge}|${S.badgeText}|${S.font}`, () => {
+        const cv = makeCanvas(size, size), c = ctx(cv), p = size / 2
+        c.save(); c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 24 * u; c.shadowOffsetY = 10 * u
+        c.fillStyle = S.badge; burstPath(c, p, p, r * 1.12, r * .92, 22); c.fill(); c.restore()
+        const words = S.discount.trim().split(/\s+/)
+        if (words.length > 1) {
+          fitText(c, words[0], p - r * .62, p - r * .52, r * 1.24, r * .62, S.badgeText, S.font, true)
+          fitText(c, words.slice(1).join(' '), p - r * .5, p + r * .14, r * 1.0, r * .36, S.badgeText, S.font, true)
+        } else fitText(c, words[0], p - r * .66, p - r * .34, r * 1.32, r * .68, S.badgeText, S.font, true)
+        return cv
+      })
+      const el = centered('discount', 'Discount', cv, x, y, rotation)
+      el.field = 'discount'
+      return el
+    })
+  }
+
+  /** A hand-drawn style curved arrow from (x1, y1) to (x2, y2), bending to one side. */
+  arrow(x1: number, y1: number, x2: number, y2: number, color: string) {
+    const { u } = this
+    this.add('Arrow', () => {
+      const lw = 14 * u, head = 46 * u, bend = .35
+      const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend
+      const minX = Math.min(x1, x2, mx) - head * 1.5, minY = Math.min(y1, y2, my) - head * 1.5
+      const w = Math.max(x1, x2, mx) - minX + head * 1.5, h = Math.max(y1, y2, my) - minY + head * 1.5
+      const cv = cached(`arrow|${[x1, y1, x2, y2].map(Math.round).join(',')}|${color}|${u}`, () => {
+        const cv = makeCanvas(w, h), c = ctx(cv), X = (v: number) => v - minX, Y = (v: number) => v - minY
+        c.strokeStyle = color; c.fillStyle = color; c.lineWidth = lw; c.lineCap = 'round'
+        c.beginPath(); c.moveTo(X(x1), Y(y1)); c.quadraticCurveTo(X(mx), Y(my), X(x2), Y(y2)); c.stroke()
+        const a = Math.atan2(y2 - my, x2 - mx)
+        c.beginPath(); c.moveTo(X(x2) + Math.cos(a) * head * .35, Y(y2) + Math.sin(a) * head * .35)
+        c.lineTo(X(x2) + Math.cos(a + 2.5) * head, Y(y2) + Math.sin(a + 2.5) * head)
+        c.lineTo(X(x2) + Math.cos(a - 2.5) * head, Y(y2) + Math.sin(a - 2.5) * head); c.closePath(); c.fill()
+        return cv
+      })
+      return { id: 'arrow', name: 'Arrow', image: cv, x: minX, y: minY, offsetX: 0, offsetY: 0, rotation: 0, shadow: { color: 'rgba(0,0,0,.25)', blur: 10 * u, x: 0, y: 6 * u } }
+    })
+  }
+
+  /** The old price, crossed out (sale layouts). */
+  oldPrice(X: number, Y: number, px: number, color: string) {
+    const { S } = this
+    if (!S.oldPrice.trim()) return
+    this.add('Old price', () => {
+      const t = `${S.cur}${S.oldPrice}`, font = bodyFont(S.bodyFont, px, 700), m = this.measure
+      m.font = font
+      const tm = m.measureText(t), pad = 6, w = tm.width + pad * 2, h = (tm.actualBoundingBoxAscent + tm.actualBoundingBoxDescent) + pad * 2
+      const cv = cached(`old|${t}|${font}|${color}`, () => {
+        const cv = makeCanvas(w, h), c = ctx(cv)
+        c.font = font; c.fillStyle = color; c.textBaseline = 'alphabetic'; c.fillText(t, pad, pad + tm.actualBoundingBoxAscent)
+        c.strokeStyle = color; c.lineWidth = Math.max(2, px * .09)
+        c.beginPath(); c.moveTo(pad * .5, h * .58); c.lineTo(w - pad * .5, h * .42); c.stroke()
+        return cv
+      })
+      const el = centered('old-price', 'Old price', cv, X, Y)
+      el.field = 'oldPrice'
+      return el
     })
   }
 

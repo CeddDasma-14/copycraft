@@ -1,17 +1,17 @@
-# Graph Report - Media Copier Generator  (2026-11-26)
+# Graph Report - Media Copier Generator  (2026-11-29)
 
 ## Corpus Check
-- 45 files · ~36,941 words
+- 45 files · ~38,829 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
 
 ## Summary
-- 482 nodes · 1364 edges · 18 communities (17 shown, 1 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 123 edges (avg confidence: 0.86)
+- 489 nodes · 1430 edges · 18 communities (17 shown, 1 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 155 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `56cc450a`
+- Built from commit: `6a9ba385`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,21 +28,21 @@
 - Fonts
 - designfile.ts
 - Controls.tsx
-- presets.ts
+- extract.ts
 - Recipe JSON Schema (template contract)
 - Poster Style Copier - Generator Plan
-- Generator Features (layers, undo/redo, brand kit, multi-size, templates, export)
-- CLAUDE.md - Vibe Coding Mastery Framework
+- Build Stages S1-S8
+- applyAI() validate and apply extracted style
 - mix
 
 ## God Nodes (most connected - your core abstractions)
-1. `makeCanvas()` - 38 edges
-2. `ctx()` - 37 edges
+1. `makeCanvas()` - 42 edges
+2. `ctx()` - 41 edges
 3. `usePoster` - 34 edges
-4. `Controls()` - 24 edges
-5. `Style` - 22 edges
-6. `mix()` - 21 edges
-7. `Builder` - 21 edges
+4. `Builder` - 25 edges
+5. `Controls()` - 24 edges
+6. `mix()` - 24 edges
+7. `Style` - 22 edges
 8. `App()` - 16 edges
 9. `SavedDesigns()` - 16 edges
 10. `diagonal()` - 16 edges
@@ -54,10 +54,10 @@
   Poster-Copier-Dev-Guide.md → tasks/token-efficiency.md
 - `Lesson: Do Only What Was Asked` --conceptually_related_to--> `Poster Style Copier - Development Guide`  [INFERRED]
   tasks/lessons.md → Poster-Copier-Dev-Guide.md
+- `S1: Port Prototype Drawing to Konva` --implements--> `Port, Don't Rewrite (canvas to Konva)`  [INFERRED]
+  tasks/todo.md → Poster-Copier-Dev-Guide.md
 - `S1: Port Prototype Drawing to Konva` --references--> `render()`  [INFERRED]
   tasks/todo.md → poster-copier.html
-- `CLAUDE.md - Vibe Coding Mastery Framework` --references--> `Todo: Poster Style Copier`  [EXTRACTED]
-  CLAUDE.md → tasks/todo.md
 
 ## Import Cycles
 - None detected.
@@ -74,24 +74,24 @@
 ## Communities (18 total, 1 thin omitted)
 
 ### Community 0 - "CLAUDE.md - Vibe Coding Mastery Framework"
-Cohesion: 0.27
-Nodes (4): Poster Style Copier - Development Guide, Obsidian Vault (Poster Style Copier hub), Lessons Learned, Todo: Poster Style Copier
+Cohesion: 0.17
+Nodes (8): CLAUDE.md - Vibe Coding Mastery Framework, 5-Phase Project Framework (Discovery, Planning, Building, Polish, Handoff), Poster Style Copier - Development Guide, Obsidian Vault (Poster Style Copier hub), Lessons Learned, Todo: Poster Style Copier, v1 Scope: Product Poster on New Engine, Token Efficiency Rules
 
 ### Community 1 - "Security & Browser-Only"
 Cohesion: 0.05
-Nodes (44): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1 (+36 more)
+Nodes (49): dependencies, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1, react-konva@19.3.2 (+41 more)
 
 ### Community 2 - "render"
-Cohesion: 0.07
-Nodes (34): applyAI() validate and apply extracted style, applyFlavor(), BASE (default settings), berry(), can() sample can drawing, citrus(), window.claude.use init (downloads, sample), cluster() (+26 more)
+Cohesion: 0.16
+Nodes (15): berry(), can() sample can drawing, citrus(), cluster(), drops() condensation droplets, fitText(), FR (fruit color table), fruit() dispatcher (+7 more)
 
 ### Community 3 - "Prototype Settings & Style Apply"
 Cohesion: 0.09
-Nodes (51): adjustProduct(), hueSatMatrix(), NEUTRAL_ADJUST, ProductAdjust, CutoutPhase, getWorker(), removeBackground(), can() (+43 more)
+Nodes (50): adjustProduct(), hueSatMatrix(), NEUTRAL_ADJUST, ProductAdjust, CutoutPhase, getWorker(), removeBackground(), can() (+42 more)
 
 ### Community 4 - "presets.ts"
-Cohesion: 0.06
-Nodes (68): konva@10.9.1, App(), UI_FONTS, KEYS, ExportPanel(), FORMATS, Editing, FIELD_LABEL (+60 more)
+Cohesion: 0.09
+Nodes (43): konva@10.9.1, App(), UI_FONTS, ExportPanel(), FORMATS, LayersPanel(), Editing, FIELD_LABEL (+35 more)
 
 ### Community 5 - "In-Browser AI Editing Tools"
 Cohesion: 0.27
@@ -110,36 +110,36 @@ Cohesion: 0.33
 Nodes (9): Fizzo Lemon-Lime Soda Can, Lime Wedges, Mint Leaves and Blurred Lemon Slices, Green / Navy / Off-White Palette, FIZZO Brand Logo, FRESH FIZZO Background Headline, Lemon-Lime Flavor, Fizzo Lemon-Lime Promotional Poster, PHP 35.00 Price Badge (+1 more)
 
 ### Community 10 - "designfile.ts"
-Cohesion: 0.14
-Nodes (32): errText(), SavedDesigns(), when(), CHOICES, clamp(), isHex(), isId(), makeDesignFile() (+24 more)
+Cohesion: 0.21
+Nodes (22): BrandKitPanel(), errText(), errText(), SavedDesigns(), when(), makeDesignFile(), slug(), defaultArrangement() (+14 more)
 
 ### Community 11 - "Controls.tsx"
-Cohesion: 0.11
-Nodes (39): BrandKitPanel(), errText(), Accents(), CASES, Check(), Color(), Controls(), FX_OFF (+31 more)
+Cohesion: 0.05
+Nodes (87): Accents(), CASES, Check(), Color(), Controls(), FX_OFF, KeysOf, Pick() (+79 more)
 
-### Community 12 - "presets.ts"
-Cohesion: 0.10
-Nodes (28): hex(), explain(), extractStyle(), layoutList, prompt(), toJpegBase64(), AccentKey, ACCENTS (+20 more)
+### Community 12 - "extract.ts"
+Cohesion: 0.31
+Nodes (8): @anthropic-ai/sdk@1.8.0, explain(), extractStyle(), layoutList, prompt(), toJpegBase64(), RECIPE_SCHEMA, @anthropic-ai/sdk
 
 ### Community 13 - "Recipe JSON Schema (template contract)"
-Cohesion: 0.20
-Nodes (5): Vercel Hobby Hosting, Color Thief (palette extraction), Extract Style (Claude vision, user's own key), Generation Pipeline (analyze, prepare, edit, compose, edit, export), Recipe JSON Schema (template contract)
+Cohesion: 0.18
+Nodes (7): Security Playbook (24 rules), window.claude.use init (downloads, sample), Download PNG handler, Extract style click handler (sampler.json prompt), Extract Style (Claude vision, user's own key), Generation Pipeline (analyze, prepare, edit, compose, edit, export), Recipe JSON Schema (template contract)
 
 ### Community 14 - "Poster Style Copier - Generator Plan"
-Cohesion: 0.20
-Nodes (9): poster-copier.html (prototype), Poster Style Copier - Generator Plan, Asset Category Roadmap (11 categories), Category 2: Photo Style Copier, polotno-studio (editor reference), Poster Generation Research (CreatiPoster, PosterOmni, PosterCraft, PosterVerse), Category 1: Product Poster, Later Server / AI Rendering Repos (rembg, IOPaint, IP-Adapter, InstantStyle, IC-Light) (+1 more)
+Cohesion: 0.11
+Nodes (15): poster-copier.html (prototype), Vercel Hobby Hosting, Poster Style Copier - Generator Plan, Brand Kit, Asset Category Roadmap (11 categories), fabric.js (alternative canvas engine), Generator Features (layers, undo/redo, brand kit, multi-size, templates, export), IndexedDB Template Library (+7 more)
 
-### Community 15 - "Generator Features (layers, undo/redo, brand kit, multi-size, templates, export)"
-Cohesion: 0.20
-Nodes (8): Brand Kit, fabric.js (alternative canvas engine), Generator Features (layers, undo/redo, brand kit, multi-size, templates, export), IndexedDB Template Library, jsPDF Export, Konva (canvas layer engine), Build Stages S1-S8, S1: Port Prototype Drawing to Konva
+### Community 15 - "Build Stages S1-S8"
+Cohesion: 0.40
+Nodes (4): Color Thief (palette extraction), Sprite Poster Reference, Build Stages S1-S8, S1: Port Prototype Drawing to Konva
 
-### Community 16 - "CLAUDE.md - Vibe Coding Mastery Framework"
-Cohesion: 0.27
-Nodes (4): CLAUDE.md - Vibe Coding Mastery Framework, 5-Phase Project Framework (Discovery, Planning, Building, Polish, Handoff), Security Playbook (24 rules), Token Efficiency Rules
+### Community 16 - "applyAI() validate and apply extracted style"
+Cohesion: 0.17
+Nodes (15): applyAI() validate and apply extracted style, applyFlavor(), BASE (default settings), FL (flavor preset table), process() white-background removal flood fill, RECIPE (style recipe text list), req() requestAnimationFrame render scheduler, reset() (+7 more)
 
 ### Community 18 - "mix"
-Cohesion: 0.29
-Nodes (18): texture(), mix(), diagonal(), frame(), hero(), minimal(), productHeight(), split() (+10 more)
+Cohesion: 0.24
+Nodes (24): burstPath(), texture(), fitText(), fnt(), mix(), diagonal(), frame(), hero() (+16 more)
 
 ## Ambiguous Edges - Review These
 - `FIZZO Brand Logo` → `Fizzo Lemon-Lime Promotional Poster`  [AMBIGUOUS]
@@ -153,18 +153,18 @@ Nodes (18): texture(), mix(), diagonal(), frame(), hero(), minimal(), productHei
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Controls.tsx` to `Security & Browser-Only`, `designfile.ts`, `presets.ts`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `react` connect `presets.ts` to `Security & Browser-Only`, `designfile.ts`, `Controls.tsx`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **What connects `Obsidian Vault (Poster Style Copier hub)`, `Category 2: Photo Style Copier`, `polotno-studio (editor reference)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Security & Browser-Only` be split into smaller, more focused modules?**
-  _Cohesion score 0.05333333333333334 - nodes in this community are weakly interconnected._
-- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `mix`, `designfile.ts`, `presets.ts`, `presets.ts`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
-- **Should `render` be split into smaller, more focused modules?**
-  _Cohesion score 0.07207207207207207 - nodes in this community are weakly interconnected._
-- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `mix`, `designfile.ts`, `presets.ts`, `presets.ts`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _Cohesion score 0.050505050505050504 - nodes in this community are weakly interconnected._
+- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `mix`, `designfile.ts`, `presets.ts`, `extract.ts`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Should `Prototype Settings & Style Apply` be split into smaller, more focused modules?**
+  _Cohesion score 0.09344262295081968 - nodes in this community are weakly interconnected._
+- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `mix`, `designfile.ts`, `presets.ts`, `extract.ts`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

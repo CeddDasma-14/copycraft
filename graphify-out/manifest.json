@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795688478.8003159,
-    "seen": 1795688483.2762408,
-    "ast_hash": "5efd755f93ef9c7b8cf848244312c88a",
+    "mtime": 1795930813.9195669,
+    "seen": 1795930818.662957,
+    "ast_hash": "b5c8f0710559bf00ebdedd9037bac8d7",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795688029.1040199,
-    "seen": 1795688483.2762408,
-    "ast_hash": "7c30f8713f78c0a89b6c03ef28a33164",
+    "mtime": 1795930531.9253826,
+    "seen": 1795930818.662957,
+    "ast_hash": "0bebbbb8bb7c64603b42689b3ecac35b",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
-    "mtime": 1795680474.498468,
-    "seen": 1795680766.9195266,
-    "ast_hash": "a8548cef78d2bc7a7437c2cbc1eadb14",
+    "mtime": 1795930476.2492716,
+    "seen": 1795930818.662957,
+    "ast_hash": "bd0b63337928d303bef09154f0b76de5",
     "semantic_hash": ""
   },
   "app/src/engine/draw/can.ts": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/presets.ts": {
-    "mtime": 1795688004.9408276,
-    "seen": 1795688483.2762408,
-    "ast_hash": "5e2dc88fb0d74797f904c7a61afc323b",
+    "mtime": 1795930476.2452705,
+    "seen": 1795930818.662957,
+    "ast_hash": "2d1f49875f52496daa104a5b60aa50a0",
     "semantic_hash": ""
   },
   "app/src/engine/product.ts": {
@@ -246,15 +246,15 @@
     "semantic_hash": ""
   },
   "app/src/engine/layouts.ts": {
-    "mtime": 1795679973.519597,
-    "seen": 1795680766.9195266,
-    "ast_hash": "7995acb27b99552f746790758db0ef24",
+    "mtime": 1795930522.2700632,
+    "seen": 1795930818.662957,
+    "ast_hash": "962c0ded958b208a8347bd9a9e4a53d4",
     "semantic_hash": ""
   },
   "app/src/engine/parts.ts": {
-    "mtime": 1795688014.9212213,
-    "seen": 1795688483.2762408,
-    "ast_hash": "a267979c799990081357c496b8800541",
+    "mtime": 1795930515.4189897,
+    "seen": 1795930818.662957,
+    "ast_hash": "d7ddac1285f696db17e6d506f4c87cdd",
     "semantic_hash": ""
   },
   "app/src/engine/thumb.ts": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/designfile.ts": {
-    "mtime": 1795688168.792005,
-    "seen": 1795688483.2762408,
-    "ast_hash": "0a27b282e90e594898480c91b9d7791f",
+    "mtime": 1795930476.2502708,
+    "seen": 1795930818.662957,
+    "ast_hash": "ab9b8f789884bdb95594e25f46dd9aef",
     "semantic_hash": ""
   },
   "app/src/engine/draw/textfx.ts": {

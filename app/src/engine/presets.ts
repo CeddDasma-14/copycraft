@@ -50,6 +50,9 @@ export const LAYOUTS = {
   diagonal: { name: 'Diagonal band', desc: 'bold diagonal colour band carrying the headline, product overlapping it, starburst price' },
   minimal: { name: 'Minimal', desc: 'lots of empty space, small title top-left with a thin rule, product off-centre with a floor shadow' },
   stack: { name: 'Bold stack', desc: 'big stacked headline across the top, large product below, halftone dots, starburst price' },
+  thumb: { name: 'Thumbnail', desc: 'YouTube-style: huge outlined headline on the left, big product on the right with a spotlight, an arrow pointing at it (best at 16:9)' },
+  sale: { name: 'Sale banner', desc: 'promo/sale: colour band with a big SALE word, giant discount starburst, crossed-out old price next to the new price, dates strip at the bottom' },
+  quote: { name: 'Quote card', desc: 'announcement or quote: large quotation marks, a wrapped quote in the middle, the author underneath, small product in a corner' },
 } as const
 export type LayoutKey = keyof typeof LAYOUTS
 
@@ -77,8 +80,8 @@ export const FR = {
 } as const satisfies Record<string, Fruit>
 export type FruitKey = keyof typeof FR
 
-export type Ratio = '4:5' | '1:1' | '9:16'
-export const RATIOS: Record<Ratio, string> = { '4:5': '4:5 feed post', '1:1': '1:1 square', '9:16': '9:16 story' }
+export type Ratio = '4:5' | '1:1' | '9:16' | '16:9'
+export const RATIOS: Record<Ratio, string> = { '4:5': '4:5 feed post', '1:1': '1:1 square', '9:16': '9:16 story', '16:9': '16:9 thumbnail / banner' }
 
 export interface Style {
   brand: string
@@ -110,6 +113,12 @@ export interface Style {
   cur: string
   price: string
   tagline: string
+  /** Extra text used by the Sale and Quote layouts. */
+  discount: string
+  oldPrice: string
+  dates: string
+  quote: string
+  author: string
   mark: string
   /** Show the brand kit logo instead of the text corner mark. */
   markLogo: boolean
@@ -163,6 +172,7 @@ export type FlavorKey = keyof typeof FL
 
 const BASE = {
   brand: 'Fizzo', h2: 'Fizzo', font: 'Anton', cur: '₱', price: '35.00', tagline: 'Ice cold. Locally made.', mark: 'FZ', markLogo: false,
+  discount: '30% OFF', oldPrice: '50.00', dates: 'This weekend only', quote: 'Good things come in cold cans.', author: 'The Fizzo team',
   tilt: -10, scale: 100, droplets: true, mint: true, showSlices: true, showCorners: true, showBadge: true, blurCorners: true,
   ratio: '4:5', rmbg: false, tol: 30,
   bodyFont: 'Inter', headCase: 'upper', layout: 'hero', bg2: '#ffffff', bgStyle: 'radial', texture: 'none',

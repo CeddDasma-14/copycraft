@@ -23,6 +23,19 @@
 - [x] S10c: Share a design as a file (export / open). In the original plan §2.
 - [ ] S11: Deploy to Vercel. ON HOLD until the user says go.
 
+## Now (user picked a, b, c, d on Nov 29). Commit after each.
+- [x] (a) Quick categories (Nov 29):
+  - New 16:9 size (1080×608 / large 2160×1215).
+  - Layouts: **Thumbnail** (big headline left, product in a spotlight, arrow), **Sale banner** (band + headline, discount starburst, price + crossed-out old price, dates strip), **Quote card** (quotation mark, wrapped quote that fits its box, author, small product).
+  - New text fields: discount, old price, dates, quote, author (Design → Text; double-click on the poster edits them).
+  - New parts: `paragraph`, `discountBurst`, `arrow`, `oldPrice`.
+  - Claude can pick the new layouts.
+  - Test 10/10. All 44 layout × size combinations build cleanly; earlier suites pass (Explore counts updated to 11).
+- [ ] (d) Pro panels: layer previews, opacity, blend modes, History list, Swatches
+- [ ] (c) Colour zones part A (S15b): zoomable product editor, zones, brush, eraser, magic wand
+- [ ] (b) Photo style copier: S12 adjustments, S13 Match Color, S14 copier
+- [ ] (c) Colour zones part B (with S16): AI smart select
+
 ## Later (plan §10)
 - v2 photo editing:
   - [ ] S12 Adjustments

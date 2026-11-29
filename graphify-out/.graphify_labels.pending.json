@@ -4,10 +4,10 @@
   "4": "presets.ts",
   "10": "designfile.ts",
   "11": "Controls.tsx",
-  "12": "presets.ts",
+  "12": "extract.ts",
   "13": "Recipe JSON Schema (template contract)",
   "14": "Poster Style Copier - Generator Plan",
-  "15": "Generator Features (layers, undo/redo, brand kit, multi-size, templates, export)",
-  "16": "CLAUDE.md - Vibe Coding Mastery Framework",
+  "15": "Build Stages S1-S8",
+  "16": "applyAI() validate and apply extracted style",
   "18": "mix"
 }
