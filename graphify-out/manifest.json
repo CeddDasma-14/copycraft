@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795952656.1908987,
-    "seen": 1795952660.7475624,
-    "ast_hash": "481c673a3c75bf78748816da243bca38",
+    "mtime": 1795953748.3198645,
+    "seen": 1795953750.9321988,
+    "ast_hash": "66c583172eb9d2244bd493720a6410ee",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "app/src/components/BackgroundStudio.tsx": {
-    "mtime": 1795952120.864562,
-    "seen": 1795952660.7475624,
-    "ast_hash": "8f77d0c6f6795c9da56742a675ec05ad",
+    "mtime": 1795953193.4565895,
+    "seen": 1795953750.9321988,
+    "ast_hash": "3ec49b6408c0b8575044b95142ff2973",
     "semantic_hash": ""
   },
   "app/src/engine/autofill.ts": {
