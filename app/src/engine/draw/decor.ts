@@ -1,5 +1,3 @@
-import type { FruitKey } from '../presets'
-import { fruitCanvas } from './fruit'
 import { ctx, makeCanvas, mix, rng, type Ctx } from './util'
 
 export type TextureKind = 'none' | 'paper' | 'grain' | 'dots' | 'lines'
@@ -39,19 +37,6 @@ export function texture(c: Ctx, w: number, h: number, kind: TextureKind, tint: s
     for (let x = -h; x < w; x += 14 * u) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.stroke() }
   }
   c.restore()
-}
-
-/** Tiles slices of a fruit across an area (the inside of a torn strip). */
-export function fruitPattern(c: Ctx, w: number, h: number, k: FruitKey, u: number) {
-  const r = 95 * u, fr = fruitCanvas(k, 'round', r), R = rng(21)
-  c.fillStyle = mix('#f6a21a', '#000000', .1)
-  c.fillRect(0, 0, w, h)
-  for (let y = -r * .4, row = 0; y < h + r; y += r * 1.55, row++) {
-    for (let x = (row % 2 ? r * .8 : -r * .1); x < w + r; x += r * 1.7) {
-      c.save(); c.translate(x + (R() - .5) * r * .3, y + (R() - .5) * r * .3); c.rotate(R() * Math.PI * 2)
-      c.drawImage(fr, -fr.width / 2, -fr.height / 2); c.restore()
-    }
-  }
 }
 
 /** A paper strip torn along both long edges, with a white fibrous rim; `fill` paints what shows through. */

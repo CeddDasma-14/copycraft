@@ -50,6 +50,10 @@
   - After "Use these colours": message says the free copy cannot see the layout, plus a **Choose a layout →** button that opens Explore.
   - Start fresh placeholder card is neutral off-white/grey on any background.
   - Test 8/8 (pizza + Sprite references); all 15 other suites pass.
+- [x] Colours and decorations for any product (user, Nov 29: "what if the user uses a non food object")
+  - Colour themes (8 general + the 8 drink flavours; general themes change colours only). 10 code-drawn decorations (circles, rings, blobs, sparkles, triangles, squiggles, leaves, flowers, hearts, bubbles) in the poster colours, grouped with fruit; also in the torn strip. "Mint leaves" → Leaves.
+  - "What is your product?" in step 2 (food, fashion, beauty, tech, home, other) picks suitable decorations; food keeps the flavour fruit. Adding a photo switches water droplets off (same undo step). Sample-can colours and flavour label only show while the sample can is on.
+  - Design files and Claude accept the new values. Test cdp-decor 18/18 (uses white sneaker.jpg); all 20 suites pass.
 - [ ] **Reference-aware layouts (user brief, Nov 29): stages 1 and 2 done; stage 3 (Claude + review) next**
   - Findings: free path reads colours only (Color Thief → paletteToRecipe); layout stays 'hero' (defaultStyle) unless Claude's Extract style sets it. Claude returns layout + 3 alternatives (store.suggested, not saved). Product upload only cuts out/recolours; its shape is never analysed. Layouts are 11 fixed functions; per-layout knobs are product scale, tilt, badge, bg style, accents.
   - [x] A. engine/analyze.ts: free, in-browser reference analysis (no AI): background colour + treatment, subject position and size, headline band position, diagonal energy, negative space, density, contrast. Output a RefAnalysis object.

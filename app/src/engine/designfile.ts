@@ -1,6 +1,6 @@
 import { defaultArrangement, type Arrangement, type Extra } from './layout'
 import {
-  ACCENTS, BADGES, BG_STYLES, BLENDS, defaultStyle, FL, FR, LAYOUTS, RATIOS, SHADOWS, TEXT_SHADOWS, TEXTURES, fontSpec, type AccentKey, type Style,
+  ACCENTS, BADGES, BG_STYLES, BLENDS, defaultStyle, FL, FR, LAYOUTS, PRODUCT_TYPES, RATIOS, SHADOWS, SHAPES, TEXT_SHADOWS, TEXTURES, THEMES, fontSpec, type AccentKey, type Style,
 } from './presets'
 import { readImageFile } from './product'
 import { blobToDataURL, imageToBlob } from './storage'
@@ -22,7 +22,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /** Allowed values for each choice-type setting. */
 const CHOICES: Partial<Record<keyof Style, readonly string[]>> = {
-  flavor: Object.keys(FL), slice: Object.keys(FR), corner: Object.keys(FR), layout: Object.keys(LAYOUTS), ratio: Object.keys(RATIOS),
+  flavor: Object.keys(FL), slice: [...Object.keys(FR), ...Object.keys(SHAPES)], corner: [...Object.keys(FR), ...Object.keys(SHAPES)], theme: ['', ...Object.keys(THEMES)], productType: Object.keys(PRODUCT_TYPES), layout: Object.keys(LAYOUTS), ratio: Object.keys(RATIOS),
   bgStyle: Object.keys(BG_STYLES), texture: Object.keys(TEXTURES), productShadow: Object.keys(SHADOWS), badgeShape: Object.keys(BADGES),
   fxShadow: Object.keys(TEXT_SHADOWS), headCase: ['upper', 'asis'],
 }

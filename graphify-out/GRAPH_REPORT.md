@@ -1,17 +1,17 @@
 # Graph Report - Media Copier Generator  (2026-11-29)
 
 ## Corpus Check
-- 49 files · ~45,509 words
+- 50 files · ~46,964 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
 
 ## Summary
-- 540 nodes · 1568 edges · 24 communities (23 shown, 1 thin omitted)
+- 543 nodes · 1592 edges · 20 communities (19 shown, 1 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 179 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1d2af0e9`
+- Built from commit: `fea70c43`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,7 +27,7 @@
 - Fizzo Output Poster
 - Fonts
 - Controls.tsx
-- designfile.ts
+- storage.ts
 - presets.ts
 - Recipe JSON Schema (template contract)
 - Poster Style Copier - Generator Plan
@@ -35,23 +35,19 @@
 - applyAI() validate and apply extracted style
 - recommend.ts
 - mix
-- fonts.ts
 - vercel.json
-- usePoster
-- ReferencePanel.tsx
-- extract.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `makeCanvas()` - 44 edges
 2. `ctx()` - 43 edges
-3. `usePoster` - 40 edges
+3. `usePoster` - 42 edges
 4. `mix()` - 25 edges
 5. `Builder` - 25 edges
 6. `Controls()` - 24 edges
 7. `Style` - 24 edges
 8. `App()` - 16 edges
-9. `SavedDesigns()` - 16 edges
-10. `Ctx` - 16 edges
+9. `ReferencePanel()` - 16 edges
+10. `SavedDesigns()` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Token Discipline` --semantically_similar_to--> `Token Efficiency Rules`  [INFERRED] [semantically similar]
@@ -77,7 +73,7 @@
 - **Depth Layering (background text, hero can, blurred foreground)** — sprite_poster_headline, sprite_poster_product_can, sprite_poster_lemon_halves, sprite_poster_layout [INFERRED 0.85]
 - **Style extraction: reference -> Extract style / Color Thief -> recipe JSON -> validated apply** — poster_style_copier_plan_extract_style, poster_style_copier_plan_color_thief, poster_style_copier_plan_recipe_json, poster_copier_extract_handler, poster_copier_applyai, poster_copier_dev_guide_untrusted_recipe_validation [INFERRED 0.85]
 
-## Communities (24 total, 1 thin omitted)
+## Communities (20 total, 1 thin omitted)
 
 ### Community 0 - "CLAUDE.md - Vibe Coding Mastery Framework"
 Cohesion: 0.17
@@ -85,19 +81,19 @@ Nodes (8): CLAUDE.md - Vibe Coding Mastery Framework, 5-Phase Project Framework 
 
 ### Community 1 - "package.json"
 Cohesion: 0.06
-Nodes (43): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1 (+35 more)
+Nodes (44): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, konva@10.9.1, react@19.3.1 (+36 more)
 
 ### Community 2 - "render"
 Cohesion: 0.16
 Nodes (15): berry(), can() sample can drawing, citrus(), cluster(), drops() condensation droplets, fitText(), FR (fruit color table), fruit() dispatcher (+7 more)
 
 ### Community 3 - "Prototype Settings & Style Apply"
-Cohesion: 0.10
-Nodes (50): CutoutPhase, getWorker(), removeBackground(), can(), drops(), placeholder(), productCanvas(), burstPath() (+42 more)
+Cohesion: 0.09
+Nodes (55): adjustProduct(), hueSatMatrix(), NEUTRAL_ADJUST, ProductAdjust, CutoutPhase, getWorker(), removeBackground(), can() (+47 more)
 
 ### Community 4 - "presets.ts"
-Cohesion: 0.08
-Nodes (47): konva@10.9.1, App(), UI_FONTS, ExportPanel(), FORMATS, Editing, FIELD_LABEL, PosterStage() (+39 more)
+Cohesion: 0.06
+Nodes (80): App(), UI_FONTS, BrandKitPanel(), errText(), ChooseDesign(), idOf(), ids, ExploreLayouts() (+72 more)
 
 ### Community 5 - "In-Browser AI Editing Tools"
 Cohesion: 0.27
@@ -116,16 +112,16 @@ Cohesion: 0.33
 Nodes (9): Fizzo Lemon-Lime Soda Can, Lime Wedges, Mint Leaves and Blurred Lemon Slices, Green / Navy / Off-White Palette, FIZZO Brand Logo, FRESH FIZZO Background Headline, Lemon-Lime Flavor, Fizzo Lemon-Lime Promotional Poster, PHP 35.00 Price Badge (+1 more)
 
 ### Community 10 - "Controls.tsx"
-Cohesion: 0.21
-Nodes (21): Accents(), CASES, Check(), Color(), Controls(), FX_OFF, KeysOf, Pick() (+13 more)
+Cohesion: 0.13
+Nodes (27): Accents(), CASES, Check(), Color(), Controls(), FX_OFF, KeysOf, Pick() (+19 more)
 
-### Community 11 - "designfile.ts"
-Cohesion: 0.09
-Nodes (48): BrandKitPanel(), errText(), LayerProps(), LayersPanel(), LayerThumb(), HistoryPanel(), loadOpen(), ProPanels() (+40 more)
+### Community 11 - "storage.ts"
+Cohesion: 0.22
+Nodes (20): errText(), SavedDesigns(), when(), makeDesignFile(), slug(), defaultArrangement(), blobToDataURL(), blobToImage() (+12 more)
 
 ### Community 12 - "presets.ts"
-Cohesion: 0.10
-Nodes (30): hex(), AccentKey, ACCENTS, BADGES, BASE, BG_STYLES, BODY_WEIGHT, FlavorPreset (+22 more)
+Cohesion: 0.06
+Nodes (57): errText(), ReferencePanel(), forgetKey(), loadKey(), looksLikeKey(), saveKey(), CHOICES, clamp() (+49 more)
 
 ### Community 13 - "Recipe JSON Schema (template contract)"
 Cohesion: 0.18
@@ -144,32 +140,16 @@ Cohesion: 0.17
 Nodes (15): applyAI() validate and apply extracted style, applyFlavor(), BASE (default settings), FL (flavor preset table), process() white-background removal flood fill, RECIPE (style recipe text list), req() requestAnimationFrame render scheduler, reset() (+7 more)
 
 ### Community 17 - "recommend.ts"
-Cohesion: 0.11
-Nodes (25): analyzeReference(), classify(), hex(), Kind, largestGroup(), RefAnalysis, Spot, BEHIND (+17 more)
+Cohesion: 0.12
+Nodes (23): analyzeReference(), classify(), hex(), Kind, largestGroup(), Spot, BEHIND, DIAGONAL (+15 more)
 
 ### Community 18 - "mix"
-Cohesion: 0.28
-Nodes (22): texture(), mix(), diagonal(), frame(), hero(), minimal(), productHeight(), quote() (+14 more)
-
-### Community 20 - "fonts.ts"
-Cohesion: 0.33
-Nodes (8): addFontFile(), db, isFont(), loadSavedFonts(), nameFor(), register(), SavedFont, customFonts
+Cohesion: 0.27
+Nodes (23): burstPath(), texture(), mix(), diagonal(), frame(), hero(), minimal(), productHeight() (+15 more)
 
 ### Community 22 - "vercel.json"
 Cohesion: 0.50
 Nodes (3): framework, headers, $schema
-
-### Community 23 - "usePoster"
-Cohesion: 0.12
-Nodes (20): KEYS, Transform, defaultStyle(), FL, FlavorFields, flavorFields(), FlavorKey, FRESH (+12 more)
-
-### Community 24 - "ReferencePanel.tsx"
-Cohesion: 0.47
-Nodes (7): errText(), ReferencePanel(), forgetKey(), loadKey(), looksLikeKey(), saveKey(), RECIPE_TITLE
-
-### Community 25 - "extract.ts"
-Cohesion: 0.43
-Nodes (6): explain(), extractStyle(), layoutList, prompt(), toJpegBase64(), RECIPE_SCHEMA
 
 ## Ambiguous Edges - Review These
 - `FIZZO Brand Logo` → `Fizzo Lemon-Lime Promotional Poster`  [AMBIGUOUS]
@@ -177,24 +157,24 @@ Nodes (6): explain(), extractStyle(), layoutList, prompt(), toJpegBase64(), RECI
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `Obsidian Vault (Poster Style Copier hub)`, `Download PNG handler`, `fabric.js (alternative canvas engine)`, `jsPDF Export`, `Category 2: Photo Style Copier` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 102 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 103 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `designfile.ts` to `package.json`, `presets.ts`, `Controls.tsx`, `usePoster`, `ReferencePanel.tsx`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `react` connect `presets.ts` to `package.json`, `Controls.tsx`, `storage.ts`, `presets.ts`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **What connects `Obsidian Vault (Poster Style Copier hub)`, `Download PNG handler`, `fabric.js (alternative canvas engine)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.057624113475177305 - nodes in this community are weakly interconnected._
-- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `presets.ts`, `designfile.ts`, `recommend.ts`, `mix`, `extract.ts`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
-- **Should `Prototype Settings & Style Apply` be split into smaller, more focused modules?**
-  _Cohesion score 0.09830508474576272 - nodes in this community are weakly interconnected._
-- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `presets.ts`, `designfile.ts`, `recommend.ts`, `mix`, `extract.ts`?**
+  _Cohesion score 0.05612244897959184 - nodes in this community are weakly interconnected._
+- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `presets.ts`, `storage.ts`, `presets.ts`, `recommend.ts`, `mix`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Should `Prototype Settings & Style Apply` be split into smaller, more focused modules?**
+  _Cohesion score 0.08764568764568764 - nodes in this community are weakly interconnected._
+- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `presets.ts`, `storage.ts`, `presets.ts`, `recommend.ts`, `mix`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

@@ -87,6 +87,47 @@ export const FR = {
 } as const satisfies Record<string, Fruit>
 export type FruitKey = keyof typeof FR
 
+/** Decorations for any product, drawn by code in the poster's colours (fruit stays available for food and drinks). */
+export const SHAPES = {
+  circles: 'Circles', rings: 'Rings', blobs: 'Blobs', stars: 'Sparkles', triangles: 'Triangles', squiggles: 'Squiggles',
+  leaves: 'Leaves', flowers: 'Flowers', hearts: 'Hearts', bubbles: 'Bubbles',
+} as const
+export type ShapeKey = keyof typeof SHAPES
+export type DecorKey = FruitKey | ShapeKey
+export const isFruit = (k: DecorKey): k is FruitKey => k in FR
+export const decorName = (k: DecorKey) => (isFruit(k) ? FR[k].n : SHAPES[k])
+/** How the decoration lists are grouped in the editor. */
+export const DECOR_GROUPS: { name: string; keys: DecorKey[] }[] = [
+  { name: 'Shapes', keys: ['circles', 'rings', 'blobs', 'stars', 'triangles', 'squiggles'] },
+  { name: 'Nature', keys: ['leaves', 'flowers'] },
+  { name: 'Fun', keys: ['hearts', 'bubbles'] },
+  { name: 'Fruit (food and drinks)', keys: ['lemon', 'lime', 'calamansi', 'orange', 'grapefruit', 'blood', 'strawberry', 'grape'] },
+]
+
+/** Colour themes for any product. Unlike the drink flavours they only change colours, never the text. */
+export const THEMES = {
+  clean: { n: 'Clean white', bg: '#f5f5f2', bg2: '#ffffff', head: '#1c1c1c', badge: '#1c1c1c', badgeText: '#ffffff' },
+  black: { n: 'Bold black', bg: '#111111', bg2: '#3a3a3a', head: '#ffffff', badge: '#ffd400', badgeText: '#111111' },
+  ocean: { n: 'Ocean blue', bg: '#0f3b66', bg2: '#2f7fc1', head: '#ffffff', badge: '#5ad1e6', badgeText: '#0b2a47' },
+  sunset: { n: 'Sunset', bg: '#ff7a45', bg2: '#ffc15e', head: '#3a0f2e', badge: '#3a0f2e', badgeText: '#ffffff' },
+  pastel: { n: 'Pastel', bg: '#f6e6ef', bg2: '#ffffff', head: '#7a5a9c', badge: '#9ad3c6', badgeText: '#2f2340' },
+  luxury: { n: 'Luxury (black + gold)', bg: '#0e0e0e', bg2: '#2a2418', head: '#d4af37', badge: '#d4af37', badgeText: '#0e0e0e' },
+  forest: { n: 'Forest green', bg: '#1f3d2b', bg2: '#3d6b4c', head: '#f1ead8', badge: '#c9a24a', badgeText: '#1f3d2b' },
+  street: { n: 'Street (yellow + black)', bg: '#ffd400', bg2: '#fff3a0', head: '#111111', badge: '#111111', badgeText: '#ffd400' },
+} as const
+export type ThemeKey = keyof typeof THEMES
+
+/** What the product is: picks decorations that suit it (fruit for food, shapes and sparkles for sneakers…). */
+export const PRODUCT_TYPES = {
+  food: { n: 'Food & drink', slice: 'lime', corner: 'lemon', mint: true },
+  fashion: { n: 'Fashion & shoes', slice: 'stars', corner: 'circles', mint: false },
+  beauty: { n: 'Beauty & skincare', slice: 'flowers', corner: 'blobs', mint: false },
+  tech: { n: 'Tech & gadgets', slice: 'rings', corner: 'circles', mint: false },
+  home: { n: 'Home & living', slice: 'leaves', corner: 'blobs', mint: false },
+  other: { n: 'Something else', slice: 'stars', corner: 'blobs', mint: false },
+} as const satisfies Record<string, { n: string; slice: DecorKey; corner: DecorKey; mint: boolean }>
+export type ProductType = keyof typeof PRODUCT_TYPES
+
 export type Ratio = '4:5' | '1:1' | '9:16' | '16:9'
 export const RATIOS: Record<Ratio, string> = { '4:5': '4:5 feed post', '1:1': '1:1 square', '9:16': '9:16 story', '16:9': '16:9 thumbnail / banner' }
 
@@ -94,8 +135,11 @@ export interface Style {
   brand: string
   flavorName: string
   flavor: FlavorKey
-  slice: FruitKey
-  corner: FruitKey
+  /** A general colour theme, or '' while a drink flavour sets the colours. */
+  theme: ThemeKey | ''
+  productType: ProductType
+  slice: DecorKey
+  corner: DecorKey
   bg: string
   head: string
   canTop: string
@@ -188,7 +232,7 @@ const BASE = {
   productShadow: 'soft', badgeShape: 'circle',
   pColorOn: false, pColor: '#d6334a', pStrength: 85, pHue: 0, pSat: 0, pBright: 0, pContrast: 0,
   fxOutline: 0, fxOutlineColor: '#ffffff', fxShadow: 'none', fxShadowColor: '#000000', fxGlow: 0, fxGlowColor: '#ffffff',
-  fxGradient: false, fxGradColor: '#f39c1f', sample: true,
+  fxGradient: false, fxGradColor: '#f39c1f', sample: true, theme: '', productType: 'food',
 } as const satisfies Partial<Style>
 
 export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'> {

@@ -28,7 +28,7 @@ Fill every field:
 - bgStyle: radial (soft glow), linear (gradient) or solid. texture: the surface feel (paper, grain, dots, lines or none).
 - head: headline colour. badge, badgeText: accent colour for the price and the text on it (must contrast). canTop, canBot: product colours for the sample can that fit the palette.
 - font: the listed font closest to the headline typeface. bodyFont: the listed font closest to the small text. headCase: "upper" if headlines are in capitals, otherwise "asis".
-- slice, corner: the garnish closest to what the reference shows ("none" if there is no fruit). mint: true if leaves or herbs appear. droplets: true if there is condensation.
+- slice (small floating pieces), corner (large pieces cropped at the corners): the decoration closest to what the reference shows. Fruit for food and drink garnish; otherwise a shape: circles, rings, blobs, stars (sparkles), triangles, squiggles, leaves, flowers, hearts, bubbles. "none" if there are no decorations. mint: true if leaves or herbs appear. droplets: true if there is condensation.
 - tilt: product rotation in degrees from -30 to 30 (negative = top leans left, 0 = upright).
 - productShadow: soft, long, floor or none, matching how the product sits. badgeShape: circle, burst or tag.
 - accents: 0-2 decorative touches that appear in the reference (sparkles, dots, rings, confetti); empty if none.

@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import { ACCENTS, allFontNames, BADGES, BG_STYLES, FL, FR, LAYOUTS, SHADOWS, TEXT_SHADOWS, TEXTURES, type AccentKey, type FlavorKey, type FruitKey, type Style } from '../engine/presets'
+import { ACCENTS, allFontNames, BADGES, BG_STYLES, DECOR_GROUPS, decorName, FL, LAYOUTS, PRODUCT_TYPES, SHADOWS, TEXT_SHADOWS, TEXTURES, THEMES, type AccentKey, type FlavorKey, type ProductType, type Style, type ThemeKey } from '../engine/presets'
 import { NEUTRAL_ADJUST } from '../engine/adjust'
 import { addFontFile } from '../engine/fonts'
 import { readImageFile } from '../engine/product'
@@ -50,7 +50,20 @@ function Pick<O extends Record<string, unknown>>({ k, label, options, name }: { 
   )
 }
 
-const fruitName = (k: string) => FR[k as FruitKey].n
+/** A decoration picker grouped into shapes, nature, fun and fruit. */
+function DecorPick({ k, label }: { k: 'slice' | 'corner'; label: string }) {
+  const v = usePoster(s => s.style[k]), set = usePoster(s => s.set)
+  return (
+    <div>
+      <label htmlFor={k}>{label}</label>
+      <select id={k} value={v} onChange={e => set(k, e.target.value as Style['slice'])}>
+        <option value="none">None</option>
+        {DECOR_GROUPS.map(g => <optgroup key={g.name} label={g.name}>{g.keys.map(d => <option key={d} value={d}>{decorName(d)}</option>)}</optgroup>)}
+      </select>
+    </div>
+  )
+}
+
 const CASES = { upper: 'ALL CAPS', asis: 'As typed' }
 
 /** Recolour the product photo: colorize (keeps shading), hue, saturation, brightness, contrast. Each change is undoable. */
@@ -132,6 +145,8 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
     document.querySelector('.ctl')?.scrollTo({ top: 0 })
   }
   const flavor = usePoster(s => s.style.flavor), applyFlavor = usePoster(s => s.applyFlavor)
+  const theme = usePoster(s => s.style.theme), applyTheme = usePoster(s => s.applyTheme)
+  const productType = usePoster(s => s.style.productType), setProductType = usePoster(s => s.setProductType)
   const palette = usePoster(s => s.kit?.palette), layout = usePoster(s => s.style.layout)
   usePoster(s => s.fontNames) // re-render the font menus when a font is uploaded
   const fontOptions = Object.fromEntries(allFontNames().map(n => [n, n]))
@@ -152,6 +167,8 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
     }
   }
   const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset), sample = usePoster(s => s.style.sample)
+  // Can colours and the flavour label only matter while the sample can is on the poster.
+  const canShown = !raw && sample
   const rmbg = usePoster(s => s.style.rmbg)
   const [msg, setMsg] = useState('')
   const setCutout = usePoster(s => s.setCutout)
@@ -187,7 +204,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
     if (!f) return
     try {
       setRaw(await readImageFile(f))
-      setMsg('')
+      setMsg('Photo added. Choose what your product is below so the decorations suit it, then press Remove background (AI).')
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'Could not open that image.')
     }
@@ -216,7 +233,12 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         <Check k="rmbg" label="Simple white removal (plain white backgrounds only)" />
         <Range k="tol" label="Removal strength" min={5} max={80} disabled={!rmbg} />
         {raw && <ProductColour />}
-        <div className="row"><Text k="brand" label="Brand name" /><Text k="flavorName" label="Flavor label (on can)" /></div>
+        <label htmlFor="ptype">What is your product?</label>
+        <select id="ptype" value={productType} onChange={e => setProductType(e.target.value as ProductType)}>
+          {Object.entries(PRODUCT_TYPES).map(([key, t]) => <option key={key} value={key}>{t.n}</option>)}
+        </select>
+        <p className="hint">Picks decorations that suit it: fruit for food and drinks, shapes, flowers or leaves for everything else. Change them any time in Design.</p>
+        <div className="row"><Text k="brand" label="Brand name" />{canShown && <Text k="flavorName" label="Flavor label (on can)" />}</div>
       </section>
       <StepNav step={step} onStep={go} />
       </div>
@@ -228,19 +250,22 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
 
       <div hidden={step !== 'design'}>
       <section className="sec">
-        <h2>Colours and garnish</h2>
-        <label htmlFor="flavor">Flavor preset</label>
-        <select id="flavor" value={flavor} onChange={e => applyFlavor(e.target.value as FlavorKey)}>
-          {Object.keys(FL).map(k => <option key={k} value={k}>{FL[k as FlavorKey].n}</option>)}
+        <h2>Colours and decorations</h2>
+        <label htmlFor="theme">Colour theme</label>
+        <select id="theme" value={theme ? `t:${theme}` : `f:${flavor}`}
+          onChange={e => { const [kind, key] = e.target.value.split(':'); if (kind === 't') applyTheme(key as ThemeKey); else applyFlavor(key as FlavorKey) }}>
+          <optgroup label="General">{Object.entries(THEMES).map(([key, t]) => <option key={key} value={`t:${key}`}>{t.n}</option>)}</optgroup>
+          <optgroup label="Drinks (also sets the headline and fruit)">{Object.keys(FL).map(key => <option key={key} value={`f:${key}`}>{FL[key as FlavorKey].n}</option>)}</optgroup>
         </select>
         <div className="row">
-          <Pick k="slice" label="Floating slices" options={FR} name={fruitName} />
-          <Pick k="corner" label="Corner fruit" options={FR} name={fruitName} />
+          <DecorPick k="slice" label="Floating decorations" />
+          <DecorPick k="corner" label="Corner decoration" />
         </div>
         <datalist id="brand-colors">{palette?.map(c => <option key={c} value={c} />)}</datalist>
         <div className="colors">
           <Color k="bg" label="Background" /><Color k="bg2" label="Background 2" /><Color k="head" label="Headline" /><Color k="badge" label="Price badge" />
-          <Color k="canTop" label="Can top" /><Color k="canBot" label="Can bottom" /><Color k="badgeText" label="Badge text" />
+          <Color k="badgeText" label="Badge text" />
+          {canShown && <><Color k="canTop" label="Sample can top" /><Color k="canBot" label="Sample can bottom" /></>}
         </div>
       </section>
 
@@ -282,8 +307,8 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         <Range k="tilt" label="Product tilt" min={-30} max={30} unit="°" />
         <Range k="scale" label="Product size" min={60} max={130} unit="%" />
         <div className="chks">
-          <Check k="droplets" label="Water droplets" /><Check k="mint" label="Mint leaves" />
-          <Check k="showSlices" label="Floating slices" /><Check k="showCorners" label="Corner fruit" />
+          <Check k="droplets" label="Water droplets (drinks)" /><Check k="mint" label="Leaves" />
+          <Check k="showSlices" label="Floating decorations" /><Check k="showCorners" label="Corner decorations" />
           <Check k="blurCorners" label="Blur corners" /><Check k="showBadge" label="Price badge" />
         </div>
         <label className="sub">Accents</label>

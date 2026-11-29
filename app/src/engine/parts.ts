@@ -1,11 +1,12 @@
 import { bodyFont, type Style } from './presets'
 import { productCanvas } from './draw/can'
-import { burstPath, fruitPattern, podium, sparkle, texture, tornStrip } from './draw/decor'
-import { blurCanvas, fruitCanvas, type FruitMode } from './draw/fruit'
+import { burstPath, podium, sparkle, texture, tornStrip } from './draw/decor'
+import { blurCanvas, type FruitMode } from './draw/fruit'
+import { decorCanvas, decorPattern } from './draw/shapes'
 import { mintCanvas } from './draw/mint'
 import { applyTextFx, fxReach, hasFx } from './draw/textfx'
 import { circ, ctx, fitText, fnt, makeCanvas, mix, rng, rr, type Ctx } from './draw/util'
-import type { FruitKey } from './presets'
+import { isFruit, type DecorKey } from './presets'
 
 export interface Shadow { color: string; blur: number; x: number; y: number }
 
@@ -212,9 +213,12 @@ export class Builder {
     this.elements.push(centered('product', 'Product', cv, cx, cy, tilt, shadow))
   }
 
-  piece(id: string, name: string, k: FruitKey, mode: FruitMode, x: number, y: number, r: number, rot: number, blur: boolean) {
+  piece(id: string, name: string, k: DecorKey, mode: FruitMode, x: number, y: number, r: number, rot: number, blur: boolean) {
+    const S = this.S
+    // Shapes take the poster's colours (fruit has its own): accent for floating pieces, a softer tone for corners.
+    const col = { main: S.badge, soft: mix(S.head, S.bg, .45) }
     this.add(name, () => {
-      const sp = cached(`fruit|${k}|${mode}|${r}|${blur}`, () => (blur ? blurCanvas(fruitCanvas(k, mode, r), r * .06) : fruitCanvas(k, mode, r)))
+      const sp = cached(`decor|${k}|${mode}|${r}|${blur}|${isFruit(k) ? '' : col.main + col.soft}`, () => (blur ? blurCanvas(decorCanvas(k, mode, r, col), r * .06) : decorCanvas(k, mode, r, col)))
       return blur
         ? centered(id, name, sp, x, y, deg(rot))
         : centered(id, name, sp, x, y, deg(rot), { color: 'rgba(0,0,0,.28)', blur: r * .25, x: r * .06, y: r * .12 })
@@ -388,8 +392,8 @@ export class Builder {
   strip(x: number, y: number, w: number, h: number, rotation: number) {
     const { S, u } = this
     this.add('Torn strip', () => {
-      const cv = cached(`strip|${w}|${h}|${S.slice}|${S.badge}|${S.bg2}|${S.texture}`, () => tornStrip(w, h, u, mix(S.bg2, '#ffffff', .5), (c, cw, ch) => {
-        if (S.slice !== 'none') fruitPattern(c, cw, ch, S.slice, u)
+      const cv = cached(`strip|${w}|${h}|${S.slice}|${S.badge}|${S.badgeText}|${S.bg2}|${S.texture}`, () => tornStrip(w, h, u, mix(S.bg2, '#ffffff', .5), (c, cw, ch) => {
+        if (S.slice !== 'none') decorPattern(c, cw, ch, S.slice, u, { main: S.badgeText, soft: S.badgeText, fill: S.badge })
         else { c.fillStyle = S.badge; c.fillRect(0, 0, cw, ch); texture(c, cw, ch, 'paper', S.badgeText, u) }
       }))
       return centered('strip', 'Torn strip', cv, x, y, rotation, { color: 'rgba(0,0,0,.28)', blur: 22 * u, x: 0, y: 12 * u })

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { defaultArrangement, type Arrangement, type Extra, type Transform } from './engine/layout'
-import { defaultStyle, FL, FRESH, flavorFields, LAYOUTS, type FlavorKey, type LayoutKey, type Style } from './engine/presets'
+import { defaultStyle, FL, FRESH, flavorFields, LAYOUTS, PRODUCT_TYPES, THEMES, type FlavorKey, type LayoutKey, type ProductType, type Style, type ThemeKey } from './engine/presets'
 import type { RefAnalysis } from './engine/analyze'
 import type { BrandKit } from './engine/storage'
 
@@ -48,6 +48,10 @@ interface PosterState extends Snapshot {
   setKit: (k: BrandKit | null) => void
   set: <K extends keyof Style>(k: K, v: Style[K]) => void
   applyFlavor: (k: FlavorKey) => void
+  /** A general colour theme: colours only, text stays. */
+  applyTheme: (k: ThemeKey) => void
+  /** What the product is; picks decorations that suit it. */
+  setProductType: (k: ProductType) => void
   reset: () => void
   setRaw: (im: HTMLImageElement | null) => void
   select: (id: string | null) => void
@@ -159,9 +163,21 @@ export const usePoster = create<PosterState>(set => {
       }, k === 'layout' ? `Layout: ${LAYOUTS[v as LayoutKey]?.name ?? v}` : nameOf(k))
       if (isHex(v)) set(({ recentColors }) => ({ recentColors: [v.toLowerCase(), ...recentColors.filter(c => c !== v.toLowerCase())].slice(0, 12) }))
     },
-    applyFlavor: k => change(null, ({ style }) => ({ style: { ...style, ...flavorFields(k) } }), `Flavor: ${FL[k].n}`),
+    applyFlavor: k => change(null, ({ style }) => ({ style: { ...style, ...flavorFields(k), theme: '' } }), `Flavor: ${FL[k].n}`),
+    applyTheme: k => change(null, ({ style }) => {
+      const { n: _n, ...colors } = THEMES[k]
+      return { style: { ...style, ...colors, theme: k } }
+    }, `Theme: ${THEMES[k].n}`),
+    setProductType: k => change(null, ({ style }) => {
+      const t = PRODUCT_TYPES[k]
+      // Food keeps its flavour's fruit; everything else gets decorations that suit it and no water droplets.
+      const decor = k === 'food' ? { slice: FL[style.flavor].slice, corner: FL[style.flavor].corner, mint: true } : { slice: t.slice, corner: t.corner, mint: false, droplets: false }
+      return { style: { ...style, ...decor, productType: k } }
+    }, `Product type: ${PRODUCT_TYPES[k].n}`),
     reset: () => change(null, ({ style }) => ({ style: defaultStyle(style.ratio) }), 'Reset to reference style'),
-    setRaw: raw => change(null, s => (s.raw === raw ? null : { raw }), raw ? 'Product photo' : 'Use sample can'),
+    // Water droplets suit the sample can, not most photos (a sneaker covered in condensation looks wrong), so a
+    // new photo switches them off in the same undo step; they can be switched back on.
+    setRaw: raw => change(null, s => (s.raw === raw ? null : raw && !s.raw && s.style.droplets ? { raw, style: { ...s.style, droplets: false } } : { raw }), raw ? 'Product photo' : 'Use sample can'),
     select: selected => set({ selected }),
     setTransform: (id, t) => arrangementChange(`move:${id}`, a => ({ ...a, transforms: { ...a.transforms, [id]: t } }), `Move / resize ${id}`),
     toggleHidden: id => arrangementChange(null, a => ({ ...a, hidden: flip(a.hidden, id) }), `Hide / show ${id}`),

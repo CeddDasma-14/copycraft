@@ -1,4 +1,4 @@
-import { ACCENTS, BADGES, BG_STYLES, FONTS, FR, LAYOUTS, SHADOWS, TEXTURES, type AccentKey, type FontKey, type FruitKey, type LayoutKey, type Style } from './presets'
+import { ACCENTS, BADGES, BG_STYLES, FONTS, FR, LAYOUTS, SHADOWS, SHAPES, TEXTURES, type AccentKey, type DecorKey, type FontKey, type LayoutKey, type Style } from './presets'
 import { hex } from './draw/util'
 
 /**
@@ -7,7 +7,8 @@ import { hex } from './draw/util'
  */
 export interface Recipe { title?: string; lines?: string[]; style: Partial<Style>; /** Best layout first, then alternatives (Explore). */ layouts?: LayoutKey[] }
 
-const FRUITS = Object.keys(FR) as FruitKey[]
+/** Every decoration Claude may choose: fruit for food and drinks, or a shape for anything else. */
+const FRUITS = [...Object.keys(FR), ...Object.keys(SHAPES)] as DecorKey[]
 const FONT_NAMES = Object.keys(FONTS) as FontKey[]
 const LAYOUT_KEYS = Object.keys(LAYOUTS) as LayoutKey[]
 const ACCENT_KEYS = Object.keys(ACCENTS) as AccentKey[]
