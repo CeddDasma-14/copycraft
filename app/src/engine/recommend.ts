@@ -120,7 +120,11 @@ export function recommend(ref: RefAnalysis, colors: Partial<Style>, current: Sty
     used.add(FAMILY[hit.k])
     return hit.k
   }
-  const like = take(k => !preferred || k === preferred)
+  // Claude's layout pick leads only when it agrees with the composition it described; its description is the
+  // more reliable part (a huge headline can tempt it into "Type behind" for a headline-on-top poster).
+  const prefD = preferred && scored.find(s => s.k === preferred)?.d
+  const trusted = prefD !== undefined && prefD <= scored[0].d + 1 ? preferred : undefined
+  const like = take(k => !trusted || k === trusted)
   // Product spotlight: a layout that gives the product a large share of the design.
   const spot = take(k => FEATURE.has(k))
   // Creative variation: the headline or product somewhere clearly different from the first option.
@@ -136,7 +140,7 @@ export function recommend(ref: RefAnalysis, colors: Partial<Style>, current: Sty
   const parts = [ref.headline && `headline ${where(ref.headline)}`, ref.product && `product ${where(ref.product)}`].filter(Boolean).join(', ')
   return [
     { kind: 'like', title: 'Like your reference', layout: like, recommended: true,
-      reason: (preferred === like ? "Claude's pick. " : '') + (parts ? `Follows your reference: ${parts}.` : 'Closest to how your reference is arranged.'),
+      reason: (trusted === like ? "Claude's pick. " : '') + (parts ? `Follows your reference: ${parts}.` : 'Closest to how your reference is arranged.'),
       patch: { ...base, layout: like, tilt: likeTilt } },
     { kind: 'product', title: 'Product spotlight', layout: spot, recommended: false,
       reason: 'Your product large and front and centre, in the reference\'s colours.',

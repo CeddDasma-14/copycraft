@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795953748.3198645,
-    "seen": 1795953750.9321988,
-    "ast_hash": "66c583172eb9d2244bd493720a6410ee",
+    "mtime": 1795986654.495973,
+    "seen": 1795986658.5269046,
+    "ast_hash": "c3d759ec7cc73f0de1649d9391318635",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795948498.087723,
-    "seen": 1795949013.7163193,
-    "ast_hash": "0082a7ea283125198e28e5820fdbc52b",
+    "mtime": 1795985872.8094766,
+    "seen": 1795986658.5269046,
+    "ast_hash": "b700f75304241f13299e9abab5e861cc",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "app/src/components/ReferencePanel.tsx": {
-    "mtime": 1795942024.734694,
-    "seen": 1795942744.5469332,
-    "ast_hash": "a37923c87600debffa5ad45687245988",
+    "mtime": 1795985892.8639672,
+    "seen": 1795986658.5269046,
+    "ast_hash": "9e6981a7c07ff55868b2bf1ceeed4906",
     "semantic_hash": ""
   },
   "app/src/components/Swatches.tsx": {
@@ -198,15 +198,15 @@
     "semantic_hash": ""
   },
   "app/src/engine/extract.ts": {
-    "mtime": 1795943213.0545778,
-    "seen": 1795943716.2086265,
-    "ast_hash": "4a4deab3dcc02a68261bb7e117797e4f",
+    "mtime": 1795985860.2094615,
+    "seen": 1795986658.5269046,
+    "ast_hash": "2ca5be8f6f3f6fcc112152b5b5ebeaac",
     "semantic_hash": ""
   },
   "app/src/engine/recipe.ts": {
-    "mtime": 1795943213.0545778,
-    "seen": 1795943716.2086265,
-    "ast_hash": "c2b3ca65f6fff27d6caa691540bf472b",
+    "mtime": 1795985853.2041936,
+    "seen": 1795986658.5269046,
+    "ast_hash": "836c0104f51e8f24735816e788277065",
     "semantic_hash": ""
   },
   "Pizza ref.jpg": {
@@ -348,15 +348,15 @@
     "semantic_hash": ""
   },
   "app/src/engine/recommend.ts": {
-    "mtime": 1795941685.029971,
-    "seen": 1795942744.5469332,
-    "ast_hash": "c7f5d3710bda562f50474d38704608ac",
+    "mtime": 1795985878.9868379,
+    "seen": 1795986658.5269046,
+    "ast_hash": "ec180cf17f269b3617de5fe32b3c0a2d",
     "semantic_hash": ""
   },
   "app/src/components/ChooseDesign.tsx": {
-    "mtime": 1795942063.655241,
-    "seen": 1795942744.5469332,
-    "ast_hash": "5cf2da88646ec9ee417572ae5b50b09e",
+    "mtime": 1795985892.8649662,
+    "seen": 1795986658.5269046,
+    "ast_hash": "c19a34d36677902af8c38e461c5969e7",
     "semantic_hash": ""
   },
   "app/src/engine/draw/shapes.ts": {
