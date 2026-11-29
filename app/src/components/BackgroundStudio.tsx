@@ -2,18 +2,25 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointer
 import { processProduct } from '../engine/product'
 import { originalOf, usePoster } from '../store'
 
-type Tool = 'keep' | 'erase' | 'pan'
+type Tool = 'keep' | 'erase' | 'clone' | 'pan'
 type Backdrop = 'checks' | 'white' | 'dark' | 'poster'
+type Pt = { x: number; y: number }
 
 /** Longest side of the working copy; the poster never needs more (photos are drawn at most 2400 px). */
 const MAX = 2048
 const HISTORY = 20
 const TOOLS: { key: Tool; name: string; keyHint: string }[] = [
-  { key: 'keep', name: 'Keep brush', keyHint: 'K' }, { key: 'erase', name: 'Erase brush', keyHint: 'E' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
+  { key: 'keep', name: 'Keep', keyHint: 'K' }, { key: 'erase', name: 'Erase', keyHint: 'E' },
+  { key: 'clone', name: 'Clone', keyHint: 'S' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
 ]
 const BACKDROPS: Record<Backdrop, string> = { checks: 'Checks', white: 'White', dark: 'Dark', poster: 'Poster colour' }
 
-interface Work { src: HTMLCanvasElement; mask: HTMLCanvasElement; start: Uint8Array; undo: Uint8Array[]; redo: Uint8Array[] }
+/**
+ * One undo step: the whole mask (1 byte per pixel) and, for clone strokes, only the photo pixels the stroke
+ * touched, so twenty steps stay small even for large photos.
+ */
+interface Step { mask: Uint8Array; region?: { x: number; y: number; data: ImageData } }
+interface Work { src: HTMLCanvasElement; orig: HTMLCanvasElement; mask: HTMLCanvasElement; start: Uint8Array; undo: Step[]; redo: Step[] }
 
 const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const ctx2d = (c: HTMLCanvasElement) => {
@@ -63,7 +70,12 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('Paint with Keep to bring parts back, Erase to remove them. Zoom in for fine edges.')
   const pointer = useRef<{ x: number; y: number } | null>(null)
-  const drag = useRef<{ last: { x: number; y: number }; panning: boolean; startPan: { x: number; y: number }; at: { x: number; y: number } } | null>(null)
+  const drag = useRef<{ last: Pt; panning: boolean; startPan: Pt; at: Pt } | null>(null)
+  // Clone: where to copy from, and the fixed offset to it once painting starts (Photoshop's "Aligned").
+  const cloneFrom = useRef<Pt | null>(null), cloneOffset = useRef<Pt | null>(null)
+  const [picking, setPicking] = useState(false)
+  // A clone stroke reads from a copy taken when it starts, so it never re-copies its own paint.
+  const stroke = useRef<{ src: HTMLCanvasElement; mask: HTMLCanvasElement; step: Step; box: { x0: number; y0: number; x1: number; y1: number } } | null>(null)
   const bump = () => setVer(v => v + 1)
   // The parent passes a new function each render; read the latest one so the key handler is set up only once.
   const close = useRef(onClose)
@@ -74,22 +86,25 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     if (!raw) return
     try {
       const original = originalOf(raw), w = original.naturalWidth, h = original.naturalHeight, s = Math.min(1, MAX / Math.max(w, h))
-      const src = canvas(Math.round(w * s), Math.round(h * s)), mask = canvas(src.width, src.height)
+      const src = canvas(Math.round(w * s), Math.round(h * s)), mask = canvas(src.width, src.height), orig = canvas(src.width, src.height)
       ctx2d(src).drawImage(original, 0, 0, src.width, src.height)
+      ctx2d(orig).drawImage(src, 0, 0)
       maskFrom(mask, raw !== original ? raw : rmbg ? processProduct(original, true, tol, false) : null)
       const start = readMask(mask)
-      work.current = { src, mask, start, undo: [], redo: [] }
+      work.current = { src, orig, mask, start, undo: [], redo: [] }
       bump()
     } catch (e) {
       setMsg(`The photo could not be opened here: ${e instanceof Error ? e.message : String(e)}`)
     }
   }, [raw, rmbg, tol])
 
-  const snapshot = () => {
+  const snapshot = (): Step | null => {
     const w = work.current
-    if (!w) return
-    w.undo.push(readMask(w.mask)); if (w.undo.length > HISTORY) w.undo.shift()
+    if (!w) return null
+    const s: Step = { mask: readMask(w.mask) }
+    w.undo.push(s); if (w.undo.length > HISTORY) w.undo.shift()
     w.redo = []
+    return s
   }
   const step = (back: boolean) => {
     const w = work.current
@@ -97,7 +112,13 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     const from = back ? w.undo : w.redo, to = back ? w.redo : w.undo
     const s = from.pop()
     if (!s) return
-    to.push(readMask(w.mask)); writeMask(w.mask, s); bump()
+    const now: Step = { mask: readMask(w.mask) }
+    if (s.region) {
+      const { x, y, data } = s.region, c = ctx2d(w.src)
+      now.region = { x, y, data: c.getImageData(x, y, data.width, data.height) }
+      c.putImageData(data, x, y)
+    }
+    to.push(now); writeMask(w.mask, s.mask); bump()
   }
 
   // Where the photo sits on screen: fitted, then zoomed and panned.
@@ -130,6 +151,16 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     }
     c.drawImage(cut, ox, oy, w.src.width * s, w.src.height * s)
     const p = pointer.current
+    // Clone source crosshair: at the picked spot until painting starts, then following the brush at the offset.
+    const from = tool === 'clone' ? cloneOffset.current && p
+      ? { x: (p.x * dpr - ox) / s + cloneOffset.current.x, y: (p.y * dpr - oy) / s + cloneOffset.current.y } : cloneFrom.current : null
+    if (from) {
+      const X = ox + from.x * s, Y = oy + from.y * s, R = 9 * dpr
+      for (const [col, wd] of [['#000', 4], ['#fff', 2]] as const) {
+        c.strokeStyle = col; c.lineWidth = wd * dpr; c.beginPath()
+        c.moveTo(X - R, Y); c.lineTo(X + R, Y); c.moveTo(X, Y - R); c.lineTo(X, Y + R); c.arc(X, Y, R * .55, 0, Math.PI * 2); c.stroke()
+      }
+    }
     if (p && tool !== 'pan') {
       c.lineWidth = 1.5 * dpr; c.strokeStyle = '#000'; c.beginPath(); c.arc(p.x * dpr, p.y * dpr, size / 2 * dpr, 0, Math.PI * 2); c.stroke()
       c.strokeStyle = '#fff'; c.setLineDash([4 * dpr, 4 * dpr]); c.stroke(); c.setLineDash([])
@@ -153,17 +184,36 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     const r = cv.getBoundingClientRect()
     return { x: ((e.clientX - r.left) * L.dpr - L.ox) / L.s, y: ((e.clientY - r.top) * L.dpr - L.oy) / L.s, screen: { x: e.clientX - r.left, y: e.clientY - r.top }, scale: L.s / L.dpr }
   }
+  /** A soft round brush tip of radius r (opaque centre fading to transparent by the Softness setting). */
+  const tip = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+    const g = c.createRadialGradient(x, y, Math.max(0, r * (1 - soft / 100)), x, y, r)
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)')
+    c.fillStyle = soft ? g : '#fff'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill()
+  }
+  /** Clone: copy photo and cut-out from (x, y) + offset onto (x, y), through the brush tip. */
+  const cloneStamp = (x: number, y: number, r: number) => {
+    const w = work.current, s = stroke.current, o = cloneOffset.current
+    if (!w || !s || !o) return
+    const R = Math.ceil(r), sx = Math.round(x + o.x) - R, sy = Math.round(y + o.y) - R, tx = Math.round(x) - R, ty = Math.round(y) - R
+    for (const [from, to] of [[s.src, w.src], [s.mask, w.mask]] as const) {
+      const piece = canvas(R * 2, R * 2), p = ctx2d(piece)
+      p.drawImage(from, sx, sy, R * 2, R * 2, 0, 0, R * 2, R * 2)
+      p.globalCompositeOperation = 'destination-in'; tip(p, R, R, r)
+      ctx2d(to).drawImage(piece, tx, ty)
+    }
+    const b = s.box
+    b.x0 = Math.min(b.x0, tx); b.y0 = Math.min(b.y0, ty); b.x1 = Math.max(b.x1, tx + R * 2); b.y1 = Math.max(b.y1, ty + R * 2)
+  }
   const stamp = (x: number, y: number, r: number) => {
+    if (tool === 'clone') return cloneStamp(x, y, r)
     const w = work.current
     if (!w) return
     const c = ctx2d(w.mask)
     c.globalCompositeOperation = tool === 'keep' ? 'source-over' : 'destination-out'
-    const inner = r * (1 - soft / 100), g = c.createRadialGradient(x, y, Math.max(0, inner), x, y, r)
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)')
-    c.fillStyle = soft ? g : '#fff'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill()
+    tip(c, x, y, r)
     c.globalCompositeOperation = 'source-over'
   }
-  const line = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) => {
+  const line = (a: Pt, b: Pt, r: number) => {
     const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, r * .25)))
     for (let i = 1; i <= n; i++) stamp(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n, r)
   }
@@ -171,10 +221,27 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
   const down = (e: RPointerEvent<HTMLCanvasElement>) => {
     const p = toImage(e)
     if (!p || busy) return
+    // Clone source: Alt+click, or "Pick source" then a tap (phones have no Alt key).
+    if (tool === 'clone' && (e.altKey || picking)) {
+      cloneFrom.current = { x: p.x, y: p.y }; cloneOffset.current = null; setPicking(false)
+      setMsg('Source set. Now paint where the copy should go; the crosshair shows what is being copied.')
+      draw(); return
+    }
+    if (tool === 'clone' && !cloneFrom.current) { setMsg('Clone: first Alt+click (or press Pick source, then tap) the spot to copy from.'); return }
     e.currentTarget.setPointerCapture(e.pointerId)
     const panning = tool === 'pan' || e.button === 1
     drag.current = { last: p, panning, startPan: pan, at: p.screen }
-    if (!panning) { snapshot(); stamp(p.x, p.y, size / 2 / p.scale); bump() }
+    if (panning) return
+    const st = snapshot()
+    const w = work.current
+    if (tool === 'clone' && w && st) {
+      // Aligned: the offset is fixed by the first stroke after picking a source and then kept.
+      const from = cloneFrom.current!
+      if (!cloneOffset.current) cloneOffset.current = { x: from.x - p.x, y: from.y - p.y }
+      const copy = (c: HTMLCanvasElement) => { const k = canvas(c.width, c.height); ctx2d(k).drawImage(c, 0, 0); return k }
+      stroke.current = { src: copy(w.src), mask: copy(w.mask), step: st, box: { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity } }
+    }
+    stamp(p.x, p.y, size / 2 / p.scale); bump()
   }
   const move = (e: RPointerEvent<HTMLCanvasElement>) => {
     const p = toImage(e)
@@ -185,7 +252,15 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     if (d.panning) setPan({ x: d.startPan.x + p.screen.x - d.at.x, y: d.startPan.y + p.screen.y - d.at.y })
     else { line(d.last, p, size / 2 / p.scale); d.last = p; bump() }
   }
-  const up = () => { drag.current = null }
+  const up = () => {
+    drag.current = null
+    // A clone stroke's undo step keeps only the photo pixels it changed (from the copy taken at its start).
+    const s = stroke.current, w = work.current
+    stroke.current = null
+    if (!s || !w || s.box.x1 < s.box.x0) return
+    const x = Math.max(0, s.box.x0), y = Math.max(0, s.box.y0), x1 = Math.min(w.src.width, s.box.x1), y1 = Math.min(w.src.height, s.box.y1)
+    if (x1 > x && y1 > y) s.step.region = { x, y, data: ctx2d(s.src).getImageData(x, y, x1 - x, y1 - y) }
+  }
 
   const aiPass = async () => {
     if (!raw || busy) return
@@ -205,7 +280,13 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       setBusy(false)
     }
   }
-  const startOver = () => { const w = work.current; if (w) { snapshot(); writeMask(w.mask, w.start); bump() } }
+  const startOver = () => {
+    const w = work.current
+    if (!w) return
+    const st = snapshot()
+    if (st) st.region = { x: 0, y: 0, data: ctx2d(w.src).getImageData(0, 0, w.src.width, w.src.height) }
+    ctx2d(w.src).drawImage(w.orig, 0, 0); writeMask(w.mask, w.start); bump()
+  }
 
   const apply = async () => {
     const w = work.current
@@ -215,7 +296,9 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       const out = canvas(w.src.width, w.src.height), c = ctx2d(out)
       c.drawImage(w.src, 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(w.mask, 0, 0)
       const im = new Image(); im.src = out.toDataURL('image/png'); await im.decode()
-      setCutout(im, 'Edit background')
+      // The full photo, clone edits included, becomes this cut-out's original for the next visit.
+      const full = new Image(); full.src = w.src.toDataURL('image/png'); await full.decode()
+      setCutout(im, 'Edit background', full)
       onClose()
     } catch (e) {
       setMsg(`Could not apply: ${e instanceof Error ? e.message : String(e)}`)
@@ -239,6 +322,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       else if (mod) used = false
       else if (k === 'k') setTool('keep')
       else if (k === 'e') setTool('erase')
+      else if (k === 's') setTool('clone')
       else if (k === 'h') setTool('pan')
       else if (k === '[') setSize(s => Math.max(4, s - 6))
       else if (k === ']') setSize(s => Math.min(200, s + 6))
@@ -267,6 +351,12 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
             <div className="seg tools" role="group" aria-label="Tool">
               {TOOLS.map(t => <button key={t.key} className={tool === t.key ? 'on' : undefined} aria-pressed={tool === t.key} title={`${t.name} (${t.keyHint})`} onClick={() => setTool(t.key)}>{t.name}</button>)}
             </div>
+            {tool === 'clone' && (
+              <div className="clone-box">
+                <p className="hint">Copies texture and colour from one spot to another. Alt+click the spot to copy from (on a phone: Pick source, then tap), then paint.</p>
+                <button className={picking ? 'pri' : undefined} aria-pressed={picking} onClick={() => setPicking(!picking)}>{picking ? 'Tap the photo…' : 'Pick source'}</button>
+              </div>
+            )}
             <label htmlFor="brush-size">Brush size <span className="val">({size}px)</span></label>
             <input type="range" id="brush-size" min={4} max={200} value={size} onChange={e => setSize(+e.target.value)} />
             <label htmlFor="brush-soft">Softness <span className="val">({soft}%)</span></label>
@@ -287,7 +377,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
             <select id="studio-bg" value={backdrop} onChange={e => setBackdrop(e.target.value as Backdrop)}>
               {Object.entries(BACKDROPS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
             </select>
-            <p className="hint">Keys: K keep, E erase, H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
+            <p className="hint">Keys: K keep, E erase, S clone (Alt+click = source), H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
           </div>
           <div className="studio-canvas">
             <canvas ref={view} className={tool === 'pan' ? 'pan' : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}

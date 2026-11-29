@@ -27,7 +27,8 @@ interface PosterState extends Snapshot {
   setReference: (r: { analysis: RefAnalysis; colors: Partial<Style> } | null) => void
   setLogo: (im: HTMLImageElement | null) => void
   /** Replaces the product photo with its AI cut-out and turns off the simple white removal (one undo step). */
-  setCutout: (im: HTMLImageElement, label?: string) => void
+  /** Sets a cut-out photo; `original` is the full photo it came from (default: the current photo's original). */
+  setCutout: (im: HTMLImageElement, label?: string, original?: HTMLImageElement) => void
   /** Adds an image layer to the poster (one undo step) and selects it. */
   addExtra: (im: HTMLImageElement) => void
   removeExtra: (id: string) => void
@@ -136,8 +137,8 @@ export const usePoster = create<PosterState>(set => {
     current: null,
     kit: null,
     setLogo: logo => change(null, s => (s.logo === logo ? null : { logo, style: { ...s.style, markLogo: !!logo } }), logo ? 'Logo' : 'Remove logo'),
-    setCutout: (raw, label = 'Remove background (AI)') => change(null, s => {
-      if (s.raw) originals.set(raw, originalOf(s.raw))
+    setCutout: (raw, label = 'Remove background (AI)', original) => change(null, s => {
+      if (original) originals.set(raw, original); else if (s.raw) originals.set(raw, originalOf(s.raw))
       return { raw, style: { ...s.style, rmbg: false } }
     }, label),
     addExtra: image => {

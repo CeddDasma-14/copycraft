@@ -174,3 +174,4 @@ header p.slogan { margin-top: 8px; color: var(--ink); font-size: clamp(17px, 2vw
   .studio-canvas { grid-row: 1 }
   .studio-tools { grid-row: 2; max-height: 42vh; border-right: 0; border-top: 1px solid var(--line) }
 }
+.clone-box { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px } .clone-box .hint { margin: 0 0 8px } .clone-box button { width: 100% }

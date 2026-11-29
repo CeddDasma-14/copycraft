@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795944576.5049076,
-    "seen": 1795944579.4400947,
-    "ast_hash": "fda4654f94a47b0b42d6d7335f1f1d97",
+    "mtime": 1795948224.0910628,
+    "seen": 1795948227.2890916,
+    "ast_hash": "0b2fb40315ff783d2c5b4a5018b82bea",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795944167.6767259,
-    "seen": 1795944579.4400947,
-    "ast_hash": "f1e974b97a716a45f3955f9b0a77446e",
+    "mtime": 1795947568.6789765,
+    "seen": 1795948227.2890916,
+    "ast_hash": "c691cddc9d2fbfff0eedc4d92066af5e",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/product.ts": {
-    "mtime": 1795944225.0170043,
-    "seen": 1795944579.4400947,
-    "ast_hash": "70be37ca6185e24da66cfce9365b4819",
+    "mtime": 1795947503.2884758,
+    "seen": 1795948227.2890916,
+    "ast_hash": "cb092cb9ba8ca721fd6d8b1cc55532b2",
     "semantic_hash": ""
   },
   "app/src/main.tsx": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795943199.7663922,
-    "seen": 1795943716.2086265,
-    "ast_hash": "405cc9902c56181faab1b460068194a3",
+    "mtime": 1795947503.2323768,
+    "seen": 1795948227.2890916,
+    "ast_hash": "bbcc4ab5a8390b29c4b0f6489012c8a1",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/cutout.worker.ts": {
-    "mtime": 1795681580.1078362,
-    "seen": 1795681755.160358,
-    "ast_hash": "573c58ec843d967e74811b27bf6c265b",
+    "mtime": 1795947773.9471762,
+    "seen": 1795948227.2890916,
+    "ast_hash": "4252400f5c210f1fbbfd2fb3cc8000e8",
     "semantic_hash": ""
   },
   "app/src/engine/adjust.ts": {
@@ -369,6 +369,12 @@
     "mtime": 1795943909.3384278,
     "seen": 1795944579.4400947,
     "ast_hash": "0a857d6f4bd56e39133c31ce92fbcc88",
+    "semantic_hash": ""
+  },
+  "app/src/components/BackgroundStudio.tsx": {
+    "mtime": 1795947619.030671,
+    "seen": 1795948227.2890916,
+    "ast_hash": "d17106fe4c80c5fe201a99ddfa5564be",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
