@@ -4,7 +4,7 @@ import { processProduct } from '../engine/product'
 import type { SmartPoint } from '../engine/segment'
 import { originalOf, usePoster } from '../store'
 
-type Tool = 'smart' | 'keep' | 'erase' | 'clone' | 'fill' | 'pan'
+type Tool = 'smart' | 'keep' | 'erase' | 'clone' | 'fill' | 'shape' | 'pan'
 type Backdrop = 'checks' | 'white' | 'dark' | 'poster'
 type Pt = { x: number; y: number }
 
@@ -14,7 +14,7 @@ const HISTORY = 20
 const TOOLS: { key: Tool; name: string; keyHint: string }[] = [
   { key: 'smart', name: 'Select', keyHint: 'W' },
   { key: 'keep', name: 'Keep', keyHint: 'K' }, { key: 'erase', name: 'Erase', keyHint: 'E' },
-  { key: 'clone', name: 'Clone', keyHint: 'S' }, { key: 'fill', name: 'Fill', keyHint: 'F' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
+  { key: 'clone', name: 'Clone', keyHint: 'S' }, { key: 'fill', name: 'Fill', keyHint: 'F' }, { key: 'shape', name: 'Shape', keyHint: 'L' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
 ]
 const BACKDROPS: Record<Backdrop, string> = { checks: 'Checks', white: 'White', dark: 'Dark', poster: 'Poster colour' }
 
@@ -82,6 +82,9 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
   const smartKey = useRef<number | null>(null), smartPoints = useRef<SmartPoint[]>([])
   const [smartState, setSmartState] = useState<'idle' | 'reading' | 'ready'>('idle')
   const [hasSelection, setHasSelection] = useState(false)
+  // Shape (polygonal lasso): corner points in photo pixels; 3 or more make a shape to keep or remove.
+  const shapePts = useRef<Pt[]>([])
+  const [shapeN, setShapeN] = useState(0)
   // A clone stroke reads from a copy taken when it starts, so it never re-copies its own paint.
   const stroke = useRef<{ src: HTMLCanvasElement; mask: HTMLCanvasElement; step: Step; box: { x0: number; y0: number; x1: number; y1: number } } | null>(null)
   const bump = () => setVer(v => v + 1)
@@ -168,6 +171,17 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       c.fillStyle = q.keep ? '#2fbf5a' : '#e23b3b'; c.fill(); c.lineWidth = 2 * dpr; c.strokeStyle = '#fff'; c.stroke()
     }
     const p = pointer.current
+    if (tool === 'shape' && shapePts.current.length) {
+      const pts = shapePts.current.map(q => [ox + q.x * s, oy + q.y * s] as const)
+      if (pts.length >= 3) {
+        c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath()
+        c.fillStyle = 'rgba(40,120,255,.35)'; c.fill()
+      }
+      c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+      c.lineWidth = 2 * dpr; c.strokeStyle = '#2878ff'; c.stroke()
+      if (p) { const [lx, ly] = pts[pts.length - 1]; c.setLineDash([5 * dpr, 4 * dpr]); c.beginPath(); c.moveTo(lx, ly); c.lineTo(p.x * dpr, p.y * dpr); c.stroke(); c.setLineDash([]) }
+      for (const [x, y] of pts) { c.beginPath(); c.arc(x, y, 5 * dpr, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#2878ff'; c.stroke() }
+    }
     // Clone source crosshair: at the picked spot until painting starts, then following the brush at the offset.
     const from = tool === 'clone' ? cloneOffset.current && p
       ? { x: (p.x * dpr - ox) / s + cloneOffset.current.x, y: (p.y * dpr - oy) / s + cloneOffset.current.y } : cloneFrom.current : null
@@ -240,6 +254,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     const p = toImage(e)
     if (!p || busy) return
     if (tool === 'smart') { smartClick(p, !e.altKey); return }
+    if (tool === 'shape') { shapePts.current = [...shapePts.current, { x: p.x, y: p.y }]; setShapeN(shapePts.current.length); draw(); return }
     // Clone source: Alt+click, or "Pick source" then a tap (phones have no Alt key).
     if (tool === 'clone' && (e.altKey || picking)) {
       cloneFrom.current = { x: p.x, y: p.y }; cloneOffset.current = null; setPicking(false)
@@ -302,6 +317,19 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Smart select failed.')
     }
+  }
+  const clearShape = () => { shapePts.current = []; setShapeN(0); bump() }
+  /** Keep (fill with product) or remove the drawn shape; straight, slightly smoothed edges; one studio undo step. */
+  const useShape = (keep: boolean) => {
+    const w = work.current, pts = shapePts.current
+    if (!w || pts.length < 3) return
+    snapshot()
+    const c = ctx2d(w.mask)
+    c.globalCompositeOperation = keep ? 'source-over' : 'destination-out'
+    c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.closePath()
+    c.fillStyle = '#fff'; c.fill(); c.globalCompositeOperation = 'source-over'
+    setMsg(keep ? 'Shape added to the product. Draw another, or Apply.' : 'Shape removed. Draw another, or Apply.')
+    clearShape()
   }
   const clearSmart = () => { const w = work.current; smartPoints.current = []; if (w) ctx2d(w.sel).clearRect(0, 0, w.sel.width, w.sel.height); setHasSelection(false); bump() }
   /** Keep (add to the product) or remove the smart selection, with slightly softened edges; one studio undo step. */
@@ -408,7 +436,10 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       if ((e.target as HTMLElement | null)?.matches?.('input, select')) { if (e.key === 'Escape') { e.stopPropagation(); close.current() } return }
       const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey
       let used = true
-      if (k === 'escape') close.current()
+      if (k === 'escape' && shapePts.current.length) clearShape() // Esc first cancels a shape in progress
+      else if (k === 'backspace' && shapePts.current.length) { shapePts.current = shapePts.current.slice(0, -1); setShapeN(shapePts.current.length); bump() }
+      else if (k === 'enter' && shapePts.current.length >= 3) useShape(true)
+      else if (k === 'escape') close.current()
       else if (mod && k === 'z') step(!e.shiftKey)
       else if (mod && k === 'y') step(false)
       else if (mod) used = false
@@ -417,6 +448,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       else if (k === 's') setTool('clone')
       else if (k === 'f') setTool('fill')
       else if (k === 'w') setTool('smart')
+      else if (k === 'l') setTool('shape')
       else if (k === 'h') setTool('pan')
       else if (k === '[') setSize(s => Math.max(4, s - 6))
       else if (k === ']') setSize(s => Math.min(200, s + 6))
@@ -461,12 +493,22 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
             )}
+            {tool === 'shape' && (
+              <div className="clone-box">
+                <p className="hint">Click the corners of the area, like the cap's straight sides. With 3 or more points, keep it as product or cut it out. Backspace removes the last point; Esc cancels.</p>
+                <div className="bar top">
+                  <button className="pri" onClick={() => useShape(true)} disabled={shapeN < 3}>Keep shape</button>
+                  <button onClick={() => useShape(false)} disabled={shapeN < 3}>Remove shape</button>
+                  <button onClick={clearShape} disabled={!shapeN}>Cancel shape</button>
+                </div>
+              </div>
+            )}
             {tool === 'fill' && (
               <div className="clone-box">
                 <p className="hint">Paint over a gap or blemish (it shows in blue). A gap left by background removal is restored from your photo, up to the product's outline; a mark on the product is filled from a matching part of it.</p>
               </div>
             )}
-            {tool !== 'smart' && tool !== 'pan' && <>
+            {tool !== 'smart' && tool !== 'shape' && tool !== 'pan' && <>
               <label htmlFor="brush-size">Brush size <span className="val">({size}px)</span></label>
               <input type="range" id="brush-size" min={4} max={200} value={size} onChange={e => setSize(+e.target.value)} />
               <label htmlFor="brush-soft">Softness <span className="val">({soft}%)</span></label>
@@ -488,7 +530,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
             <select id="studio-bg" value={backdrop} onChange={e => setBackdrop(e.target.value as Backdrop)}>
               {Object.entries(BACKDROPS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
             </select>
-            <p className="hint">Keys: W select, K keep, E erase, S clone (Alt+click = source), F fill, H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
+            <p className="hint">Keys: W select, K keep, E erase, S clone (Alt+click = source), F fill, L shape, H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
           </div>
           <div className="studio-canvas">
             <canvas ref={view} className={tool === 'pan' ? 'pan' : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}

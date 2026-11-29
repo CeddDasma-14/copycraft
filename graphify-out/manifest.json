@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795949010.6199832,
-    "seen": 1795949013.7163193,
-    "ast_hash": "fb1452b90537c294a7209dff94982910",
+    "mtime": 1795952656.1908987,
+    "seen": 1795952660.7475624,
+    "ast_hash": "481c673a3c75bf78748816da243bca38",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -372,9 +372,27 @@
     "semantic_hash": ""
   },
   "app/src/components/BackgroundStudio.tsx": {
-    "mtime": 1795948498.1331897,
-    "seen": 1795949013.7163193,
-    "ast_hash": "9dc0d727b3247347eca4c60606ef3aeb",
+    "mtime": 1795952120.864562,
+    "seen": 1795952660.7475624,
+    "ast_hash": "8f77d0c6f6795c9da56742a675ec05ad",
+    "semantic_hash": ""
+  },
+  "app/src/engine/autofill.ts": {
+    "mtime": 1795949865.5559845,
+    "seen": 1795952660.7475624,
+    "ast_hash": "23d0a4e140ccfde4b25e7d40ad200b6a",
+    "semantic_hash": ""
+  },
+  "app/src/engine/segment.ts": {
+    "mtime": 1795951922.824948,
+    "seen": 1795952660.7475624,
+    "ast_hash": "1fa24e34405b3c23c280a90568e3e026",
+    "semantic_hash": ""
+  },
+  "app/src/engine/segment.worker.ts": {
+    "mtime": 1795951967.7310166,
+    "seen": 1795952660.7475624,
+    "ast_hash": "cdb2758bccfebb4e1500aa14107bfe3d",
     "semantic_hash": ""
   },
   "app/package-lock.json": {
