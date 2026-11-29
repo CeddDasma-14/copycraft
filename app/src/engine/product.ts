@@ -35,24 +35,67 @@ export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number
   if (rmbg) {
     const W = c.width, H = c.height, d = x.getImageData(0, 0, W, H), a = d.data, t = tol * 2.2, lim = t * 1.6
     const seen = new Uint8Array(W * H), st: number[] = []
+    // Already-transparent pixels (e.g. after AI removal) count as background.
     const dist = (i: number) => {
+      if (a[i * 4 + 3] < 16) return 0
       const r = a[i * 4], g = a[i * 4 + 1], b = a[i * 4 + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b)
       return 255 - mn + (mx - mn) * 1.5
     }
+    // The fill must not leak into white parts of the product (a bottle cap, a sneaker). Its walls are the
+    // product's coloured pixels plus sharp edges, thickened by SEAL pixels so small gaps in an outline are closed.
+    const lum = new Float32Array(W * H)
+    for (let i = 0; i < W * H; i++) lum[i] = a[i * 4 + 3] < 16 ? 255 : .299 * a[i * 4] + .587 * a[i * 4 + 1] + .114 * a[i * 4 + 2]
+    const EDGE = 26, SEAL = 3
+    const wall = new Uint8Array(W * H)
+    for (let i = 0; i < W * H; i++) {
+      const px = i % W, dd = dist(i)
+      const gx = px > 0 && px < W - 1 ? Math.abs(lum[i + 1] - lum[i - 1]) : 0
+      const gy = i >= W && i < W * (H - 1) ? Math.abs(lum[i + W] - lum[i - W]) : 0
+      wall[i] = dd >= lim || (dd > 0 && Math.max(gx, gy) > EDGE) ? 1 : 0
+    }
+    // Thicken the walls (square dilation, done as a horizontal then a vertical pass).
+    const tmp = new Uint8Array(W * H), sealed = new Uint8Array(W * H)
+    for (let y = 0; y < H; y++) for (let px = 0; px < W; px++) {
+      let v = 0
+      for (let k = Math.max(0, px - SEAL); k <= Math.min(W - 1, px + SEAL) && !v; k++) v = wall[y * W + k]
+      tmp[y * W + px] = v
+    }
+    for (let y = 0; y < H; y++) for (let px = 0; px < W; px++) {
+      let v = 0
+      for (let k = Math.max(0, y - SEAL); k <= Math.min(H - 1, y + SEAL) && !v; k++) v = tmp[k * W + px]
+      sealed[y * W + px] = v
+    }
+    const bg = new Uint8Array(W * H)
+    const flood = (q: number[], blocked: Uint8Array, steps: Int32Array | null) => {
+      const visit = (i: number, j: number) => {
+        if (seen[j] || blocked[j]) return
+        if (steps) { if (steps[i] >= SEAL) return; steps[j] = steps[i] + 1 }
+        seen[j] = 1; bg[j] = 1; q.push(j)
+      }
+      while (q.length) {
+        const i = q.pop()!, px = i % W
+        if (px > 0) visit(i, i - 1)
+        if (px < W - 1) visit(i, i + 1)
+        if (i >= W) visit(i, i - W)
+        if (i < W * (H - 1)) visit(i, i + W)
+      }
+    }
+    // 1) Fill the background from the border, kept out of the sealed walls.
     for (let i = 0; i < W; i++) st.push(i, (H - 1) * W + i)
     for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1)
-    while (st.length) {
-      const i = st.pop()!
-      if (seen[i]) continue
-      seen[i] = 1
+    const seeds = st.filter(i => !sealed[i])
+    for (const i of seeds) { seen[i] = 1; bg[i] = 1 }
+    flood(seeds, sealed, null)
+    // 2) Reach back up to SEAL pixels into the thickened band, so the background right up to the outline goes too.
+    const steps = new Int32Array(W * H)
+    // Only background pixels next to the sealed band can reach into it.
+    const edgeSeeds: number[] = []
+    for (let i = 0; i < W * H; i++) if (bg[i] && ((i % W > 0 && sealed[i - 1]) || (i % W < W - 1 && sealed[i + 1]) || (i >= W && sealed[i - W]) || (i < W * (H - 1) && sealed[i + W]))) edgeSeeds.push(i)
+    flood(edgeSeeds, wall, steps)
+    for (let i = 0; i < W * H; i++) {
+      if (!bg[i]) continue
       const dd = dist(i)
-      if (dd >= lim) continue
-      a[i * 4 + 3] = dd < t ? 0 : Math.min(a[i * 4 + 3], Math.round(255 * (dd - t) / (lim - t)))
-      const px = i % W
-      if (px > 0) st.push(i - 1)
-      if (px < W - 1) st.push(i + 1)
-      if (i >= W) st.push(i - W)
-      if (i < W * (H - 1)) st.push(i + W)
+      if (dd < lim) a[i * 4 + 3] = dd < t ? 0 : Math.min(a[i * 4 + 3], Math.round(255 * (dd - t) / (lim - t)))
     }
     x.putImageData(d, 0, 0)
   }

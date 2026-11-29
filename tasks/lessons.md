@@ -6,6 +6,9 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 8. Simple white removal erased a white bottle cap (user report, Nov 29)
+**Rule:** Test every image tool with a product that shares the background colour (white cap or white sneaker on white), not only with products that stand out. A fill from the edges must be stopped by outlines with their gaps sealed, and tools that cannot separate same-coloured parts must say so in the UI and point to the one that can (AI removal).
+
 ### 7. Reference colours still followed the soda poster (lightest colour = background)
 **Rule:** Anything that reads a reference must be tested with at least one reference that looks nothing like the soda poster (dark or saturated background, e.g. the red pizza poster). Pick colours by area and contrast, not by assumptions from the first design. When a feature only copies part of a style (colours, not layout), say so in the UI and point to the next step.
 

@@ -50,6 +50,7 @@
   - After "Use these colours": message says the free copy cannot see the layout, plus a **Choose a layout →** button that opens Explore.
   - Start fresh placeholder card is neutral off-white/grey on any background.
   - Test 8/8 (pizza + Sprite references); all 15 other suites pass.
+- [x] Bottle cap erased by simple white removal (user report, Nov 29). Cause: the edge flood leaked into the white cap through gaps in its outline (and through transparent pixels after AI). Fix: walls = product colours + sharp edges, thickened 3 px to seal gaps, then a 3 px reach-back; transparent pixels count as background. Cap kept (57% vs 30% at the top of the bottle); AI removal was already fine (96%). White-on-white products like the sneaker still need AI: a hint now says so. ~0.3 s at 2400 px. Test cdp-cap 4/4; all 21 suites pass.
 - [x] Colours and decorations for any product (user, Nov 29: "what if the user uses a non food object")
   - Colour themes (8 general + the 8 drink flavours; general themes change colours only). 10 code-drawn decorations (circles, rings, blobs, sparkles, triangles, squiggles, leaves, flowers, hearts, bubbles) in the poster colours, grouped with fruit; also in the torn strip. "Mint leaves" → Leaves.
   - "What is your product?" in step 2 (food, fashion, beauty, tech, home, other) picks suitable decorations; food keeps the flavour fruit. Adding a photo switches water droplets off (same undo step). Sample-can colours and flavour label only show while the sample can is on.
