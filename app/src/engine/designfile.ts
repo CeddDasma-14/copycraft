@@ -1,6 +1,6 @@
 import { defaultArrangement, type Arrangement, type Extra } from './layout'
 import {
-  ACCENTS, BADGES, BG_STYLES, defaultStyle, FL, FR, LAYOUTS, RATIOS, SHADOWS, TEXT_SHADOWS, TEXTURES, fontSpec, type AccentKey, type Style,
+  ACCENTS, BADGES, BG_STYLES, BLENDS, defaultStyle, FL, FR, LAYOUTS, RATIOS, SHADOWS, TEXT_SHADOWS, TEXTURES, fontSpec, type AccentKey, type Style,
 } from './presets'
 import { readImageFile } from './product'
 import { blobToDataURL, imageToBlob } from './storage'
@@ -65,6 +65,10 @@ export function sanitizeArrangement(raw: unknown): Arrangement {
     a.transforms[id] = { dx: clamp(dx!, -2, 2), dy: clamp(dy!, -2, 2), rotation: clamp(rotation!, -3600, 3600), scaleX: clamp(scaleX!, -20, 20), scaleY: clamp(scaleY!, -20, 20) }
   }
   if (Array.isArray(v.order)) a.order = v.order.filter(isId).slice(0, 100)
+  const op = (v.opacity && typeof v.opacity === 'object' ? v.opacity : {}) as Record<string, unknown>
+  a.opacity = Object.fromEntries(Object.entries(op).filter(([id, n]) => isId(id) && num(n) !== undefined).map(([id, n]) => [id, clamp(n as number, 0, 1)]).slice(0, 100))
+  const bl = (v.blend && typeof v.blend === 'object' ? v.blend : {}) as Record<string, unknown>
+  a.blend = Object.fromEntries(Object.entries(bl).filter(([id, m]) => isId(id) && typeof m === 'string' && m in BLENDS).slice(0, 100)) as Record<string, string>
   for (const k of ['hidden', 'locked'] as const) {
     const m = (v[k] && typeof v[k] === 'object' ? v[k] : {}) as Record<string, unknown>
     a[k] = Object.fromEntries(Object.entries(m).filter(([id, b]) => isId(id) && typeof b === 'boolean').slice(0, 100)) as Record<string, boolean>

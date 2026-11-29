@@ -60,6 +60,11 @@ export const BG_STYLES = { radial: 'Soft glow', linear: 'Gradient', solid: 'Soli
 export const TEXTURES = { none: 'None', paper: 'Paper', grain: 'Film grain', dots: 'Halftone dots', lines: 'Fine lines' } as const
 export const SHADOWS = { soft: 'Soft drop shadow', long: 'Long shadow', floor: 'Floor shadow', none: 'No shadow' } as const
 export const BADGES = { circle: 'Circle', burst: 'Starburst', tag: 'Tag' } as const
+/** Layer blend modes (canvas names → plain names), as in Photoshop's Layers panel. */
+export const BLENDS = {
+  'source-over': 'Normal', multiply: 'Multiply', screen: 'Screen', overlay: 'Overlay', 'soft-light': 'Soft light', 'hard-light': 'Hard light',
+  darken: 'Darken', lighten: 'Lighten', 'color-dodge': 'Colour dodge', 'color-burn': 'Colour burn', difference: 'Difference', hue: 'Hue', color: 'Colour', luminosity: 'Luminosity',
+} as const
 export const TEXT_SHADOWS = { none: 'None', soft: 'Soft', hard: 'Hard (offset)', long: 'Long (3D)' } as const
 export const ACCENTS = { sparkles: 'Sparkles', dots: 'Dot pattern', rings: 'Rings', confetti: 'Confetti' } as const
 export type AccentKey = keyof typeof ACCENTS

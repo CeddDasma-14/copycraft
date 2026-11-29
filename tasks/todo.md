@@ -21,7 +21,7 @@
 - [x] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
 - [x] S10b: Text effects (outline, shadow, glow, gradient text). In the original plan §2.
 - [x] S10c: Share a design as a file (export / open). In the original plan §2.
-- [ ] S11: Deploy to Vercel. ON HOLD until the user says go.
+- [ ] S11: Deploy to Vercel. LIVE Nov 29 at https://poster-style-copier.vercel.app (production). vercel.json adds a CSP (self + Google Fonts + api.anthropic.com + Hugging Face + jsDelivr; blob: scripts needed by the AI engine), nosniff, no-referrer. Live check passed: poster draws, fonts load, AI background removal works (18 s), no CSP blocks, no console errors. Not yet checked live: Extract style with Claude (needs your key). Still to do for S11: README.
 
 ## Now (user picked a, b, c, d on Nov 29). Commit after each.
 - [x] (a) Quick categories (Nov 29):
@@ -31,7 +31,14 @@
   - New parts: `paragraph`, `discountBurst`, `arrow`, `oldPrice`.
   - Claude can pick the new layouts.
   - Test 10/10. All 44 layout × size combinations build cleanly; earlier suites pass (Explore counts updated to 11).
-- [ ] (d) Pro panels: layer previews, opacity, blend modes, History list, Swatches
+- [x] (d) Pro panels: layer previews, opacity, blend modes, History list, Swatches
+  - Under the poster: one panel with tabs **Layers / History / Swatches**.
+  - Layers: small preview per row; the selected layer gets an Opacity slider and a Blend mode list (14 modes). Both show on screen and in every export, are undoable, and are kept in design files (checked and clamped on import).
+  - History: every step named (e.g. "Layout: Split panel", "Opacity: Headline line 1"); click any step to jump back or forward.
+  - Swatches: brand kit colours, reference colours and the last 12 colours used, each clickable.
+  - Phones: layer buttons go on their own line so names stay readable.
+  - Test 17/17. All earlier suites pass (s2 15, s3 17, s4 19, kit 10, s5 22, s79 23, recolor 11, scroll 8, s10 17, fx 8 + 1 skip, share 12, sharp 2, a 10). Some old test selectors were narrowed to the controls column, since the Swatches tab repeats the brand colours.
+  - Test tool fix: Chrome 158 needs a full path for its profile folder or it never opens the debug port.
 - [ ] (c) Colour zones part A (S15b): zoomable product editor, zones, brush, eraser, magic wand
 - [ ] (b) Photo style copier: S12 adjustments, S13 Match Color, S14 copier
 - [ ] (c) Colour zones part B (with S16): AI smart select
@@ -184,11 +191,9 @@
   - `document.fonts.check()` reports fonts as ready before they download, so the app always calls `fonts.load()`.
 
 ## Next session
-- **S11 deploy is ON HOLD (user, Nov 26): "this is not done yet, do not publish it yet."** Don't deploy or publish until the user explicitly says so. The user does have a Vercel account.
-- When S11 is approved: deploy to Vercel.
-  - Add `vercel.json` with a Content-Security-Policy allowing api.anthropic.com, huggingface.co (+ its CDN) and Google Fonts.
+- S11 deploy: user said go on Nov 29 ("lets uploaded it in vercel"). Live at https://poster-style-copier.vercel.app. Ask before each later redeploy.
   - Remove the dev-only test hook (Vite drops it automatically) and check there's no `console.log`.
-- Pro panels (layer thumbnails, opacity, blend modes, History list, Swatches): still an open option.
+- Pro panels (layer thumbnails, opacity, blend modes, History list, Swatches): done Nov 29.
 - The user should test AI background removal on their real sneaker photo.
 - Try Extract style again with the real key: Claude now also picks the layout and the alternatives (S9).
 - Extract style was verified with the user's real key on Nov 26 (torn-paper citrus reference → "Torn Paper Citrus Reveal").

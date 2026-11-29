@@ -104,6 +104,8 @@ export function PosterStage({ poster, placed, stageRef }: Props) {
                   rotation={el.rotation}
                   scaleX={el.scaleX} scaleY={el.scaleY}
                   visible={!el.hidden}
+                  opacity={el.opacity}
+                  globalCompositeOperation={el.blend}
                   listening={!el.locked}
                   draggable={!el.locked}
                   shadowEnabled={!!el.shadow}

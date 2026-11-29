@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795930813.9195669,
-    "seen": 1795930818.662957,
-    "ast_hash": "b5c8f0710559bf00ebdedd9037bac8d7",
+    "mtime": 1795931711.5843642,
+    "seen": 1795931714.0024717,
+    "ast_hash": "bcece54a61c6d33baf5edf254ebcf2b3",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1795687120.5927403,
-    "seen": 1795687401.0969214,
-    "ast_hash": "582cb45054d0910e010ae3fcfb160834",
+    "mtime": 1795930951.062809,
+    "seen": 1795931714.0024717,
+    "ast_hash": "71fe410fb0352dc039c58cf35de25996",
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
-    "mtime": 1795930476.2492716,
-    "seen": 1795930818.662957,
-    "ast_hash": "bd0b63337928d303bef09154f0b76de5",
+    "mtime": 1795930899.7799914,
+    "seen": 1795931714.0024717,
+    "ast_hash": "df26d3ec9b7dcf0a2d41357da6b6a70d",
     "semantic_hash": ""
   },
   "app/src/engine/draw/can.ts": {
@@ -102,15 +102,15 @@
     "semantic_hash": ""
   },
   "app/src/engine/layout.ts": {
-    "mtime": 1795680152.5529606,
-    "seen": 1795680766.9195266,
-    "ast_hash": "aff9df10f0a81a118b8ad82d9cc42aa2",
+    "mtime": 1795930899.7789924,
+    "seen": 1795931714.0024717,
+    "ast_hash": "c26264a43c8bfd6232d81a102b466ab2",
     "semantic_hash": ""
   },
   "app/src/engine/presets.ts": {
-    "mtime": 1795930476.2452705,
-    "seen": 1795930818.662957,
-    "ast_hash": "2d1f49875f52496daa104a5b60aa50a0",
+    "mtime": 1795930912.560783,
+    "seen": 1795931714.0024717,
+    "ast_hash": "df45693a83a7a2e24da71e69dca52c7f",
     "semantic_hash": ""
   },
   "app/src/engine/product.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795681386.0223572,
-    "seen": 1795681755.160358,
-    "ast_hash": "fcc2d17ff061021f3319dbe82f5f7bc6",
+    "mtime": 1795931253.6528013,
+    "seen": 1795931714.0024717,
+    "ast_hash": "74c7b40b36c936f3d7ae6c72b62386ce",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "app/src/components/LayersPanel.tsx": {
-    "mtime": 1795680200.0723417,
-    "seen": 1795680766.9195266,
-    "ast_hash": "6bbd4a58e3818dbcca661a06b579f65f",
+    "mtime": 1795931253.6528013,
+    "seen": 1795931714.0024717,
+    "ast_hash": "fa81c01573730eb8d082f68cc12a1bdb",
     "semantic_hash": ""
   },
   "app/src/engine/hit.ts": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "app/src/components/ReferencePanel.tsx": {
-    "mtime": 1795687107.1449802,
-    "seen": 1795687401.0969214,
-    "ast_hash": "693b6544df07e291a032919772b8b98b",
+    "mtime": 1795930951.0638044,
+    "seen": 1795931714.0024717,
+    "ast_hash": "2224851b5f447dc82e7687d1e0a208bd",
     "semantic_hash": ""
   },
   "app/src/components/Swatches.tsx": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/thumb.ts": {
-    "mtime": 1795680297.300785,
-    "seen": 1795680766.9195266,
-    "ast_hash": "9b3372353806fe73b563bd558462221b",
+    "mtime": 1795930899.7789924,
+    "seen": 1795931714.0024717,
+    "ast_hash": "b6a6fa50b28282585c216c9887b9782b",
     "semantic_hash": ""
   },
   "app/src/engine/cutout.ts": {
@@ -300,15 +300,21 @@
     "semantic_hash": ""
   },
   "app/src/engine/designfile.ts": {
-    "mtime": 1795930476.2502708,
-    "seen": 1795930818.662957,
-    "ast_hash": "ab9b8f789884bdb95594e25f46dd9aef",
+    "mtime": 1795930912.560783,
+    "seen": 1795931714.0024717,
+    "ast_hash": "de725d1809821d837de387ebf9c8241d",
     "semantic_hash": ""
   },
   "app/src/engine/draw/textfx.ts": {
     "mtime": 1795688096.915904,
     "seen": 1795688483.2762408,
     "ast_hash": "c72034557d5bba059a1caf6e06c01f20",
+    "semantic_hash": ""
+  },
+  "app/src/components/ProPanels.tsx": {
+    "mtime": 1795930950.007087,
+    "seen": 1795931714.0024717,
+    "ast_hash": "6ff5dc38c05930558eed70548cbc7623",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

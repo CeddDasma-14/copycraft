@@ -41,11 +41,14 @@ export interface Arrangement {
   order: string[]
   hidden: Record<string, boolean>
   locked: Record<string, boolean>
+  /** Layer opacity 0–1 (missing = 1) and blend mode (missing = normal). Older saves may lack these. */
+  opacity?: Record<string, number>
+  blend?: Record<string, string>
 }
 
-export const defaultArrangement = (): Arrangement => ({ transforms: {}, order: [], hidden: {}, locked: { background: true } })
+export const defaultArrangement = (): Arrangement => ({ transforms: {}, order: [], hidden: {}, locked: { background: true }, opacity: {}, blend: {} })
 
-export interface PlacedElement extends PosterElement { scaleX: number; scaleY: number; hidden: boolean; locked: boolean }
+export interface PlacedElement extends PosterElement { scaleX: number; scaleY: number; hidden: boolean; locked: boolean; opacity: number; blend: GlobalCompositeOperation }
 
 /**
  * Stacking order: the layout's own order, adjusted by the user's reorders. A layer the user never placed
@@ -75,6 +78,8 @@ export function arrange(p: Poster, a: Arrangement): PlacedElement[] {
       scaleX: t?.scaleX ?? 1,
       scaleY: t?.scaleY ?? 1,
       hidden: !!a.hidden[id],
+      opacity: a.opacity?.[id] ?? 1,
+      blend: (a.blend?.[id] ?? 'source-over') as GlobalCompositeOperation,
       locked: !!a.locked[id],
     }
   })

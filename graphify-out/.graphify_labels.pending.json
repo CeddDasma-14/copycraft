@@ -4,10 +4,11 @@
   "4": "presets.ts",
   "10": "designfile.ts",
   "11": "Controls.tsx",
-  "12": "extract.ts",
+  "12": "recipe.ts",
   "13": "Recipe JSON Schema (template contract)",
   "14": "Poster Style Copier - Generator Plan",
   "15": "Build Stages S1-S8",
   "16": "applyAI() validate and apply extracted style",
+  "17": "cutout.worker.ts",
   "18": "mix"
 }

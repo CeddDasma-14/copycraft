@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Controls } from './components/Controls'
-import { LayersPanel } from './components/LayersPanel'
+import { ProPanels } from './components/ProPanels'
 import { PosterStage } from './components/PosterStage'
 import { arrange, buildPoster, clearDrawCache, OUTPUT_W, RES } from './engine/layout'
 import { loadSavedFonts } from './engine/fonts'
@@ -119,8 +119,8 @@ export default function App() {
   return (
     <>
       <header>
-        <h1>Poster Style Copier</h1>
-        <p>Copy any poster's style onto your own product: upload a reference, add your product photo, then explore layouts and fine-tune colours, text and layers.</p>
+        <h1>CopyCraft</h1>
+        <p>Copy the style of any poster, thumbnail, sale banner or quote card onto your own product: upload a reference, add your product photo, then explore layouts and fine-tune colours, text and layers.</p>
       </header>
       <main className="wrap">
         <section className="stage">
@@ -134,7 +134,7 @@ export default function App() {
             </select>
           </div>
           <p className="msg" role="status">{[msg, ...poster.errors].filter(Boolean).join(' · ')}</p>
-          <LayersPanel placed={placed} />
+          <ProPanels placed={placed} />
         </section>
         <Controls thumbnail={thumbnail} product={shown} />
       </main>

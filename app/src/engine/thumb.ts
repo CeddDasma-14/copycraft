@@ -14,6 +14,7 @@ export function renderThumb(S: Style, product: HTMLCanvasElement | null, logo: H
   for (const el of placed) {
     if (el.hidden) continue
     c.save()
+    c.globalAlpha = el.opacity; c.globalCompositeOperation = el.blend
     c.translate(el.x, el.y); c.rotate(el.rotation * Math.PI / 180); c.scale(el.scaleX, el.scaleY)
     if (el.shadow) { c.shadowColor = el.shadow.color; c.shadowBlur = el.shadow.blur; c.shadowOffsetX = el.shadow.x; c.shadowOffsetY = el.shadow.y }
     c.drawImage(el.image, -el.offsetX, -el.offsetY, el.width ?? el.image.width, el.height ?? el.image.height)
