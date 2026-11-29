@@ -51,12 +51,13 @@ export function ChooseDesign({ product, onDone }: { product: HTMLCanvasElement |
   // product arrive first, since its shape can change the recommendation.
   const applied = useRef('')
   useEffect(() => {
-    if (!reference || !raw || !options.length) return
+    if (!reference || !raw || !options.length || reference.applied) return
     const key = `${reference.id}|${idOf(raw)}`
     if (applied.current === key) return
     const t = setTimeout(() => {
       try {
         applied.current = key
+        usePoster.getState().markReferenceApplied()
         patchStyle(options[0].patch, `Auto design: ${options[0].title}`)
         setMsg('The recommended design was applied to your poster. Pick another one below, or press Undo.')
       } catch (e) {

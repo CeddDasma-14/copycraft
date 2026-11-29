@@ -5,6 +5,7 @@ import { ProPanels } from './components/ProPanels'
 import { PosterStage } from './components/PosterStage'
 import { arrange, buildPoster, clearDrawCache, OUTPUT_W, RES } from './engine/layout'
 import { loadSavedFonts } from './engine/fonts'
+import { restoreSession, startAutosave } from './engine/autosave'
 import { exportFiles, saveFiles } from './engine/export'
 import { adjustProduct, isNeutral } from './engine/adjust'
 import { fontSpec, RATIOS, type Ratio } from './engine/presets'
@@ -22,6 +23,20 @@ export default function App() {
   const [fontsTick, setFontsTick] = useState(0)
   const [msg, setMsg] = useState('')
   const stageRef = useRef<Konva.Stage | null>(null)
+
+  // Work in progress survives a reload: restore the last session first, then keep saving changes. Starting the
+  // autosave only after the restore means the blank start-up state never overwrites the saved work.
+  useEffect(() => {
+    let stop: (() => void) | null = null, live = true
+    restoreSession()
+      .then(restored => {
+        if (!live) return
+        if (restored) { setMsg('Your work from last time is back.'); setTimeout(() => setMsg(''), 6000) }
+        stop = startAutosave(setMsg)
+      })
+      .catch(() => { if (live) stop = startAutosave(setMsg) })
+    return () => { live = false; stop?.() }
+  }, [])
 
   // Fonts uploaded earlier are stored in this browser; register them so saved designs render with them.
   useEffect(() => {

@@ -5,7 +5,11 @@ import type { RefAnalysis } from './engine/analyze'
 import type { BrandKit } from './engine/storage'
 
 /** What was read from the reference: by the free pixel analysis, or by Claude (more accurate, with its layout pick). */
-export interface Reference { analysis: RefAnalysis; colors: Partial<Style>; id: number; source: 'pixels' | 'claude'; preferred?: LayoutKey }
+export interface Reference {
+  analysis: RefAnalysis; colors: Partial<Style>; id: number; source: 'pixels' | 'claude'; preferred?: LayoutKey
+  /** The recommended design was already applied automatically (kept across reloads so it is not applied again). */
+  applied?: boolean
+}
 
 /** Everything undo/redo restores. Images are kept by reference, so snapshots stay cheap. */
 export interface Snapshot { style: Style; arrangement: Arrangement; raw: HTMLImageElement | null; logo: HTMLImageElement | null; extras: Extra[] }
@@ -27,6 +31,12 @@ interface PosterState extends Snapshot {
   setRefPalette: (c: string[]) => void
   /** What was read from the reference (composition and colours); drives the design options in step 3. Not an undo step. */
   reference: Reference | null
+  /** The reference picture itself (for its thumbnail and Claude's Extract style). Not an undo step. */
+  refImage: HTMLImageElement | null
+  setRefImage: (im: HTMLImageElement | null) => void
+  markReferenceApplied: () => void
+  /** Puts back the work saved automatically before a reload: no undo step, empty history. */
+  restoreSession: (d: Snapshot, extra: { reference: Reference | null; refPalette: string[]; refImage: HTMLImageElement | null; current: { id: string; name: string } | null }) => void
   setReference: (r: Omit<Reference, 'id'> | null) => void
   setLogo: (im: HTMLImageElement | null) => void
   /** Replaces the product photo with its AI cut-out and turns off the simple white removal (one undo step). */
@@ -99,6 +109,8 @@ const nameOf = (k: keyof Style) => NAMES[k] ?? String(k).replace(/([A-Z])/g, ' $
  */
 const originals = new WeakMap<HTMLImageElement, HTMLImageElement>()
 export const originalOf = (im: HTMLImageElement) => originals.get(im) ?? im
+/** Re-links a restored cut-out to its original photo (after a reload). */
+export const rememberOriginal = (cut: HTMLImageElement, original: HTMLImageElement) => { originals.set(cut, original) }
 
 export const usePoster = create<PosterState>(set => {
   let lastKey: string | null = null, lastAt = 0
@@ -132,6 +144,10 @@ export const usePoster = create<PosterState>(set => {
     refPalette: [],
     setRefPalette: refPalette => set({ refPalette }),
     reference: null,
+    refImage: null,
+    setRefImage: refImage => set({ refImage }),
+    markReferenceApplied: () => set(({ reference }) => ({ reference: reference && { ...reference, applied: true } })),
+    restoreSession: (d, extra) => set({ ...d, ...extra, past: [], future: [], selected: null }),
     setReference: r => set({ reference: r && { ...r, id: Date.now() } }),
     setSuggested: suggested => set({ suggested }),
     selected: null,
@@ -239,4 +255,4 @@ export const usePoster = create<PosterState>(set => {
 })
 
 // Lets the local browser tests reach the live store; Vite drops this from production builds.
-if (import.meta.env.DEV) Object.assign(window, { __poster: usePoster })
+if (import.meta.env.DEV) Object.assign(window, { __poster: usePoster, __originalOf: originalOf })

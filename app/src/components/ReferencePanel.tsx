@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { getPaletteSync } from 'colorthief'
 import { forgetKey, loadKey, looksLikeKey, saveKey } from '../engine/apiKey'
 import { readImageFile } from '../engine/product'
@@ -15,8 +15,16 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
   const recipeTitle = usePoster(s => s.style.recipeTitle), recipe = usePoster(s => s.style.recipe)
   const patchStyle = usePoster(s => s.patchStyle), setSuggested = usePoster(s => s.setSuggested), setRefPalette = usePoster(s => s.setRefPalette), setReference = usePoster(s => s.setReference)
-  const [ref, setRef] = useState<HTMLImageElement | null>(null)
+  // The reference picture lives in the store so it survives a page reload (autosave).
+  const ref = usePoster(s => s.refImage), setRef = usePoster(s => s.setRefImage)
   const [palette, setPalette] = useState<{ hex: string; share: number }[]>([])
+  // After a reload the picture comes back without its swatches: read them again (quick, no AI).
+  useEffect(() => {
+    if (!ref || palette.length) return
+    try {
+      setPalette((getPaletteSync(ref, { colorCount: 8 }) ?? []).map(c => ({ hex: c.hex().toLowerCase(), share: c.proportion })).sort((a, b) => b.share - a.share))
+    } catch { /* swatches are a convenience; the restored design does not need them */ }
+  }, [ref, palette.length])
   const [key, setKey] = useState(loadKey)
   const [keyInput, setKeyInput] = useState('')
   const [remember, setRemember] = useState(false)

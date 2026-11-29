@@ -6,6 +6,9 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 9. A page reload wiped the work in progress (user report, Nov 29)
+**Rule:** Any editor must keep the current work across a reload from day one, not only in named saves. Save the light part (settings, positions) instantly on every change and the heavy part (photos) shortly after; restore without an undo step; and make sure anything automatic (like auto-applying a recommendation) remembers it already ran, or a restore will undo the user's choices. Test it by reloading right after a change.
+
 ### 8. Simple white removal erased a white bottle cap (user report, Nov 29)
 **Rule:** Test every image tool with a product that shares the background colour (white cap or white sneaker on white), not only with products that stand out. A fill from the edges must be stopped by outlines with their gaps sealed, and tools that cannot separate same-coloured parts must say so in the UI and point to the one that can (AI removal).
 
