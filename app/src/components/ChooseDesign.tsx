@@ -26,7 +26,7 @@ export function ChooseDesign({ product, onDone }: { product: HTMLCanvasElement |
   const { options, error } = useMemo(() => {
     if (!reference) return { options: [] as DesignOption[], error: '' }
     try {
-      return { options: recommend(reference.analysis, reference.colors, usePoster.getState().style, product), error: '' }
+      return { options: recommend(reference.analysis, reference.colors, usePoster.getState().style, product, reference.preferred), error: '' }
     } catch (e) {
       return { options: [] as DesignOption[], error: `Design options could not be made: ${e instanceof Error ? e.message : String(e)}` }
     }
@@ -90,7 +90,7 @@ export function ChooseDesign({ product, onDone }: { product: HTMLCanvasElement |
     <>
       <section className="sec choose">
         <h2>Choose a design</h2>
-        <p className="msg">Three designs made from your reference{raw ? ' and your product' : ''}. Pick one, or let CopyCraft choose.</p>
+        <p className="msg">Three designs made from your reference{raw ? ' and your product' : ''}{reference.source === 'claude' ? ', as read by Claude' : ''}. Pick one, or let CopyCraft choose.</p>
         <ul className="options">
           {options.map((o, i) => {
             const inUse = style.layout === o.layout

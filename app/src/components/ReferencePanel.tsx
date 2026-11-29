@@ -36,7 +36,7 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
       setRefPalette(pal.map(p => p.hex))
       // Read the composition too (free, in the browser): step 3 turns it into three design options.
       try {
-        setReference({ analysis: analyzeReference(im), colors: pal.length ? paletteToRecipe(pal).style : {} })
+        setReference({ analysis: analyzeReference(im), colors: pal.length ? paletteToRecipe(pal).style : {}, source: 'pixels' })
         setMsg('Reference read: its colours and how it is arranged. Next, add your product photo; step 3 then shows three designs made from this reference.')
       } catch (err) {
         setReference(null)
@@ -76,7 +76,15 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
       const r = sanitizeRecipe(await extractStyle(key, ref, usePoster.getState().style.brand))
       patchStyle(r.style, 'Claude style: ' + (r.title ?? 'reference'))
       setSuggested(r.layouts ?? [])
-      setMsg(`Applied "${r.title ?? 'style from your reference'}". See Explore layouts under the poster for other fits. Undo puts the old look back.`)
+      // Claude's composition reading replaces the pixel analysis for the design options in step 3 (more accurate,
+      // and its own layout pick leads). The free analysis still fills in anything Claude does not report.
+      if (r.composition) {
+        const c = r.composition, base = usePoster.getState().reference?.analysis ?? analyzeReference(ref)
+        const textLed = !!c.headline && (!c.product || c.headline.w * c.headline.h > c.product.w * c.product.h * .8)
+        const colors = Object.fromEntries((['bg', 'bg2', 'head', 'badge', 'badgeText', 'canTop', 'canBot'] as const).filter(k => r.style[k]).map(k => [k, r.style[k]]))
+        setReference({ analysis: { ...base, ...c, textLed }, colors, source: 'claude', preferred: r.layouts?.[0] })
+      }
+      setMsg(`Applied "${r.title ?? 'style from your reference'}". Step 3 now shows three designs based on Claude's reading. Undo puts the old look back.`)
     } catch (err) {
       setMsg(errText(err))
     } finally {

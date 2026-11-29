@@ -33,6 +33,7 @@ Fill every field:
 - productShadow: soft, long, floor or none, matching how the product sits. badgeShape: circle, burst or tag.
 - accents: 0-2 decorative touches that appear in the reference (sparkles, dots, rings, confetti); empty if none.
 - h1: one short mood word or phrase for the headline. Never a brand name or wording from the reference.
+- composition: where things sit in the reference, as fractions of its width and height (0 = left/top, 1 = right/bottom). hasProduct and productX/Y/W/H: the main product (or products together): centre and size of its bounding box. hasHeadline and headlineX/Y/W/H: the largest block of headline text, the same way. diagonal: 0 if the design is built on upright/level lines, up to 1 if it is built on strong slanted shapes, bands or a tilted product. emptySpace: share of calm, empty background (0-1). typeBehind: true only if huge headline text sits behind the product, visible above and below it.
 Describe only the style. Do not copy the reference's brand, logo or wording.`
 
 /** Plain-language message for anything that can go wrong talking to Claude. */

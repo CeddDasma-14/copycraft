@@ -108,9 +108,9 @@ const where = (s: Spot) => {
 
 /**
  * Three options from different composition families. `colors` is the reference's colour recipe (applied to all
- * three); `current` is the style they start from.
+ * three); `current` is the style they start from. `preferred` (Claude's layout pick) becomes "Like your reference".
  */
-export function recommend(ref: RefAnalysis, colors: Partial<Style>, current: Style, product: HTMLCanvasElement | null): DesignOption[] {
+export function recommend(ref: RefAnalysis, colors: Partial<Style>, current: Style, product: HTMLCanvasElement | null, preferred?: LayoutKey): DesignOption[] {
   const aspect = productAspect(product), ratio = current.ratio
   const scored = KEYS.map(k => ({ k, d: distance(ref, k, ratio, aspect) })).sort((a, b) => a.d - b.d)
   const used = new Set<string>()
@@ -120,7 +120,7 @@ export function recommend(ref: RefAnalysis, colors: Partial<Style>, current: Sty
     used.add(FAMILY[hit.k])
     return hit.k
   }
-  const like = take(() => true)
+  const like = take(k => !preferred || k === preferred)
   // Product spotlight: a layout that gives the product a large share of the design.
   const spot = take(k => FEATURE.has(k))
   // Creative variation: the headline or product somewhere clearly different from the first option.
@@ -136,7 +136,7 @@ export function recommend(ref: RefAnalysis, colors: Partial<Style>, current: Sty
   const parts = [ref.headline && `headline ${where(ref.headline)}`, ref.product && `product ${where(ref.product)}`].filter(Boolean).join(', ')
   return [
     { kind: 'like', title: 'Like your reference', layout: like, recommended: true,
-      reason: parts ? `Follows your reference: ${parts}.` : 'Closest to how your reference is arranged.',
+      reason: (preferred === like ? "Claude's pick. " : '') + (parts ? `Follows your reference: ${parts}.` : 'Closest to how your reference is arranged.'),
       patch: { ...base, layout: like, tilt: likeTilt } },
     { kind: 'product', title: 'Product spotlight', layout: spot, recommended: false,
       reason: 'Your product large and front and centre, in the reference\'s colours.',

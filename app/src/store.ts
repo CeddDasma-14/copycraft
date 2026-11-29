@@ -4,6 +4,9 @@ import { defaultStyle, FL, FRESH, flavorFields, LAYOUTS, PRODUCT_TYPES, THEMES, 
 import type { RefAnalysis } from './engine/analyze'
 import type { BrandKit } from './engine/storage'
 
+/** What was read from the reference: by the free pixel analysis, or by Claude (more accurate, with its layout pick). */
+export interface Reference { analysis: RefAnalysis; colors: Partial<Style>; id: number; source: 'pixels' | 'claude'; preferred?: LayoutKey }
+
 /** Everything undo/redo restores. Images are kept by reference, so snapshots stay cheap. */
 export interface Snapshot { style: Style; arrangement: Arrangement; raw: HTMLImageElement | null; logo: HTMLImageElement | null; extras: Extra[] }
 
@@ -23,8 +26,8 @@ interface PosterState extends Snapshot {
   refPalette: string[]
   setRefPalette: (c: string[]) => void
   /** What was read from the reference (composition and colours); drives the design options in step 3. Not an undo step. */
-  reference: { analysis: RefAnalysis; colors: Partial<Style>; id: number } | null
-  setReference: (r: { analysis: RefAnalysis; colors: Partial<Style> } | null) => void
+  reference: Reference | null
+  setReference: (r: Omit<Reference, 'id'> | null) => void
   setLogo: (im: HTMLImageElement | null) => void
   /** Replaces the product photo with its AI cut-out and turns off the simple white removal (one undo step). */
   /** Sets a cut-out photo; `original` is the full photo it came from (default: the current photo's original). */

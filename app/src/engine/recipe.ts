@@ -1,11 +1,16 @@
 import { ACCENTS, BADGES, BG_STYLES, FONTS, FR, LAYOUTS, SHADOWS, SHAPES, TEXTURES, type AccentKey, type DecorKey, type FontKey, type LayoutKey, type Style } from './presets'
+import type { RefAnalysis, Spot } from './analyze'
 import { hex } from './draw/util'
 
 /**
  * A style recipe (plan §8): what Color Thief or Claude read from a reference poster.
  * It only ever fills in style settings; it never draws anything itself.
  */
-export interface Recipe { title?: string; lines?: string[]; style: Partial<Style>; /** Best layout first, then alternatives (Explore). */ layouts?: LayoutKey[] }
+export interface Recipe {
+  title?: string; lines?: string[]; style: Partial<Style>; /** Best layout first, then alternatives (Explore). */ layouts?: LayoutKey[]
+  /** Claude's reading of the reference's composition, in the same terms as the free pixel analysis. */
+  composition?: Pick<RefAnalysis, 'product' | 'headline' | 'diagonal' | 'space' | 'behind'>
+}
 
 /** Every decoration Claude may choose: fruit for food and drinks, or a shape for anything else. */
 const FRUITS = [...Object.keys(FR), ...Object.keys(SHAPES)] as DecorKey[]
@@ -15,11 +20,14 @@ const ACCENT_KEYS = Object.keys(ACCENTS) as AccentKey[]
 const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T & string)[]
 const COLOR_KEYS = ['bg', 'head', 'canTop', 'canBot', 'badge', 'badgeText'] as const
 
+/** Composition fields Claude fills: product and headline boxes (centre x/y, width, height), slant, empty space. */
+const COMPOSITION_KEYS = ['hasProduct', 'productX', 'productY', 'productW', 'productH', 'hasHeadline', 'headlineX', 'headlineY', 'headlineW', 'headlineH', 'diagonal', 'emptySpace', 'typeBehind']
+
 /** JSON schema Claude must answer in (structured outputs). Ranges are enforced again in sanitizeRecipe. */
 export const RECIPE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['title', 'recipe', 'layout', 'altLayouts', ...COLOR_KEYS, 'bg2', 'bgStyle', 'texture', 'slice', 'corner', 'mint', 'droplets', 'tilt', 'h1', 'font', 'bodyFont', 'headCase', 'productShadow', 'badgeShape', 'accents'],
+  required: ['title', 'recipe', 'layout', 'altLayouts', 'composition', ...COLOR_KEYS, 'bg2', 'bgStyle', 'texture', 'slice', 'corner', 'mint', 'droplets', 'tilt', 'h1', 'font', 'bodyFont', 'headCase', 'productShadow', 'badgeShape', 'accents'],
   properties: {
     title: { type: 'string', description: '3-6 word name for this style' },
     recipe: { type: 'array', items: { type: 'string' }, description: '6-10 short lines, each "Element: description"' },
@@ -41,6 +49,12 @@ export const RECIPE_SCHEMA = {
     productShadow: { type: 'string', enum: keysOf(SHADOWS) },
     badgeShape: { type: 'string', enum: keysOf(BADGES) },
     accents: { type: 'array', items: { type: 'string', enum: ACCENT_KEYS }, description: '0-2 decorative accents' },
+    composition: {
+      type: 'object', additionalProperties: false,
+      description: 'where things sit in the reference, as fractions (0-1) of its width and height',
+      required: COMPOSITION_KEYS,
+      properties: Object.fromEntries(COMPOSITION_KEYS.map(k => [k, k.startsWith('has') || k === 'typeBehind' ? { type: 'boolean' } : { type: 'number' }])),
+    },
   },
 } as const
 
@@ -78,7 +92,26 @@ export function sanitizeRecipe(raw: unknown): Recipe {
   const alts = Array.isArray(v.altLayouts) ? v.altLayouts.filter((l): l is LayoutKey => LAYOUT_KEYS.includes(l as LayoutKey)) : []
   const layouts = [...new Set([...(layout ? [layout] : []), ...alts])].slice(0, 4)
   if (layout) style.layout = layout
-  return { title, lines, style, layouts }
+  return { title, lines, style, layouts, composition: sanitizeComposition(v.composition) }
+}
+
+const unit = (v: unknown) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(1, Number(v))) : undefined)
+
+/** Claude's composition reading, clamped to 0–1; undefined when it is missing or unusable. */
+function sanitizeComposition(raw: unknown): Recipe['composition'] {
+  if (!raw || typeof raw !== 'object') return undefined
+  const c = raw as Record<string, unknown>
+  const spot = (has: unknown, x: unknown, y: unknown, w: unknown, h: unknown): Spot | null => {
+    const [X, Y, W, H] = [unit(x), unit(y), unit(w), unit(h)]
+    return has === true && X !== undefined && Y !== undefined && W && H ? { x: X, y: Y, w: W, h: H } : null
+  }
+  const diagonal = unit(c.diagonal), space = unit(c.emptySpace)
+  if (diagonal === undefined || space === undefined) return undefined
+  return {
+    product: spot(c.hasProduct, c.productX, c.productY, c.productW, c.productH),
+    headline: spot(c.hasHeadline, c.headlineX, c.headlineY, c.headlineW, c.headlineH),
+    diagonal, space, behind: c.typeBehind === true,
+  }
 }
 
 // --- Colour helpers (hex in, hex out) ---
