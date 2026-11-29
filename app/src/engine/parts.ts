@@ -188,7 +188,7 @@ export class Builder {
   product(cx: number, cy: number, pH: number, tilt: number) {
     const { S, W, u } = this
     // The sample can also depends on the brand, flavor label, can colours and font; a photo does not.
-    const canKey = this.photo ? '' : [S.canTop, S.canBot, S.brand, S.flavorName, S.font].join('|')
+    const canKey = this.photo ? '' : [S.sample, S.canTop, S.canBot, S.brand, S.flavorName, S.font, S.head, S.bodyFont].join('|')
     let cv: HTMLCanvasElement
     try {
       cv = cached(`prod|${idOf(this.photo)}|${pH}|${W}|${S.droplets}|${canKey}`, () => productCanvas(S, this.photo, pH, W))

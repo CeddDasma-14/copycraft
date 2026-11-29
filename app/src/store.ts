@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { defaultArrangement, type Arrangement, type Extra, type Transform } from './engine/layout'
-import { defaultStyle, FL, flavorFields, LAYOUTS, type FlavorKey, type LayoutKey, type Style } from './engine/presets'
+import { defaultStyle, FL, FRESH, flavorFields, LAYOUTS, type FlavorKey, type LayoutKey, type Style } from './engine/presets'
 import type { BrandKit } from './engine/storage'
 
 /** Everything undo/redo restores. Images are kept by reference, so snapshots stay cheap. */
@@ -35,6 +35,7 @@ interface PosterState extends Snapshot {
   addFonts: (names: string[]) => void
   /** Applies several style settings at once (e.g. a style recipe) as one undo step. */
   patchStyle: (patch: Partial<Style>, label?: string) => void
+  startFresh: () => void
   /** Applies brand kit fields (and its logo) as one undo step. */
   applyKit: (patch: Partial<Style>, logo: HTMLImageElement | null) => void
   /** Replaces the whole poster with a saved design, as one undo step. */
@@ -130,6 +131,7 @@ export const usePoster = create<PosterState>(set => {
     },
     addFonts: names => set(({ fontNames }) => ({ fontNames: [...new Set([...fontNames, ...names])] })),
     patchStyle: (patch, label = 'Style change') => change(null, ({ style }) => ({ style: { ...style, ...patch } }), label),
+    startFresh: () => usePoster.getState().patchStyle(FRESH, 'Start fresh'),
     applyKit: (patch, logo) => change(null, ({ style }) => {
       const next = { ...style, ...patch }
       if (patch.brand && style.h2.toUpperCase() === style.brand.toUpperCase()) next.h2 = patch.brand

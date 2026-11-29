@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import { getPaletteSync } from 'colorthief'
 import { forgetKey, loadKey, looksLikeKey, saveKey } from '../engine/apiKey'
 import { readImageFile } from '../engine/product'
+import { RECIPE_TITLE } from '../engine/presets'
 import { paletteToRecipe, sanitizeRecipe } from '../engine/recipe'
 import { usePoster } from '../store'
 import { ImageThumb, SwatchPicker } from './Swatches'
@@ -118,8 +119,11 @@ export function ReferencePanel() {
       )}
 
       <p className="msg" role="status">{msg}</p>
-      <strong className="rtitle">{recipeTitle}</strong>
-      <ul className="recipe">{recipe.map(t => <li key={t}>{t}</li>)}</ul>
+      {/* The sample's own recipe is not shown: it would look like a reference is already loaded. */}
+      {(ref || recipeTitle !== RECIPE_TITLE) && recipe.length > 0 && <>
+        <strong className="rtitle">{recipeTitle}</strong>
+        <ul className="recipe">{recipe.map(t => <li key={t}>{t}</li>)}</ul>
+      </>}
     </section>
   )
 }

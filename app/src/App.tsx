@@ -16,7 +16,7 @@ const UI_FONTS = ['700 28px Inter', '600 26px Inter']
 export default function App() {
   const style = usePoster(s => s.style), raw = usePoster(s => s.raw), logo = usePoster(s => s.logo), set = usePoster(s => s.set)
   const arrangement = usePoster(s => s.arrangement), extras = usePoster(s => s.extras), addFonts = usePoster(s => s.addFonts)
-  const undo = usePoster(s => s.undo), redo = usePoster(s => s.redo)
+  const undo = usePoster(s => s.undo), redo = usePoster(s => s.redo), startFresh = usePoster(s => s.startFresh)
   const canUndo = usePoster(s => s.past.length > 0), canRedo = usePoster(s => s.future.length > 0)
   const [product, setProduct] = useState<HTMLCanvasElement | null>(null)
   const [fontsTick, setFontsTick] = useState(0)
@@ -124,6 +124,13 @@ export default function App() {
       </header>
       <main className="wrap">
         <section className="stage">
+          {style.sample && !raw && (
+            <p className="sample-note">
+              <span className="chip">Sample</span>
+              <span>An example design to show what CopyCraft makes. Add your product photo, or</span>
+              <button onClick={startFresh}>Start fresh</button>
+            </p>
+          )}
           <PosterStage poster={poster} placed={placed} stageRef={stageRef} />
           <div className="bar">
             <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">Undo</button>

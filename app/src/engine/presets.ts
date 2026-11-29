@@ -155,6 +155,8 @@ export interface Style {
   pSat: number
   pBright: number
   pContrast: number
+  /** True while the built-in Fizzo sample is showing; without a product photo, false draws a placeholder instead of the sample can. */
+  sample: boolean
   /** The style recipe shown in section 1 (from the template, Color Thief or Claude). */
   recipeTitle: string
   recipe: string[]
@@ -184,7 +186,7 @@ const BASE = {
   productShadow: 'soft', badgeShape: 'circle',
   pColorOn: false, pColor: '#d6334a', pStrength: 85, pHue: 0, pSat: 0, pBright: 0, pContrast: 0,
   fxOutline: 0, fxOutlineColor: '#ffffff', fxShadow: 'none', fxShadowColor: '#000000', fxGlow: 0, fxGlowColor: '#ffffff',
-  fxGradient: false, fxGradColor: '#f39c1f',
+  fxGradient: false, fxGradColor: '#f39c1f', sample: true,
 } as const satisfies Partial<Style>
 
 export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'> {
@@ -194,6 +196,13 @@ export function flavorFields(k: FlavorKey): Pick<Style, FlavorFields | 'flavor'>
 
 export const defaultStyle = (ratio: Ratio = '4:5'): Style =>
   ({ ...BASE, ...flavorFields('lemonlime'), ratio, recipeTitle: RECIPE_TITLE, recipe: RECIPE, accents: [] })
+
+/** "Start fresh": neutral placeholders instead of the soda sample; layout, size and fonts stay. */
+export const FRESH: Partial<Style> = {
+  sample: false, brand: 'Your brand', h1: 'YOUR', h2: 'HEADLINE', flavorName: '', tagline: 'Your tagline goes here', mark: 'LOGO', price: '0.00',
+  quote: 'Your quote goes here.', author: 'Your name', bg: '#f1f0ec', bg2: '#ffffff', head: '#222222', badge: '#222222', badgeText: '#ffffff',
+  droplets: false, mint: false, showSlices: false, showCorners: false, recipeTitle: '', recipe: [],
+}
 
 export const RECIPE_TITLE = 'Style recipe: fresh soda poster'
 export const RECIPE = [

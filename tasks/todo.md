@@ -21,7 +21,7 @@
 - [x] S10: Guided flow (Reference → Product → Explore → Edit) + export PNG/JPG/PDF in 3 sizes
 - [x] S10b: Text effects (outline, shadow, glow, gradient text). In the original plan §2.
 - [x] S10c: Share a design as a file (export / open). In the original plan §2.
-- [ ] S11: Deploy to Vercel. LIVE Nov 29 at https://poster-style-copier.vercel.app (production). vercel.json adds a CSP (self + Google Fonts + api.anthropic.com + Hugging Face + jsDelivr; blob: scripts needed by the AI engine), nosniff, no-referrer. Live check passed: poster draws, fonts load, AI background removal works (18 s), no CSP blocks, no console errors. Not yet checked live: Extract style with Claude (needs your key). Still to do for S11: README.
+- [ ] S11: Deploy to Vercel. LIVE Nov 29 at https://copycraft-app.vercel.app (old link poster-style-copier.vercel.app still works) (production). vercel.json adds a CSP (self + Google Fonts + api.anthropic.com + Hugging Face + jsDelivr; blob: scripts needed by the AI engine), nosniff, no-referrer. Live check passed: poster draws, fonts load, AI background removal works (18 s), no CSP blocks, no console errors. Not yet checked live: Extract style with Claude (needs your key). Still to do for S11: README.
 
 ## Now (user picked a, b, c, d on Nov 29). Commit after each.
 - [x] (a) Quick categories (Nov 29):
@@ -39,6 +39,12 @@
   - Phones: layer buttons go on their own line so names stay readable.
   - Test 17/17. All earlier suites pass (s2 15, s3 17, s4 19, kit 10, s5 22, s79 23, recolor 11, scroll 8, s10 17, fx 8 + 1 skip, share 12, sharp 2, a 10). Some old test selectors were narrowed to the controls column, since the Swatches tab repeats the brand colours.
   - Test tool fix: Chrome 158 needs a full path for its profile folder or it never opens the debug port.
+- [x] Sample vs blank (user picked option A, Nov 29)
+  - A "Sample" note above the poster with a **Start fresh** button; it goes away once you add your own product photo.
+  - Start fresh: neutral text (YOUR / HEADLINE, Your tagline…), plain colours, no fruit, and a dashed "YOUR PRODUCT" card instead of the can. Layout, size and fonts stay. Undo brings the sample back.
+  - The sample's style recipe is hidden in step 1; a recipe from a reference (Color Thief or Claude) still shows.
+  - New style setting `sample` (design files keep it; older files open as before).
+  - Test 13/13; all 14 earlier suites pass.
 - [ ] (c) Colour zones part A (S15b): zoomable product editor, zones, brush, eraser, magic wand
 - [ ] (b) Photo style copier: S12 adjustments, S13 Match Color, S14 copier
 - [ ] (c) Colour zones part B (with S16): AI smart select
@@ -191,7 +197,7 @@
   - `document.fonts.check()` reports fonts as ready before they download, so the app always calls `fonts.load()`.
 
 ## Next session
-- S11 deploy: user said go on Nov 29 ("lets uploaded it in vercel"). Live at https://poster-style-copier.vercel.app. Ask before each later redeploy.
+- S11 deploy: user said go on Nov 29 ("lets uploaded it in vercel"). Live at https://copycraft-app.vercel.app. Ask before each later redeploy.
   - Remove the dev-only test hook (Vite drops it automatically) and check there's no `console.log`.
 - Pro panels (layer thumbnails, opacity, blend modes, History list, Swatches): done Nov 29.
 - The user should test AI background removal on their real sneaker photo.

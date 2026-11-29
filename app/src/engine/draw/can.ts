@@ -1,4 +1,4 @@
-import type { Style } from '../presets'
+import { bodyFont, type Style } from '../presets'
 import { circ, ctx, fitText, makeCanvas, mix, rng, rr, type Ctx } from './util'
 
 /** The product layer: uploaded cut-out (or the sample can) with condensation droplets on top. */
@@ -7,9 +7,19 @@ export function productCanvas(S: Style, product: HTMLCanvasElement | null, pH: n
   if (w > W * .62) { h *= W * .62 / w; w = W * .62 }
   const L = makeCanvas(Math.ceil(w) + 8, Math.ceil(h) + 8), c = ctx(L)
   c.translate(L.width / 2, L.height / 2)
-  if (product) c.drawImage(product, -w / 2, -h / 2, w, h); else can(c, w, h, S)
+  if (product) c.drawImage(product, -w / 2, -h / 2, w, h); else if (S.sample) can(c, w, h, S); else placeholder(c, w, h, S)
   if (S.droplets) { c.globalCompositeOperation = 'source-atop'; drops(c, w, h, W / 1080) }
   return L
+}
+
+/** A dashed "your product here" box, shown after Start fresh until a photo is added. */
+function placeholder(c: Ctx, w: number, h: number, S: Style) {
+  rr(c, -w / 2 + 4, -h / 2 + 4, w - 8, h - 8, w * .08)
+  c.fillStyle = mix(S.bg, '#ffffff', .6); c.fill()
+  c.setLineDash([w * .06, w * .04]); c.lineWidth = Math.max(2, w * .016); c.strokeStyle = mix(S.head, '#ffffff', .35); c.stroke(); c.setLineDash([])
+  c.fillStyle = mix(S.head, '#ffffff', .4); c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.font = bodyFont(S.bodyFont, w * .13, 700)
+  c.fillText('YOUR', 0, -w * .09); c.fillText('PRODUCT', 0, w * .09)
 }
 
 function can(c: Ctx, w: number, h: number, S: Style) {
