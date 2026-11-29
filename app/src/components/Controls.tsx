@@ -5,7 +5,7 @@ import { addFontFile } from '../engine/fonts'
 import { readImageFile } from '../engine/product'
 import { usePoster } from '../store'
 import { BrandKitPanel } from './BrandKitPanel'
-import { ExploreLayouts } from './ExploreLayouts'
+import { ChooseDesign } from './ChooseDesign'
 import { ExportPanel } from './ExportPanel'
 import { ReferencePanel } from './ReferencePanel'
 import { loadStep, saveStep, StepNav, Steps, type StepKey } from './Steps'
@@ -222,7 +222,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
       </div>
 
       <div hidden={step !== 'explore'}>
-        <ExploreLayouts product={product} />
+        <ChooseDesign product={product} onDone={() => go('design')} />
         <StepNav step={step} onStep={go} />
       </div>
 

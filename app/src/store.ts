@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { defaultArrangement, type Arrangement, type Extra, type Transform } from './engine/layout'
 import { defaultStyle, FL, FRESH, flavorFields, LAYOUTS, type FlavorKey, type LayoutKey, type Style } from './engine/presets'
+import type { RefAnalysis } from './engine/analyze'
 import type { BrandKit } from './engine/storage'
 
 /** Everything undo/redo restores. Images are kept by reference, so snapshots stay cheap. */
@@ -21,6 +22,9 @@ interface PosterState extends Snapshot {
   /** The current reference's palette (Swatches panel; not part of undo). */
   refPalette: string[]
   setRefPalette: (c: string[]) => void
+  /** What was read from the reference (composition and colours); drives the design options in step 3. Not an undo step. */
+  reference: { analysis: RefAnalysis; colors: Partial<Style>; id: number } | null
+  setReference: (r: { analysis: RefAnalysis; colors: Partial<Style> } | null) => void
   setLogo: (im: HTMLImageElement | null) => void
   /** Replaces the product photo with its AI cut-out and turns off the simple white removal (one undo step). */
   setCutout: (im: HTMLImageElement) => void
@@ -112,6 +116,8 @@ export const usePoster = create<PosterState>(set => {
     recentColors: [],
     refPalette: [],
     setRefPalette: refPalette => set({ refPalette }),
+    reference: null,
+    setReference: r => set({ reference: r && { ...r, id: Date.now() } }),
     setSuggested: suggested => set({ suggested }),
     selected: null,
     past: [],

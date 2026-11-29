@@ -3,7 +3,7 @@
 export const STEPS = [
   { key: 'reference', name: 'Reference', hint: 'Upload a poster whose style you like.' },
   { key: 'product', name: 'Product', hint: 'Add your product photo and cut it out.' },
-  { key: 'explore', name: 'Explore', hint: 'Try your style in every layout.' },
+  { key: 'explore', name: 'Choose', hint: 'Pick one of three designs made from your reference.' },
   { key: 'design', name: 'Design', hint: 'Fine-tune colours, text, layout and brand.' },
   { key: 'export', name: 'Export', hint: 'Download PNG, JPG or PDF in any size.' },
 ] as const

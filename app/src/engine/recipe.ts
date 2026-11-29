@@ -104,9 +104,15 @@ export function paletteToRecipe(colors: { hex: string; share: number }[]): Recip
   const rest = info.filter(c => c !== bgC), vsBg = (c: typeof bgC) => contrast(c.lum, bgC.lum)
   // Headline: the colour that stands out most against the background (stronger colours win close calls).
   const legible = rest.filter(c => vsBg(c) >= 3).sort((a, b) => vsBg(b) * (.75 + .25 * b.s) - vsBg(a) * (.75 + .25 * a.s))
-  const head = legible[0]?.hex ?? (bgC.lum > .5 ? '#1a1a1a' : '#ffffff')
-  // Badge: another strong colour that still shows on the background; otherwise a shade of the headline.
-  const accent = rest.filter(c => c.hex !== head && c.s > .35 && vsBg(c) >= 1.8).sort((a, b) => b.s * (.5 + b.share) - a.s * (.5 + a.share))[0]
+  // On a vivid mid-bright background (a strong green or orange) designers set light type even though dark
+  // type has more contrast; follow the reference when it has a light colour.
+  const light = rest.filter(c => c.l > .72 && c.share >= .02).sort((a, b) => b.l - a.l)[0]
+  const vividMid = bgC.s > .33 && bgC.lum > .08 && bgC.lum < .5
+  const lightHead = vividMid && light ? mixHex(light.hex, '#ffffff', .6) : null
+  const head = lightHead && contrast(relLum(lightHead), bgC.lum) >= 1.8 ? lightHead : legible[0]?.hex ?? (bgC.lum > .5 ? '#1a1a1a' : '#ffffff')
+  // Badge / shape colour: it also paints panels, bands and swooshes, so prefer a strong colour that covers real
+  // area in the reference over a tiny vivid dot; it must still show on the background.
+  const accent = rest.filter(c => c.hex !== head && c.s > .35 && vsBg(c) >= 1.5).sort((a, b) => b.share * (.4 + b.s) - a.share * (.4 + a.s))[0]
   const badge = accent?.hex ?? mixHex(head, bgC.lum > .5 ? '#000000' : '#ffffff', .3)
   return {
     title: 'Colours from your reference',

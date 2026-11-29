@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import { getPaletteSync } from 'colorthief'
 import { forgetKey, loadKey, looksLikeKey, saveKey } from '../engine/apiKey'
 import { readImageFile } from '../engine/product'
+import { analyzeReference } from '../engine/analyze'
 import { RECIPE_TITLE } from '../engine/presets'
 import { paletteToRecipe, sanitizeRecipe } from '../engine/recipe'
 import { usePoster } from '../store'
@@ -12,7 +13,7 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** Section 1: copy a reference poster's colours (Color Thief, free) or its whole style (Claude, optional). */
 export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
   const recipeTitle = usePoster(s => s.style.recipeTitle), recipe = usePoster(s => s.style.recipe)
-  const patchStyle = usePoster(s => s.patchStyle), setSuggested = usePoster(s => s.setSuggested), setRefPalette = usePoster(s => s.setRefPalette)
+  const patchStyle = usePoster(s => s.patchStyle), setSuggested = usePoster(s => s.setSuggested), setRefPalette = usePoster(s => s.setRefPalette), setReference = usePoster(s => s.setReference)
   const [ref, setRef] = useState<HTMLImageElement | null>(null)
   const [palette, setPalette] = useState<{ hex: string; share: number }[]>([])
   const [key, setKey] = useState(loadKey)
@@ -33,7 +34,14 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
       const pal = colors.map(c => ({ hex: c.hex().toLowerCase(), share: c.proportion })).sort((a, b) => b.share - a.share)
       setPalette(pal)
       setRefPalette(pal.map(p => p.hex))
-      setMsg(colors.length ? 'Colours found. Press "Use these colours", or click one to place it yourself.' : 'No colours could be read from that image.')
+      // Read the composition too (free, in the browser): step 3 turns it into three design options.
+      try {
+        setReference({ analysis: analyzeReference(im), colors: pal.length ? paletteToRecipe(pal).style : {} })
+        setMsg('Reference read: its colours and how it is arranged. Next, add your product photo; step 3 then shows three designs made from this reference.')
+      } catch (err) {
+        setReference(null)
+        setMsg(`Colours found, but the layout could not be read (${errText(err)}). You can still pick a layout yourself in step 3.`)
+      }
     } catch (err) {
       setMsg(errText(err))
     }
@@ -42,7 +50,7 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
   const useColors = () => {
     try {
       patchStyle(paletteToRecipe(palette).style, 'Reference colours')
-      setMsg('Colours applied. The free colour copy cannot see the layout, so pick the one that matches your reference in Explore. Undo puts the old colours back.')
+      setMsg('Colours applied. Step 3 shows designs that also follow the layout of your reference. Undo puts the old colours back.')
       setPicked(true)
     } catch (err) {
       setMsg(errText(err))
@@ -122,7 +130,7 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
       )}
 
       <p className="msg" role="status">{msg}</p>
-      {picked && <div className="bar top"><button className="pri" onClick={onExplore}>Choose a layout →</button></div>}
+      {picked && <div className="bar top"><button className="pri" onClick={onExplore}>See design options →</button></div>}
       {/* The sample's own recipe is not shown: it would look like a reference is already loaded. */}
       {(ref || recipeTitle !== RECIPE_TITLE) && recipe.length > 0 && <>
         <strong className="rtitle">{recipeTitle}</strong>

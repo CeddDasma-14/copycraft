@@ -143,3 +143,13 @@ header p.slogan { margin-top: 8px; color: var(--ink); font-size: clamp(17px, 2vw
 .site-foot { margin: 18px 2px 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute) }
 .site-foot p { margin: 0 }
 .site-foot strong, .site-foot em { color: var(--ink) }
+.options { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px }
+.options li { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px; border: 2px solid var(--line); border-radius: 10px }
+.options li.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 8%, transparent) }
+.options img, .options .ph { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--line) }
+.otext { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0 }
+.otext strong { font-size: 16px }
+.otext small { font-size: 12.5px; color: var(--mute) }
+.otext p { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.4; color: var(--ink) }
+.otext button { min-height: 40px; font-size: 14px; padding: 0 14px }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); font-weight: 700; font-size: 11.5px; letter-spacing: .4px; text-transform: uppercase }
