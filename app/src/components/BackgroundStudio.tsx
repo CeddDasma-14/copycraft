@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { autoFill, removedShare, repairGap } from '../engine/autofill'
 import { processProduct } from '../engine/product'
 import { originalOf, usePoster } from '../store'
 
-type Tool = 'keep' | 'erase' | 'clone' | 'pan'
+type Tool = 'keep' | 'erase' | 'clone' | 'fill' | 'pan'
 type Backdrop = 'checks' | 'white' | 'dark' | 'poster'
 type Pt = { x: number; y: number }
 
@@ -11,7 +12,7 @@ const MAX = 2048
 const HISTORY = 20
 const TOOLS: { key: Tool; name: string; keyHint: string }[] = [
   { key: 'keep', name: 'Keep', keyHint: 'K' }, { key: 'erase', name: 'Erase', keyHint: 'E' },
-  { key: 'clone', name: 'Clone', keyHint: 'S' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
+  { key: 'clone', name: 'Clone', keyHint: 'S' }, { key: 'fill', name: 'Fill', keyHint: 'F' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
 ]
 const BACKDROPS: Record<Backdrop, string> = { checks: 'Checks', white: 'White', dark: 'Dark', poster: 'Poster colour' }
 
@@ -20,7 +21,8 @@ const BACKDROPS: Record<Backdrop, string> = { checks: 'Checks', white: 'White', 
  * touched, so twenty steps stay small even for large photos.
  */
 interface Step { mask: Uint8Array; region?: { x: number; y: number; data: ImageData } }
-interface Work { src: HTMLCanvasElement; orig: HTMLCanvasElement; mask: HTMLCanvasElement; start: Uint8Array; undo: Step[]; redo: Step[] }
+/** `sel` is the Fill tool's painted selection, shown in blue until it is filled. */
+interface Work { src: HTMLCanvasElement; orig: HTMLCanvasElement; mask: HTMLCanvasElement; sel: HTMLCanvasElement; start: Uint8Array; undo: Step[]; redo: Step[] }
 
 const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const ctx2d = (c: HTMLCanvasElement) => {
@@ -91,7 +93,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       ctx2d(orig).drawImage(src, 0, 0)
       maskFrom(mask, raw !== original ? raw : rmbg ? processProduct(original, true, tol, false) : null)
       const start = readMask(mask)
-      work.current = { src, orig, mask, start, undo: [], redo: [] }
+      work.current = { src, orig, mask, sel: canvas(src.width, src.height), start, undo: [], redo: [] }
       bump()
     } catch (e) {
       setMsg(`The photo could not be opened here: ${e instanceof Error ? e.message : String(e)}`)
@@ -150,6 +152,11 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       c.globalAlpha = .8; c.drawImage(red, ox, oy, w.src.width * s, w.src.height * s); c.globalAlpha = 1
     }
     c.drawImage(cut, ox, oy, w.src.width * s, w.src.height * s)
+    if (tool === 'fill') {
+      const blue = canvas(w.src.width, w.src.height), b = ctx2d(blue)
+      b.drawImage(w.sel, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = 'rgba(40,120,255,.55)'; b.fillRect(0, 0, blue.width, blue.height)
+      c.drawImage(blue, ox, oy, w.src.width * s, w.src.height * s)
+    }
     const p = pointer.current
     // Clone source crosshair: at the picked spot until painting starts, then following the brush at the offset.
     const from = tool === 'clone' ? cloneOffset.current && p
@@ -206,6 +213,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
   }
   const stamp = (x: number, y: number, r: number) => {
     if (tool === 'clone') return cloneStamp(x, y, r)
+    if (tool === 'fill') { const w = work.current; if (w) tip(ctx2d(w.sel), x, y, r); return }
     const w = work.current
     if (!w) return
     const c = ctx2d(w.mask)
@@ -252,8 +260,36 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     if (d.panning) setPan({ x: d.startPan.x + p.screen.x - d.at.x, y: d.startPan.y + p.screen.y - d.at.y })
     else { line(d.last, p, size / 2 / p.scale); d.last = p; bump() }
   }
+  /** Fill: replace the blue selection with the best-matching patch of the product (one undo step). */
+  const fillSelection = () => {
+    const w = work.current, st = w?.undo.at(-1)
+    if (!w || !st) return
+    try {
+      const W = w.src.width, H = w.src.height, sc = ctx2d(w.sel), hd = sc.getImageData(0, 0, W, H).data, hole = new Uint8Array(W * H)
+      let x0 = W, y0 = H, x1 = -1, y1 = -1
+      for (let i = 0; i < hole.length; i++) { hole[i] = hd[i * 4 + 3]; if (hole[i] > 40) { const x = i % W, y = (i - x) / W; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y) } }
+      sc.clearRect(0, 0, W, H)
+      if (x1 < 0) return
+      const c = ctx2d(w.src), img = c.getImageData(0, 0, W, H), mask = readMask(w.mask)
+      const before = c.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
+      // A gap left by background removal still has its real pixels in the photo: restore those. Otherwise (a mark
+      // on the product itself) copy in a matching patch.
+      const gap = removedShare(mask, hole) > .25
+      const r = gap ? repairGap(img.data, mask, hole, W, H) : autoFill(img.data, mask, hole, W, H)
+      if (!r.ok) { w.undo.pop(); setMsg(r.reason ?? 'Could not fill that area.'); return }
+      c.putImageData(img, 0, 0); writeMask(w.mask, mask)
+      st.region = { x: x0, y: y0, data: before }
+      setMsg(gap ? 'Restored the real product from your photo, stopping at its outline. Tidy any extra bit with Erase.' : 'Filled from a matching part of the product. Not right? Ctrl+Z, then paint a slightly different area.')
+    } catch (e) {
+      setMsg(`Could not fill that area: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      bump()
+    }
+  }
   const up = () => {
+    const wasFill = !!drag.current && !drag.current.panning && tool === 'fill'
     drag.current = null
+    if (wasFill) return fillSelection()
     // A clone stroke's undo step keeps only the photo pixels it changed (from the copy taken at its start).
     const s = stroke.current, w = work.current
     stroke.current = null
@@ -323,6 +359,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       else if (k === 'k') setTool('keep')
       else if (k === 'e') setTool('erase')
       else if (k === 's') setTool('clone')
+      else if (k === 'f') setTool('fill')
       else if (k === 'h') setTool('pan')
       else if (k === '[') setSize(s => Math.max(4, s - 6))
       else if (k === ']') setSize(s => Math.min(200, s + 6))
@@ -357,6 +394,11 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
                 <button className={picking ? 'pri' : undefined} aria-pressed={picking} onClick={() => setPicking(!picking)}>{picking ? 'Tap the photo…' : 'Pick source'}</button>
               </div>
             )}
+            {tool === 'fill' && (
+              <div className="clone-box">
+                <p className="hint">Paint over a gap or blemish (it shows in blue). A gap left by background removal is restored from your photo, up to the product's outline; a mark on the product is filled from a matching part of it.</p>
+              </div>
+            )}
             <label htmlFor="brush-size">Brush size <span className="val">({size}px)</span></label>
             <input type="range" id="brush-size" min={4} max={200} value={size} onChange={e => setSize(+e.target.value)} />
             <label htmlFor="brush-soft">Softness <span className="val">({soft}%)</span></label>
@@ -377,7 +419,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
             <select id="studio-bg" value={backdrop} onChange={e => setBackdrop(e.target.value as Backdrop)}>
               {Object.entries(BACKDROPS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
             </select>
-            <p className="hint">Keys: K keep, E erase, S clone (Alt+click = source), H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
+            <p className="hint">Keys: K keep, E erase, S clone (Alt+click = source), F fill, H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
           </div>
           <div className="studio-canvas">
             <canvas ref={view} className={tool === 'pan' ? 'pan' : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}

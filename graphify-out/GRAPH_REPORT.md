@@ -1,17 +1,17 @@
 # Graph Report - Media Copier Generator  (2026-11-29)
 
 ## Corpus Check
-- 52 files · ~52,707 words
+- 52 files · ~53,685 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
 
 ## Summary
-- 572 nodes · 1682 edges · 22 communities (21 shown, 1 thin omitted)
+- 574 nodes · 1684 edges · 21 communities (20 shown, 1 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 179 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dea56579`
+- Built from commit: `907c50c9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,7 +27,7 @@
 - Fizzo Output Poster
 - Fonts
 - Controls.tsx
-- storage.ts
+- fonts.ts
 - presets.ts
 - Recipe JSON Schema (template contract)
 - Poster Style Copier - Generator Plan
@@ -36,7 +36,6 @@
 - recommend.ts
 - mix
 - BackgroundStudio.tsx
-- cutout.worker.ts
 - vercel.json
 
 ## God Nodes (most connected - your core abstractions)
@@ -75,7 +74,7 @@
 - **Depth Layering (background text, hero can, blurred foreground)** — sprite_poster_headline, sprite_poster_product_can, sprite_poster_lemon_halves, sprite_poster_layout [INFERRED 0.85]
 - **Style extraction: reference -> Extract style / Color Thief -> recipe JSON -> validated apply** — poster_style_copier_plan_extract_style, poster_style_copier_plan_color_thief, poster_style_copier_plan_recipe_json, poster_copier_extract_handler, poster_copier_applyai, poster_copier_dev_guide_untrusted_recipe_validation [INFERRED 0.85]
 
-## Communities (22 total, 1 thin omitted)
+## Communities (21 total, 1 thin omitted)
 
 ### Community 0 - "CLAUDE.md - Vibe Coding Mastery Framework"
 Cohesion: 0.17
@@ -83,19 +82,19 @@ Nodes (8): CLAUDE.md - Vibe Coding Mastery Framework, 5-Phase Project Framework 
 
 ### Community 1 - "package.json"
 Cohesion: 0.06
-Nodes (46): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1 (+38 more)
+Nodes (45): dependencies, @anthropic-ai/sdk@1.8.0, colorthief@3.5.0, @huggingface/transformers@4.3.2, idb-keyval@6.3.0, jspdf@4.2.1, react@19.3.1, react-dom@19.3.1 (+37 more)
 
 ### Community 2 - "render"
 Cohesion: 0.16
 Nodes (15): berry(), can() sample can drawing, citrus(), cluster(), drops() condensation droplets, fitText(), FR (fruit color table), fruit() dispatcher (+7 more)
 
 ### Community 3 - "Prototype Settings & Style Apply"
-Cohesion: 0.08
-Nodes (59): CutoutPhase, getWorker(), removeBackground(), can(), drops(), placeholder(), productCanvas(), podium() (+51 more)
+Cohesion: 0.07
+Nodes (69): adjustProduct(), hueSatMatrix(), NEUTRAL_ADJUST, ProductAdjust, CutoutPhase, getWorker(), removeBackground(), can() (+61 more)
 
 ### Community 4 - "layout.ts"
 Cohesion: 0.08
-Nodes (45): konva@10.9.1, App(), UI_FONTS, ExportPanel(), FORMATS, Editing, FIELD_LABEL, PosterStage() (+37 more)
+Nodes (41): konva@10.9.1, App(), UI_FONTS, ChooseDesign(), idOf(), ids, ExploreLayouts(), KEYS (+33 more)
 
 ### Community 5 - "In-Browser AI Editing Tools"
 Cohesion: 0.27
@@ -115,15 +114,15 @@ Nodes (9): Fizzo Lemon-Lime Soda Can, Lime Wedges, Mint Leaves and Blurred Lemon
 
 ### Community 10 - "Controls.tsx"
 Cohesion: 0.08
-Nodes (54): BrandKitPanel(), errText(), ChooseDesign(), idOf(), ids, Accents(), CASES, Check() (+46 more)
+Nodes (54): BrandKitPanel(), errText(), Accents(), CASES, Check(), Color(), Controls(), DecorPick() (+46 more)
 
-### Community 11 - "storage.ts"
-Cohesion: 0.24
-Nodes (18): errText(), SavedDesigns(), when(), makeDesignFile(), slug(), defaultArrangement(), blobToDataURL(), blobToImage() (+10 more)
+### Community 11 - "fonts.ts"
+Cohesion: 0.33
+Nodes (8): addFontFile(), db, isFont(), loadSavedFonts(), nameFor(), register(), SavedFont, customFonts
 
 ### Community 12 - "presets.ts"
 Cohesion: 0.06
-Nodes (69): RefAnalysis, CHOICES, clamp(), imageFromDataURL(), isHex(), isId(), num(), RANGES (+61 more)
+Nodes (81): errText(), SavedDesigns(), when(), RefAnalysis, CHOICES, clamp(), DesignSnapshot, imageFromDataURL() (+73 more)
 
 ### Community 13 - "Recipe JSON Schema (template contract)"
 Cohesion: 0.18
@@ -146,16 +145,12 @@ Cohesion: 0.12
 Nodes (23): analyzeReference(), classify(), hex(), Kind, largestGroup(), Spot, BEHIND, DIAGONAL (+15 more)
 
 ### Community 18 - "mix"
-Cohesion: 0.25
-Nodes (25): burstPath(), texture(), fitText(), fnt(), mix(), diagonal(), frame(), hero() (+17 more)
+Cohesion: 0.26
+Nodes (25): texture(), fitText(), fnt(), mix(), diagonal(), frame(), hero(), minimal() (+17 more)
 
 ### Community 19 - "BackgroundStudio.tsx"
-Cohesion: 0.27
-Nodes (12): Backdrop, BACKDROPS, BackgroundStudio(), canvas(), ctx2d(), maskFrom(), readMask(), Tool (+4 more)
-
-### Community 20 - "cutout.worker.ts"
-Cohesion: 0.36
-Nodes (7): applyMask(), hasWebGPU(), load(), Model, post(), progress(), removeSpecks()
+Cohesion: 0.22
+Nodes (14): Backdrop, BACKDROPS, BackgroundStudio(), canvas(), ctx2d(), maskFrom(), Pt, readMask() (+6 more)
 
 ### Community 22 - "vercel.json"
 Cohesion: 0.50
@@ -167,24 +162,24 @@ Nodes (3): framework, headers, $schema
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `Obsidian Vault (Poster Style Copier hub)`, `Download PNG handler`, `fabric.js (alternative canvas engine)`, `jsPDF Export`, `Category 2: Photo Style Copier` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 108 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 110 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Controls.tsx` to `storage.ts`, `package.json`, `BackgroundStudio.tsx`, `layout.ts`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `react` connect `Controls.tsx` to `package.json`, `BackgroundStudio.tsx`, `layout.ts`, `presets.ts`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **What connects `Obsidian Vault (Poster Style Copier hub)`, `Download PNG handler`, `fabric.js (alternative canvas engine)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.05612244897959184 - nodes in this community are weakly interconnected._
-- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `recommend.ts`, `mix`, `storage.ts`, `layout.ts`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _Cohesion score 0.05697278911564626 - nodes in this community are weakly interconnected._
+- **Why does `makeCanvas()` connect `Prototype Settings & Style Apply` to `recommend.ts`, `mix`, `layout.ts`, `presets.ts`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `Prototype Settings & Style Apply` be split into smaller, more focused modules?**
-  _Cohesion score 0.0800804828973843 - nodes in this community are weakly interconnected._
-- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `recommend.ts`, `mix`, `storage.ts`, `layout.ts`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _Cohesion score 0.06684733514001806 - nodes in this community are weakly interconnected._
+- **Why does `ctx()` connect `Prototype Settings & Style Apply` to `recommend.ts`, `mix`, `layout.ts`, `presets.ts`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

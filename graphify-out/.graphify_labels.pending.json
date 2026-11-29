@@ -4,7 +4,7 @@
   "2": "render",
   "4": "layout.ts",
   "10": "Controls.tsx",
-  "11": "storage.ts",
+  "11": "fonts.ts",
   "12": "presets.ts",
   "13": "Recipe JSON Schema (template contract)",
   "14": "Poster Style Copier - Generator Plan",
@@ -13,6 +13,5 @@
   "17": "recommend.ts",
   "18": "mix",
   "19": "BackgroundStudio.tsx",
-  "20": "cutout.worker.ts",
   "22": "vercel.json"
 }
