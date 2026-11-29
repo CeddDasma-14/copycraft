@@ -3,7 +3,8 @@ import { getPaletteSync } from 'colorthief'
 import { forgetKey, loadKey, looksLikeKey, saveKey } from '../engine/apiKey'
 import { readImageFile } from '../engine/product'
 import { analyzeReference } from '../engine/analyze'
-import { RECIPE_TITLE } from '../engine/presets'
+import { recommend } from '../engine/recommend'
+import { RECIPE_TITLE, type Style } from '../engine/presets'
 import { paletteToRecipe, sanitizeRecipe } from '../engine/recipe'
 import { usePoster } from '../store'
 import { ImageThumb, SwatchPicker } from './Swatches'
@@ -74,16 +75,21 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
     try {
       const { extractStyle } = await import('../engine/extract')
       const r = sanitizeRecipe(await extractStyle(key, ref, usePoster.getState().style.brand))
-      patchStyle(r.style, 'Claude style: ' + (r.title ?? 'reference'))
       setSuggested(r.layouts ?? [])
-      // Claude's composition reading replaces the pixel analysis for the design options in step 3 (more accurate,
-      // and its own layout pick leads). The free analysis still fills in anything Claude does not report.
+      // Claude's composition reading replaces the pixel analysis for the design options in step 3 (more accurate).
+      // The poster gets the same layout step 3 marks as Recommended, so the two always agree; Claude's own pick
+      // only leads when it matches the composition it described (see recommend()).
+      let layoutPatch: Partial<Style> = {}
       if (r.composition) {
         const c = r.composition, base = usePoster.getState().reference?.analysis ?? analyzeReference(ref)
         const textLed = !!c.headline && (!c.product || c.headline.w * c.headline.h > c.product.w * c.product.h * .8)
         const colors = Object.fromEntries((['bg', 'bg2', 'head', 'badge', 'badgeText', 'canTop', 'canBot'] as const).filter(k => r.style[k]).map(k => [k, r.style[k]]))
-        setReference({ analysis: { ...base, ...c, textLed }, colors, source: 'claude', preferred: r.layouts?.[0] })
+        const analysis = { ...base, ...c, textLed }, st = usePoster.getState()
+        const best = recommend(analysis, colors, { ...st.style, ...r.style }, null, r.layouts?.[0])[0]
+        if (best) layoutPatch = best.patch
+        setReference({ analysis, colors, source: 'claude', preferred: r.layouts?.[0] })
       }
+      patchStyle({ ...r.style, ...layoutPatch }, 'Claude style: ' + (r.title ?? 'reference'))
       setMsg(`Applied "${r.title ?? 'style from your reference'}". Step 3 now shows three designs based on Claude's reading. Undo puts the old look back.`)
     } catch (err) {
       setMsg(errText(err))
