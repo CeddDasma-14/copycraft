@@ -28,7 +28,7 @@ export async function readImageFile(file: File): Promise<HTMLImageElement> {
 }
 
 /** Downscales the photo, optionally removes a white background (flood fill from the edges), and trims empty space. */
-export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number): HTMLCanvasElement {
+export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number, trimmed = true): HTMLCanvasElement {
   const s = Math.min(1, PRODUCT_MAX / Math.max(raw.naturalWidth, raw.naturalHeight))
   const c = makeCanvas(raw.naturalWidth * s, raw.naturalHeight * s), x = ctx(c)
   x.drawImage(raw, 0, 0, c.width, c.height)
@@ -120,7 +120,7 @@ export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number
     }
     x.putImageData(d, 0, 0)
   }
-  return trim(c)
+  return trimmed ? trim(c) : c
 }
 
 function trim(c: HTMLCanvasElement): HTMLCanvasElement {

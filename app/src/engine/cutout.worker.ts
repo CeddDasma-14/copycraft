@@ -73,6 +73,46 @@ function applyMask(rgba: Uint8ClampedArray, w: number, h: number, mask: Float32A
   c.imageSmoothingQuality = 'high'; c.drawImage(m, 0, 0, w, h)
   const a = c.getImageData(0, 0, w, h).data
   for (let i = 3; i < rgba.length; i += 4) rgba[i] = a[i]
+  removeSpecks(rgba, w, h)
+}
+
+/**
+ * Clears small kept islands far from the product (dust-like specks; common with the compressed model used when
+ * there is no GPU). Islands under 1% of the largest one are made transparent.
+ */
+function removeSpecks(rgba: Uint8ClampedArray, w: number, h: number) {
+  const n = w * h, label = new Int32Array(n), sizes: number[] = [0]
+  const stack: number[] = []
+  for (let s = 0; s < n; s++) {
+    if (label[s] || rgba[s * 4 + 3] < 128) continue
+    const id = sizes.length
+    let count = 0
+    label[s] = id; stack.push(s)
+    while (stack.length) {
+      const i = stack.pop()!, x = i % w
+      count++
+      if (x > 0 && !label[i - 1] && rgba[(i - 1) * 4 + 3] >= 128) { label[i - 1] = id; stack.push(i - 1) }
+      if (x < w - 1 && !label[i + 1] && rgba[(i + 1) * 4 + 3] >= 128) { label[i + 1] = id; stack.push(i + 1) }
+      if (i >= w && !label[i - w] && rgba[(i - w) * 4 + 3] >= 128) { label[i - w] = id; stack.push(i - w) }
+      if (i < n - w && !label[i + w] && rgba[(i + w) * 4 + 3] >= 128) { label[i + w] = id; stack.push(i + w) }
+    }
+    sizes.push(count)
+  }
+  const keep = Math.max(...sizes) * .01
+  // Keep only what lies within R pixels of a real island: that clears small islands and faint haze or specks
+  // anywhere else, while the soft edge right around the product stays.
+  const R = 4, near = new Uint8Array(n), tmp = new Uint8Array(n)
+  for (let i = 0; i < n; i++) if (label[i] && sizes[label[i]] >= keep) near[i] = 1
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 0
+    for (let k = Math.max(0, x - R); k <= Math.min(w - 1, x + R) && !v; k++) v = near[y * w + k]
+    tmp[y * w + x] = v
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = 0
+    for (let k = Math.max(0, y - R); k <= Math.min(h - 1, y + R) && !v; k++) v = tmp[k * w + x]
+    if (!v) rgba[(y * w + x) * 4 + 3] = 0
+  }
 }
 
 self.onmessage = async (e: MessageEvent<{ id: number; width: number; height: number; data: ArrayBuffer }>) => {

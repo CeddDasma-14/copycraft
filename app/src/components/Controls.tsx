@@ -5,6 +5,7 @@ import { addFontFile } from '../engine/fonts'
 import { readImageFile } from '../engine/product'
 import { usePoster } from '../store'
 import { BrandKitPanel } from './BrandKitPanel'
+import { BackgroundStudio } from './BackgroundStudio'
 import { ChooseDesign } from './ChooseDesign'
 import { ExportPanel } from './ExportPanel'
 import { ReferencePanel } from './ReferencePanel'
@@ -169,6 +170,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
   const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset), sample = usePoster(s => s.style.sample)
   // Can colours and the flavour label only matter while the sample can is on the poster.
   const canShown = !raw && sample
+  const [studio, setStudio] = useState(false)
   const rmbg = usePoster(s => s.style.rmbg)
   const [msg, setMsg] = useState('')
   const setCutout = usePoster(s => s.setCutout)
@@ -189,7 +191,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         else { setPct(null); setMsg(slow ? 'Cutting out your product… (this browser has no GPU support, so it can take up to a minute)' : 'Cutting out your product…') }
       })
       setCutout(img)
-      setMsg('Background removed. Undo brings the original photo back.')
+      setMsg('Background removed. Fix any edge with Edit background…, or press Undo for the original photo.')
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'The background could not be removed.')
     } finally {
@@ -225,6 +227,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         <div className="bar top">
           <label className="file">Upload product photo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onProduct} /></label>
           {raw && <button className="pri" onClick={cutOut} disabled={cutBusy}>{cutBusy ? 'Removing background…' : 'Remove background (AI)'}</button>}
+          {raw && <button onClick={() => setStudio(true)} disabled={cutBusy}>Edit background…</button>}
           {raw && <button onClick={() => setRaw(null)} disabled={cutBusy}>{sample ? 'Use sample can' : 'Remove photo'}</button>}
         </div>
         {pct !== null && <progress className="dl" max={100} value={pct} aria-label="AI model download" />}
@@ -243,6 +246,8 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
       </section>
       <StepNav step={step} onStep={go} />
       </div>
+
+      {studio && raw && <BackgroundStudio onClose={() => setStudio(false)} />}
 
       <div hidden={step !== 'explore'}>
         <ChooseDesign product={product} onDone={() => go('design')} />
