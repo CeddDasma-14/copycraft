@@ -24,15 +24,15 @@
     "semantic_hash": "3902a6154e765770180398bd06f352e0"
   },
   "tasks/lessons.md": {
-    "mtime": 1795938017.7807422,
-    "seen": 1795938029.910613,
-    "ast_hash": "24035a0674345dbe358823c3a53273fa",
+    "mtime": 1795944576.5049076,
+    "seen": 1795944579.4400947,
+    "ast_hash": "37efe3293ffae2e253432aca47c1d778",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795943713.33884,
-    "seen": 1795943716.2086265,
-    "ast_hash": "82aef459c827988a9f0a33cff3bbe056",
+    "mtime": 1795944576.5049076,
+    "seen": 1795944579.4400947,
+    "ast_hash": "fda4654f94a47b0b42d6d7335f1f1d97",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795943267.6128201,
-    "seen": 1795943716.2086265,
-    "ast_hash": "aad59085b7fbd848f6b3f39e018439f0",
+    "mtime": 1795944167.6767259,
+    "seen": 1795944579.4400947,
+    "ast_hash": "f1e974b97a716a45f3955f9b0a77446e",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/product.ts": {
-    "mtime": 1795620903.1673262,
-    "seen": 1795621843.827512,
-    "ast_hash": "acff532ba44405f93c7454fe968a3939",
+    "mtime": 1795944225.0170043,
+    "seen": 1795944579.4400947,
+    "ast_hash": "70be37ca6185e24da66cfce9365b4819",
     "semantic_hash": ""
   },
   "app/src/main.tsx": {
@@ -363,6 +363,12 @@
     "mtime": 1795943165.8918788,
     "seen": 1795943716.2086265,
     "ast_hash": "616a7d9372a5d64fc6884ea7be3ac4a6",
+    "semantic_hash": ""
+  },
+  "raw.jpg": {
+    "mtime": 1795943909.3384278,
+    "seen": 1795944579.4400947,
+    "ast_hash": "0a857d6f4bd56e39133c31ce92fbcc88",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

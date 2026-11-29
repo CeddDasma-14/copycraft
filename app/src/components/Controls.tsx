@@ -230,8 +230,8 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         {pct !== null && <progress className="dl" max={100} value={pct} aria-label="AI model download" />}
         <p className="msg" role="status">{msg || (raw ? 'Press Remove background (AI) to cut your product out cleanly.' : 'Upload a photo of your product. Any background works.')}</p>
         {raw && <p className="hint">AI removal runs on your device with the BRIA RMBG-1.4 model, which is free for personal, non-commercial use. Only use photos you own.</p>}
-        <Check k="rmbg" label="Simple white removal (plain white backgrounds only)" />
-        {rmbg && <p className="hint">Quick and rough: it can also erase white or light parts of the product (a cap, white sneakers). For those, use Remove background (AI) instead.</p>}
+        <Check k="rmbg" label="Simple background removal (plain, one-colour backgrounds)" />
+        {rmbg && <p className="hint">Quick, but it only sees colours: where part of the product is the same colour as the background (a white cap on white), that part can go too. Remove background (AI) recognises the product's shape and keeps it.</p>}
         <Range k="tol" label="Removal strength" min={5} max={80} disabled={!rmbg} />
         {raw && <ProductColour />}
         <label htmlFor="ptype">What is your product?</label>

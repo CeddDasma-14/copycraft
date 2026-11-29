@@ -33,14 +33,22 @@ export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number
   const c = makeCanvas(raw.naturalWidth * s, raw.naturalHeight * s), x = ctx(c)
   x.drawImage(raw, 0, 0, c.width, c.height)
   if (rmbg) {
-    const W = c.width, H = c.height, d = x.getImageData(0, 0, W, H), a = d.data, t = tol * 2.2, lim = t * 1.6
+    const W = c.width, H = c.height, d = x.getImageData(0, 0, W, H), a = d.data
     const seen = new Uint8Array(W * H), st: number[] = []
-    // Already-transparent pixels (e.g. after AI removal) count as background.
-    const dist = (i: number) => {
-      if (a[i * 4 + 3] < 16) return 0
-      const r = a[i * 4], g = a[i * 4 + 1], b = a[i * 4 + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b)
-      return 255 - mn + (mx - mn) * 1.5
+    for (let i = 0; i < W; i++) st.push(i, (H - 1) * W + i)
+    for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1)
+    // The background is measured from the photo's edges (its colour and how much it varies) rather than assumed
+    // to be white: a clean white backdrop gets a tight limit, so near-white parts of the product (a bottle cap)
+    // survive, and a light grey backdrop works too. The slider scales that limit; 30 = as measured.
+    const opaque = st.filter(i => a[i * 4 + 3] >= 16), med = (k: number) => {
+      const v = opaque.map(i => a[i * 4 + k]).sort((p, q) => p - q)
+      return v.length ? v[v.length >> 1] : 255
     }
+    const ref = [med(0), med(1), med(2)]
+    // Already-transparent pixels (e.g. after AI removal) count as background.
+    const dist = (i: number) => a[i * 4 + 3] < 16 ? 0 : Math.hypot(a[i * 4] - ref[0], a[i * 4 + 1] - ref[1], a[i * 4 + 2] - ref[2])
+    const spread = opaque.map(dist).sort((p, q) => p - q)[Math.floor(opaque.length * .95)] ?? 0
+    const t = Math.min(120, (Math.max(6, spread) + 8) * tol / 30), lim = t + 22
     // The fill must not leak into white parts of the product (a bottle cap, a sneaker). Its walls are the
     // product's coloured pixels plus sharp edges, thickened by SEAL pixels so small gaps in an outline are closed.
     const lum = new Float32Array(W * H)
@@ -81,8 +89,6 @@ export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number
       }
     }
     // 1) Fill the background from the border, kept out of the sealed walls.
-    for (let i = 0; i < W; i++) st.push(i, (H - 1) * W + i)
-    for (let j = 0; j < H; j++) st.push(j * W, j * W + W - 1)
     const seeds = st.filter(i => !sealed[i])
     for (const i of seeds) { seen[i] = 1; bg[i] = 1 }
     flood(seeds, sealed, null)
@@ -95,7 +101,22 @@ export function processProduct(raw: HTMLImageElement, rmbg: boolean, tol: number
     for (let i = 0; i < W * H; i++) {
       if (!bg[i]) continue
       const dd = dist(i)
-      if (dd < lim) a[i * 4 + 3] = dd < t ? 0 : Math.min(a[i * 4 + 3], Math.round(255 * (dd - t) / (lim - t)))
+      // Background-coloured pixels go fully; darker ones (soft shadows) are walls and stay.
+      if (dd < lim) a[i * 4 + 3] = 0
+    }
+    // Defringe: the product's outermost pixels are part background colour (anti-aliasing), which shows as a pale
+    // halo on a new background. Fade each by how close it still is to the background colour.
+    // Two pixels deep: the blend between product and background is usually about that wide.
+    for (let pass = 0, limit = 16; pass < 2; pass++, limit = 200) {
+      const alpha = new Uint8Array(W * H)
+      for (let i = 0; i < W * H; i++) alpha[i] = a[i * 4 + 3]
+      const thin = (j: number) => alpha[j] < limit
+      for (let i = 0; i < W * H; i++) {
+        if (bg[i] || alpha[i] < 16) continue
+        const px = i % W
+        if (!((px > 0 && thin(i - 1)) || (px < W - 1 && thin(i + 1)) || (i >= W && thin(i - W)) || (i < W * (H - 1) && thin(i + W)))) continue
+        a[i * 4 + 3] = Math.round(alpha[i] * Math.min(1, Math.max(.1, (dist(i) - t) / 140)))
+      }
     }
     x.putImageData(d, 0, 0)
   }
