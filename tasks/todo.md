@@ -59,7 +59,7 @@
   - [ ] E. Claude Extract style also returns the same RefAnalysis fields (more accurate); local analysis is the fallback.
   - [x] F. (Optional, user decides) 2 new presets for common poster types the 11 don't cover: centre spotlight with bottom headline; top headline + product on a colour swoosh.
   - Stage 1 review: analysis grid (empty/flat/text/photo cells, dominant slant direction), profiles measured from the engine, families keep options distinct; Product spotlight draws from spotlight/stage/swoosh/stack/hero; sale and quote only as closest match. New layouts: Centre spotlight, Swoosh. Test cdp-rec 14/14: correct first pick for 6 references (Sprite→hero, pizza→swoosh, split, diagonal, stack, quote), options 37–83% different. All 17 suites pass (layout counts 11→13).
-  - [ ] Tests with the user's three 7UP references (need them saved to disk).
+  - [x] Tested with the user's 7 references in refs/ (3x 7UP, fresh, mello, soda, spike). Fixes: shrink by own block averaging (GPU and software canvases now give identical picks), type-behind = text above AND below the product, headline = widest text band, full-frame photos weigh the headline more, Sale needs stronger evidence. 11/13 good first picks; known limits: 7ups1 and 7ups2 (full-frame green-on-green photos) get a partial match (Framed card). cdp-rec 26/26.
 - [ ] Polish: quick wins (from the outside review, Nov 29; personal + portfolio use)
   - [x] App icon (tab icon + mark next to the title) and page description
   - [x] Headline: "Your product. Any style. Ready to post." + supporting line

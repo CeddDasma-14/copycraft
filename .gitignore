@@ -19,3 +19,6 @@ graphify-out/2026-*/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Third-party reference images used for local testing only (not ours to publish)
+refs/

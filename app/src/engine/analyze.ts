@@ -19,6 +19,8 @@ export interface RefAnalysis {
   space: number
   /** 0–1: how busy the design is. */
   density: number
+  /** Big text both above and below the product, within its width: type set behind the product. */
+  behind: boolean
   /** Typography covers more of the design than the product. */
   textLed: boolean
   /** Width / height of the reference. */
@@ -33,9 +35,21 @@ const SIDE = 160, CELL = 8
 export function classify(img: CanvasImageSource & { width: number; height: number }) {
   const s = SIDE / Math.max(img.width, img.height)
   const w = Math.max(CELL * 4, Math.round(img.width * s)), h = Math.max(CELL * 4, Math.round(img.height * s))
-  const cv = makeCanvas(w, h), c = ctx(cv)
-  c.drawImage(img, 0, 0, w, h)
-  const d = c.getImageData(0, 0, w, h).data
+  // Shrink by averaging pixel blocks ourselves: browsers (and GPU vs software canvases) resample differently,
+  // and the same reference must always give the same recommendation.
+  const big = Math.min(1, 2048 / Math.max(img.width, img.height))
+  const W0 = Math.max(w, Math.round(img.width * big)), H0 = Math.max(h, Math.round(img.height * big))
+  const cv = makeCanvas(W0, H0), c = ctx(cv)
+  c.drawImage(img, 0, 0, W0, H0)
+  const src = c.getImageData(0, 0, W0, H0).data, d = new Uint8ClampedArray(w * h * 4)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const x0 = Math.floor(x * W0 / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * W0 / w))
+    const y0 = Math.floor(y * H0 / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * H0 / h))
+    let r = 0, g = 0, b = 0
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * W0 + xx) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2] }
+    const n = (x1 - x0) * (y1 - y0), o = (y * w + x) * 4
+    d[o] = r / n; d[o + 1] = g / n; d[o + 2] = b / n; d[o + 3] = 255
+  }
   const at = (x: number, y: number) => (y * w + x) * 4
   const lum = new Float32Array(w * h)
   for (let i = 0; i < w * h; i++) lum[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]
@@ -99,8 +113,8 @@ export function classify(img: CanvasImageSource & { width: number; height: numbe
   return { cols, rows, kinds, bg: bgRGB, slant, cornerMean, midTop, midBot, centre: lum[(h >> 1) * w + (w >> 1)], aspect: img.width / img.height }
 }
 
-/** Bounding spot of the largest 4-connected group of cells of the given kinds. */
-function largestGroup(kinds: Kind[], cols: number, rows: number, want: Kind[]): { spot: Spot; cells: number } | null {
+/** Bounding spot of the best 4-connected group of cells of the given kinds (largest, or highest `score`). */
+function largestGroup(kinds: Kind[], cols: number, rows: number, want: Kind[], score = (cells: number, _s: Spot) => cells): { spot: Spot; cells: number } | null {
   const seen = new Uint8Array(kinds.length)
   let best: { spot: Spot; cells: number } | null = null
   for (let i = 0; i < kinds.length; i++) {
@@ -115,7 +129,8 @@ function largestGroup(kinds: Kind[], cols: number, rows: number, want: Kind[]): 
         if (qq >= 0 && qq < cols && rr >= 0 && rr < rows && !seen[k] && want.includes(kinds[k])) { seen[k] = 1; stack.push(k) }
       }
     }
-    if (!best || n > best.cells) best = { cells: n, spot: { x: (x0 + x1 + 1) / 2 / cols, y: (y0 + y1 + 1) / 2 / rows, w: (x1 - x0 + 1) / cols, h: (y1 - y0 + 1) / rows } }
+    const spot = { x: (x0 + x1 + 1) / 2 / cols, y: (y0 + y1 + 1) / 2 / rows, w: (x1 - x0 + 1) / cols, h: (y1 - y0 + 1) / rows }
+    if (!best || score(n, spot) > score(best.cells, best.spot)) best = { cells: n, spot }
   }
   return best
 }
@@ -128,15 +143,25 @@ export function analyzeReference(img: CanvasImageSource & { width: number; heigh
     const g = classify(img), total = g.kinds.length
     const count = (k: Kind) => g.kinds.filter(x => x === k).length
     const photo = largestGroup(g.kinds, g.cols, g.rows, ['photo'])
-    const text = largestGroup(g.kinds, g.cols, g.rows, ['text'])
+    // Headlines are wide bands, so wide text groups beat tall clusters (like the name printed on a product).
+    const text = largestGroup(g.kinds, g.cols, g.rows, ['text'], (n, s) => n * Math.min(2, s.w * g.aspect / Math.max(s.h, 1e-3)))
     const product = photo && photo.cells >= total * .04 ? photo.spot : null
     const headline = text && text.cells >= total * .015 ? text.spot : null
     const space = count('empty') / total
+    // Type behind: text cells both above and below the product, inside its middle band.
+    let above = 0, below = 0
+    if (product) g.kinds.forEach((k, i) => {
+      if (k !== 'text') return
+      const x = (i % g.cols + .5) / g.cols, y = (Math.floor(i / g.cols) + .5) / g.rows
+      if (Math.abs(x - product.x) > product.w * .3) return
+      if (y < product.y - product.h * .2) above++; else if (y > product.y + product.h * .2) below++
+    })
+    const behind = above >= total * .025 && below >= total * .025
     const vertical = Math.abs(g.midTop - g.midBot), radial = Math.abs(g.centre - g.cornerMean)
     return {
       bg: hex(g.bg),
       bgStyle: vertical > 28 ? 'linear' : radial > 28 && space > .2 ? 'radial' : 'solid',
-      product, headline,
+      product, headline, behind,
       diagonal: Math.min(1, Math.max(0, (g.slant - 1.1) / .8)),
       space, density: Math.min(1, (count('text') + count('photo') + count('flat') * .5) / total),
       textLed: !!headline && (!product || headline.w * headline.h > product.w * product.h * .8), aspect: g.aspect,

@@ -79,26 +79,25 @@ export function productAspect(p: HTMLCanvasElement | null): number {
   }
 }
 
-const overlap = (a: Spot, b: Spot) => {
-  const w = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)
-  const h = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2)
-  return w > 0 && h > 0 ? w * h / Math.max(1e-6, a.w * a.h) : 0
-}
 
 /** How far a layout's composition is from the reference (lower is closer). */
 export function distance(ref: RefAnalysis, layout: LayoutKey, ratio: Ratio, aspect: number): number {
   const p = layoutProfile(layout, ratio)
   let d = 0
-  if (ref.product && p.product) d += 2 * Math.abs(ref.product.x - p.product.x) + 1.5 * Math.abs(ref.product.y - p.product.y) + Math.abs(ref.product.h - p.product.h)
+  // A product that seems to fill the whole frame (full-bleed photos, textured backgrounds) can't be placed reliably,
+  // so its position counts less and the headline decides more.
+  const full = !!ref.product && ref.product.w * ref.product.h > .6, pw = full ? .3 : 1
+  if (ref.product && p.product) d += pw * (2 * Math.abs(ref.product.x - p.product.x) + 1.5 * Math.abs(ref.product.y - p.product.y) + Math.abs(ref.product.h - p.product.h))
   else if (!ref.product) d += p.product && p.product.h > .3 ? 1.5 : 0 // text-only reference: small or no product
-  if (ref.headline && p.headline) d += 1.5 * Math.abs(ref.headline.y - p.headline.y) + Math.abs(ref.headline.x - p.headline.x) + .8 * Math.abs(ref.headline.w * ref.headline.h - p.headline.w * p.headline.h)
-  const refBehind = !!(ref.product && ref.headline && overlap(ref.headline, ref.product) > .4)
+  if (ref.headline && p.headline) d += (full ? 1.6 : 1) * 1.5 * Math.abs(ref.headline.y - p.headline.y) + Math.abs(ref.headline.x - p.headline.x) + .8 * Math.abs(ref.headline.w * ref.headline.h - p.headline.w * p.headline.h)
+  const refBehind = ref.behind
   if (refBehind !== BEHIND.has(layout)) d += .8
   d += 1.2 * Math.abs(ref.diagonal - (DIAGONAL[layout] ?? 0))
   d += .6 * Math.abs(ref.space - (SPACE[layout] ?? .25))
   if (aspect > 1.25 && NARROW.has(layout)) d += .6
   if (layout === 'thumb') d += ratio === '16:9' ? -.5 : 3
   if (layout === 'quote' && ref.product) d += 2
+  if (layout === 'sale') d += .3 // adds a discount burst most references don't have
   return d
 }
 
