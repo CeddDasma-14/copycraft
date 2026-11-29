@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { autoFill, removedShare, repairGap } from '../engine/autofill'
 import { processProduct } from '../engine/product'
+import type { SmartPoint } from '../engine/segment'
 import { originalOf, usePoster } from '../store'
 
-type Tool = 'keep' | 'erase' | 'clone' | 'fill' | 'pan'
+type Tool = 'smart' | 'keep' | 'erase' | 'clone' | 'fill' | 'pan'
 type Backdrop = 'checks' | 'white' | 'dark' | 'poster'
 type Pt = { x: number; y: number }
 
@@ -11,6 +12,7 @@ type Pt = { x: number; y: number }
 const MAX = 2048
 const HISTORY = 20
 const TOOLS: { key: Tool; name: string; keyHint: string }[] = [
+  { key: 'smart', name: 'Select', keyHint: 'W' },
   { key: 'keep', name: 'Keep', keyHint: 'K' }, { key: 'erase', name: 'Erase', keyHint: 'E' },
   { key: 'clone', name: 'Clone', keyHint: 'S' }, { key: 'fill', name: 'Fill', keyHint: 'F' }, { key: 'pan', name: 'Hand', keyHint: 'H' },
 ]
@@ -76,6 +78,10 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
   // Clone: where to copy from, and the fixed offset to it once painting starts (Photoshop's "Aligned").
   const cloneFrom = useRef<Pt | null>(null), cloneOffset = useRef<Pt | null>(null)
   const [picking, setPicking] = useState(false)
+  // Smart select (SlimSAM): the photo is read once per visit; clicks add points to keep or leave out.
+  const smartKey = useRef<number | null>(null), smartPoints = useRef<SmartPoint[]>([])
+  const [smartState, setSmartState] = useState<'idle' | 'reading' | 'ready'>('idle')
+  const [hasSelection, setHasSelection] = useState(false)
   // A clone stroke reads from a copy taken when it starts, so it never re-copies its own paint.
   const stroke = useRef<{ src: HTMLCanvasElement; mask: HTMLCanvasElement; step: Step; box: { x0: number; y0: number; x1: number; y1: number } } | null>(null)
   const bump = () => setVer(v => v + 1)
@@ -152,10 +158,14 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       c.globalAlpha = .8; c.drawImage(red, ox, oy, w.src.width * s, w.src.height * s); c.globalAlpha = 1
     }
     c.drawImage(cut, ox, oy, w.src.width * s, w.src.height * s)
-    if (tool === 'fill') {
+    if (tool === 'fill' || tool === 'smart') {
       const blue = canvas(w.src.width, w.src.height), b = ctx2d(blue)
       b.drawImage(w.sel, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = 'rgba(40,120,255,.55)'; b.fillRect(0, 0, blue.width, blue.height)
       c.drawImage(blue, ox, oy, w.src.width * s, w.src.height * s)
+    }
+    if (tool === 'smart') for (const q of smartPoints.current) {
+      c.beginPath(); c.arc(ox + q.x * s, oy + q.y * s, 6 * dpr, 0, Math.PI * 2)
+      c.fillStyle = q.keep ? '#2fbf5a' : '#e23b3b'; c.fill(); c.lineWidth = 2 * dpr; c.strokeStyle = '#fff'; c.stroke()
     }
     const p = pointer.current
     // Clone source crosshair: at the picked spot until painting starts, then following the brush at the offset.
@@ -229,6 +239,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
   const down = (e: RPointerEvent<HTMLCanvasElement>) => {
     const p = toImage(e)
     if (!p || busy) return
+    if (tool === 'smart') { smartClick(p, !e.altKey); return }
     // Clone source: Alt+click, or "Pick source" then a tap (phones have no Alt key).
     if (tool === 'clone' && (e.altKey || picking)) {
       cloneFrom.current = { x: p.x, y: p.y }; cloneOffset.current = null; setPicking(false)
@@ -261,6 +272,51 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
     else { line(d.last, p, size / 2 / p.scale); d.last = p; bump() }
   }
   /** Fill: replace the blue selection with the best-matching patch of the product (one undo step). */
+  /** Reads the photo for smart select (downloads the model the first time). */
+  const readForSmart = async () => {
+    const w = work.current
+    if (!w || smartState !== 'idle') return
+    setSmartState('reading'); setMsg('Getting smart select ready…')
+    try {
+      const { readPhoto } = await import('../engine/segment')
+      smartKey.current = await readPhoto(w.src, p => setMsg(p.phase === 'download' ? `Downloading the smart-select model (first time only)… ${Math.round(p.progress)}%` : 'Reading your photo…'))
+      setSmartState('ready'); setMsg('Click the part you want (Alt+click to leave a part out), then Keep or Remove it.')
+    } catch (e) {
+      setSmartState('idle'); setMsg(e instanceof Error ? e.message : 'Smart select could not start.')
+    }
+  }
+  // Picking the Select tool starts reading the photo, so the first click is quick.
+  useEffect(() => { if (tool === 'smart') readForSmart() }, [tool])
+  const smartClick = async (p: Pt, keep: boolean) => {
+    const w = work.current
+    if (!w || smartKey.current === null) { setMsg('Smart select is still getting ready…'); return }
+    smartPoints.current = [...smartPoints.current, { x: p.x, y: p.y, keep }]
+    draw()
+    try {
+      const { selectAt } = await import('../engine/segment')
+      const m = await selectAt(smartKey.current, smartPoints.current)
+      const c = ctx2d(w.sel), img = c.createImageData(m.width, m.height)
+      for (let i = 0; i < m.data.length; i++) { img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 255; img.data[i * 4 + 3] = m.data[i] }
+      c.clearRect(0, 0, w.sel.width, w.sel.height); c.putImageData(img, 0, 0)
+      setHasSelection(true); bump()
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Smart select failed.')
+    }
+  }
+  const clearSmart = () => { const w = work.current; smartPoints.current = []; if (w) ctx2d(w.sel).clearRect(0, 0, w.sel.width, w.sel.height); setHasSelection(false); bump() }
+  /** Keep (add to the product) or remove the smart selection, with slightly softened edges; one studio undo step. */
+  const useSmart = (keep: boolean) => {
+    const w = work.current
+    if (!w || !hasSelection) return
+    snapshot()
+    const c = ctx2d(w.mask)
+    c.globalCompositeOperation = keep ? 'source-over' : 'destination-out'
+    c.filter = 'blur(0.6px)'; c.drawImage(w.sel, 0, 0); c.filter = 'none'
+    c.globalCompositeOperation = 'source-over'
+    setMsg(keep ? 'Added to the product. Click another part, or Apply.' : 'Removed. Click another part, or Apply.')
+    clearSmart()
+  }
+
   const fillSelection = () => {
     const w = work.current, st = w?.undo.at(-1)
     if (!w || !st) return
@@ -360,6 +416,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
       else if (k === 'e') setTool('erase')
       else if (k === 's') setTool('clone')
       else if (k === 'f') setTool('fill')
+      else if (k === 'w') setTool('smart')
       else if (k === 'h') setTool('pan')
       else if (k === '[') setSize(s => Math.max(4, s - 6))
       else if (k === ']') setSize(s => Math.min(200, s + 6))
@@ -394,15 +451,27 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
                 <button className={picking ? 'pri' : undefined} aria-pressed={picking} onClick={() => setPicking(!picking)}>{picking ? 'Tap the photo…' : 'Pick source'}</button>
               </div>
             )}
+            {tool === 'smart' && (
+              <div className="clone-box">
+                <p className="hint">AI smart select: click a part (the cap, the whole product…) and it is selected for you. Click more spots to add, Alt+click to leave a part out.</p>
+                <div className="bar top">
+                  <button className="pri" onClick={() => useSmart(true)} disabled={!hasSelection}>Keep selection</button>
+                  <button onClick={() => useSmart(false)} disabled={!hasSelection}>Remove selection</button>
+                  <button onClick={clearSmart} disabled={!hasSelection}>Clear</button>
+                </div>
+              </div>
+            )}
             {tool === 'fill' && (
               <div className="clone-box">
                 <p className="hint">Paint over a gap or blemish (it shows in blue). A gap left by background removal is restored from your photo, up to the product's outline; a mark on the product is filled from a matching part of it.</p>
               </div>
             )}
-            <label htmlFor="brush-size">Brush size <span className="val">({size}px)</span></label>
-            <input type="range" id="brush-size" min={4} max={200} value={size} onChange={e => setSize(+e.target.value)} />
-            <label htmlFor="brush-soft">Softness <span className="val">({soft}%)</span></label>
-            <input type="range" id="brush-soft" min={0} max={100} value={soft} onChange={e => setSoft(+e.target.value)} />
+            {tool !== 'smart' && tool !== 'pan' && <>
+              <label htmlFor="brush-size">Brush size <span className="val">({size}px)</span></label>
+              <input type="range" id="brush-size" min={4} max={200} value={size} onChange={e => setSize(+e.target.value)} />
+              <label htmlFor="brush-soft">Softness <span className="val">({soft}%)</span></label>
+              <input type="range" id="brush-soft" min={0} max={100} value={soft} onChange={e => setSoft(+e.target.value)} />
+            </>}
             <div className="bar">
               <button onClick={() => setZoom(z => Math.max(.5, +(z / 1.4).toFixed(2)))} aria-label="Zoom out">−</button>
               <span className="val">{Math.round(zoom * 100)}%</span>
@@ -419,7 +488,7 @@ export function BackgroundStudio({ onClose }: { onClose: () => void }) {
             <select id="studio-bg" value={backdrop} onChange={e => setBackdrop(e.target.value as Backdrop)}>
               {Object.entries(BACKDROPS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
             </select>
-            <p className="hint">Keys: K keep, E erase, S clone (Alt+click = source), F fill, H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
+            <p className="hint">Keys: W select, K keep, E erase, S clone (Alt+click = source), F fill, H hand, [ ] brush size, Ctrl+Z undo. Esc closes without changes.</p>
           </div>
           <div className="studio-canvas">
             <canvas ref={view} className={tool === 'pan' ? 'pan' : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
