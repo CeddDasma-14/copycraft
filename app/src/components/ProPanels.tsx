@@ -5,6 +5,17 @@ import { LayersPanel } from './LayersPanel'
 import { SwatchPicker } from './Swatches'
 
 type Tab = 'layers' | 'history' | 'swatches'
+const OPEN_KEY = 'psc:advanced'
+
+/** Whether this viewer left the advanced panels open (a per-browser convenience; closed by default). */
+function loadOpen(): boolean {
+  try { return localStorage.getItem(OPEN_KEY) === '1' } catch { return false }
+}
+
+function saveOpen(open: boolean) {
+  try { localStorage.setItem(OPEN_KEY, open ? '1' : '0') } catch { /* storage blocked: the panel state just isn't remembered */ }
+}
+
 const TABS: { key: Tab; name: string }[] = [{ key: 'layers', name: 'Layers' }, { key: 'history', name: 'History' }, { key: 'swatches', name: 'Swatches' }]
 
 /** Every step so far, oldest first; click one to jump back (or forward) to it. */
@@ -55,11 +66,23 @@ function SwatchesPanel() {
   )
 }
 
-/** Photoshop-style docked panels under the poster: Layers, History and Swatches. */
+/** Photoshop-style docked panels under the poster: Layers, History and Swatches. Collapsed until asked for, so first-time users see only the basics. */
 export function ProPanels({ placed }: { placed: PlacedElement[] }) {
   const [tab, setTab] = useState<Tab>('layers')
+  const [open, setOpen] = useState(loadOpen)
+  const toggle = () => { setOpen(!open); saveOpen(!open) }
+  if (!open) return (
+    <section className="sec pro closed">
+      <button className="adv" aria-expanded={false} onClick={toggle}>
+        <span><strong>Advanced editing</strong><small>Layers, opacity, blend modes, History and Swatches</small></span><span aria-hidden="true">▾</span>
+      </button>
+    </section>
+  )
   return (
     <section className="sec pro">
+      <button className="adv" aria-expanded={true} onClick={toggle}>
+        <span><strong>Advanced editing</strong></span><span aria-hidden="true">▴</span>
+      </button>
       <div className="tabs" role="tablist" aria-label="Panels">
         {TABS.map(t => (
           <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : undefined} onClick={() => setTab(t.key)}>{t.name}</button>

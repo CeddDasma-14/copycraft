@@ -3,8 +3,8 @@
   "1": "package.json",
   "2": "render",
   "4": "presets.ts",
-  "10": "storage.ts",
-  "11": "Controls.tsx",
+  "10": "Controls.tsx",
+  "11": "designfile.ts",
   "12": "presets.ts",
   "13": "Recipe JSON Schema (template contract)",
   "14": "Poster Style Copier - Generator Plan",
@@ -15,5 +15,8 @@
   "19": "devDependencies",
   "20": "fonts.ts",
   "21": "scripts",
-  "22": "vercel.json"
+  "22": "vercel.json",
+  "23": "usePoster",
+  "24": "ReferencePanel.tsx",
+  "25": "extract.ts"
 }

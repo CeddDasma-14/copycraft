@@ -99,13 +99,14 @@ export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
       {ref && (
         <div className="claude">
           <label className="sub">Read the whole style with Claude (optional)</label>
+          <p className="privacy-note"><strong>Privacy:</strong> Extract style sends a smaller copy of your reference image to Anthropic (Claude), using your own API key. Your product photo and designs never leave this browser.</p>
           {key ? (
             <>
               <div className="bar top">
                 <button className="pri" onClick={extract} disabled={busy}>{busy ? 'Reading the style…' : 'Extract style'}</button>
                 <button onClick={forget} disabled={busy}>Forget key</button>
               </div>
-              <p className="hint">Uses Claude Opus 5.5 on your Anthropic account, about 2–5 US cents per press. The image goes only to Anthropic.</p>
+              <p className="hint">Uses Claude Opus 5.5 on your Anthropic account, about 2–5 US cents per press.</p>
             </>
           ) : (
             <>

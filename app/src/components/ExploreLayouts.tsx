@@ -44,7 +44,7 @@ export function ExploreLayouts({ product }: { product: HTMLCanvasElement | null 
             <button className={style.layout === k ? 'on' : undefined} aria-pressed={style.layout === k} onClick={() => set('layout', k)}
               title={LAYOUTS[k].desc}>
               {thumbs[k] ? <img src={thumbs[k]} alt="" /> : <span className="ph" style={{ aspectRatio: style.ratio.replace(':', '/') }} />}
-              <span className="tname">{LAYOUTS[k].name}{tag(k) && <em>{tag(k)}</em>}</span>
+              <span className="tname">{LAYOUTS[k].name}<small>{LAYOUTS[k].use}</small>{tag(k) && <em>{tag(k)}</em>}</span>
             </button>
           </li>
         ))}

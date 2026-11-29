@@ -151,7 +151,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
       setFontMsg(err instanceof Error ? err.message : 'Could not add that font.')
     }
   }
-  const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset)
+  const raw = usePoster(s => s.raw), setRaw = usePoster(s => s.setRaw), reset = usePoster(s => s.reset), sample = usePoster(s => s.style.sample)
   const rmbg = usePoster(s => s.style.rmbg)
   const [msg, setMsg] = useState('')
   const setCutout = usePoster(s => s.setCutout)
@@ -208,10 +208,11 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         <div className="bar top">
           <label className="file">Upload product photo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onProduct} /></label>
           {raw && <button className="pri" onClick={cutOut} disabled={cutBusy}>{cutBusy ? 'Removing background…' : 'Remove background (AI)'}</button>}
-          {raw && <button onClick={() => setRaw(null)} disabled={cutBusy}>Use sample can</button>}
+          {raw && <button onClick={() => setRaw(null)} disabled={cutBusy}>{sample ? 'Use sample can' : 'Remove photo'}</button>}
         </div>
         {pct !== null && <progress className="dl" max={100} value={pct} aria-label="AI model download" />}
-        <p className="msg" role="status">{msg || (raw ? 'Press Remove background (AI) to cut your product out cleanly. Only use photos you own.' : 'Upload a photo of your product. Any background works.')}</p>
+        <p className="msg" role="status">{msg || (raw ? 'Press Remove background (AI) to cut your product out cleanly.' : 'Upload a photo of your product. Any background works.')}</p>
+        {raw && <p className="hint">AI removal runs on your device with the BRIA RMBG-1.4 model, which is free for personal, non-commercial use. Only use photos you own.</p>}
         <Check k="rmbg" label="Simple white removal (plain white backgrounds only)" />
         <Range k="tol" label="Removal strength" min={5} max={80} disabled={!rmbg} />
         {raw && <ProductColour />}
@@ -298,6 +299,10 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
         <SavedDesigns thumbnail={thumbnail} />
         <StepNav step={step} onStep={go} />
       </div>
+
+      <footer className="site-foot">
+        <p><strong>Private by design:</strong> CopyCraft runs in your browser, so your photos and designs stay on this device. Only <em>Extract style</em> sends your reference image to Anthropic, using your own key. The AI background-removal model downloads once from Hugging Face.</p>
+      </footer>
     </div>
   )
 }

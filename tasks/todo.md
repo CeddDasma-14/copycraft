@@ -50,6 +50,19 @@
   - After "Use these colours": message says the free copy cannot see the layout, plus a **Choose a layout →** button that opens Explore.
   - Start fresh placeholder card is neutral off-white/grey on any background.
   - Test 8/8 (pizza + Sprite references); all 15 other suites pass.
+- [ ] Polish: quick wins (from the outside review, Nov 29; personal + portfolio use)
+  - [x] App icon (tab icon + mark next to the title) and page description
+  - [x] Headline: "Your product. Any style. Ready to post." + supporting line
+  - [x] "Best for" label under each layout in Explore
+  - [x] Claude privacy note visible before entering a key
+  - [x] Licence note by AI removal (personal, non-commercial; your own photos)
+  - [x] Privacy summary at the end of the controls column (first tried as a page footer, but it took editing space on desktop)
+  - [ ] Feedback link (needs a destination from the user)
+  - Also fixed: the "Use sample can" button says "Remove photo" after Start fresh.
+  - Test 17/17 (incl. finger tap, drag and corner-resize at phone size); all 16 other suites pass. Old suites open Advanced by default via cdp-lib.
+  - [x] Advanced editing toggle: Layers/History/Swatches start collapsed
+  - [x] Touch test: drag/resize on the poster with finger events at phone size
+- [ ] Starter examples for other products (needs 2-3 product photos the user owns)
 - [ ] (c) Colour zones part A (S15b): zoomable product editor, zones, brush, eraser, magic wand
 - [ ] (b) Photo style copier: S12 adjustments, S13 Match Color, S14 copier
 - [ ] (c) Colour zones part B (with S16): AI smart select

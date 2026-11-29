@@ -42,17 +42,17 @@ export const allFontNames = () => [...Object.keys(FONTS), ...Object.keys(customF
 
 /** Poster layouts. Every layout is built from the same parts; the description is also what Claude chooses from. */
 export const LAYOUTS = {
-  hero: { name: 'Type behind', desc: 'giant two-line headline filling the frame behind a tilted product, fruit garnish floating around' },
-  strip: { name: 'Torn strip', desc: 'upright centred product with a torn paper strip across the middle revealing fruit or colour, textured paper background, small title on top' },
-  split: { name: 'Split panel', desc: 'solid colour panel on the left with stacked headline, tagline and price; product on the right' },
-  stage: { name: 'Stage', desc: 'product standing on a round podium with a large circle behind it, headline on top' },
-  frame: { name: 'Framed card', desc: 'elegant bordered card on a paper background, serif title at the top, product centred, thin rules, minimal decoration' },
-  diagonal: { name: 'Diagonal band', desc: 'bold diagonal colour band carrying the headline, product overlapping it, starburst price' },
-  minimal: { name: 'Minimal', desc: 'lots of empty space, small title top-left with a thin rule, product off-centre with a floor shadow' },
-  stack: { name: 'Bold stack', desc: 'big stacked headline across the top, large product below, halftone dots, starburst price' },
-  thumb: { name: 'Thumbnail', desc: 'YouTube-style: huge outlined headline on the left, big product on the right with a spotlight, an arrow pointing at it (best at 16:9)' },
-  sale: { name: 'Sale banner', desc: 'promo/sale: colour band with a big SALE word, giant discount starburst, crossed-out old price next to the new price, dates strip at the bottom' },
-  quote: { name: 'Quote card', desc: 'announcement or quote: large quotation marks, a wrapped quote in the middle, the author underneath, small product in a corner' },
+  hero: { name: 'Type behind', use: 'Bold product ads', desc: 'giant two-line headline filling the frame behind a tilted product, fruit garnish floating around' },
+  strip: { name: 'Torn strip', use: 'Fresh, playful promos', desc: 'upright centred product with a torn paper strip across the middle revealing fruit or colour, textured paper background, small title on top' },
+  split: { name: 'Split panel', use: 'Product + key details', desc: 'solid colour panel on the left with stacked headline, tagline and price; product on the right' },
+  stage: { name: 'Stage', use: 'Hero product shots', desc: 'product standing on a round podium with a large circle behind it, headline on top' },
+  frame: { name: 'Framed card', use: 'Clean social posts', desc: 'elegant bordered card on a paper background, serif title at the top, product centred, thin rules, minimal decoration' },
+  diagonal: { name: 'Diagonal band', use: 'Energetic promos', desc: 'bold diagonal colour band carrying the headline, product overlapping it, starburst price' },
+  minimal: { name: 'Minimal', use: 'Calm, premium brands', desc: 'lots of empty space, small title top-left with a thin rule, product off-centre with a floor shadow' },
+  stack: { name: 'Bold stack', use: 'Loud announcements', desc: 'big stacked headline across the top, large product below, halftone dots, starburst price' },
+  thumb: { name: 'Thumbnail', use: 'YouTube & video covers', desc: 'YouTube-style: huge outlined headline on the left, big product on the right with a spotlight, an arrow pointing at it (best at 16:9)' },
+  sale: { name: 'Sale banner', use: 'Discounts & sales', desc: 'promo/sale: colour band with a big SALE word, giant discount starburst, crossed-out old price next to the new price, dates strip at the bottom' },
+  quote: { name: 'Quote card', use: 'Quotes & announcements', desc: 'announcement or quote: large quotation marks, a wrapped quote in the middle, the author underneath, small product in a corner' },
 } as const
 export type LayoutKey = keyof typeof LAYOUTS
 

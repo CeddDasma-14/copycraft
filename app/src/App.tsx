@@ -119,8 +119,9 @@ export default function App() {
   return (
     <>
       <header>
-        <h1>CopyCraft</h1>
-        <p>Copy the style of any poster, thumbnail, sale banner or quote card onto your own product: upload a reference, add your product photo, then explore layouts and fine-tune colours, text and layers.</p>
+        <h1><img className="mark" src="/favicon.svg" alt="" width={40} height={40} />CopyCraft</h1>
+        <p className="slogan">Your product. Any style. Ready to post.</p>
+        <p>Turn design inspiration into original posters, thumbnails, sale graphics and social content in minutes: upload a design you like, add your product photo, pick a layout and fine-tune it.</p>
       </header>
       <main className="wrap">
         <section className="stage">
