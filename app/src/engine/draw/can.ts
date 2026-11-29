@@ -15,9 +15,9 @@ export function productCanvas(S: Style, product: HTMLCanvasElement | null, pH: n
 /** A dashed "your product here" box, shown after Start fresh until a photo is added. */
 function placeholder(c: Ctx, w: number, h: number, S: Style) {
   rr(c, -w / 2 + 4, -h / 2 + 4, w - 8, h - 8, w * .08)
-  c.fillStyle = mix(S.bg, '#ffffff', .6); c.fill()
-  c.setLineDash([w * .06, w * .04]); c.lineWidth = Math.max(2, w * .016); c.strokeStyle = mix(S.head, '#ffffff', .35); c.stroke(); c.setLineDash([])
-  c.fillStyle = mix(S.head, '#ffffff', .4); c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.fillStyle = '#f6f5f2'; c.fill()
+  c.setLineDash([w * .06, w * .04]); c.lineWidth = Math.max(2, w * .016); c.strokeStyle = '#9a9a96'; c.stroke(); c.setLineDash([])
+  c.fillStyle = '#8a8a86'; c.textAlign = 'center'; c.textBaseline = 'middle'
   c.font = bodyFont(S.bodyFont, w * .13, 700)
   c.fillText('YOUR', 0, -w * .09); c.fillText('PRODUCT', 0, w * .09)
 }

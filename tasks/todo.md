@@ -45,6 +45,11 @@
   - The sample's style recipe is hidden in step 1; a recipe from a reference (Color Thief or Claude) still shows.
   - New style setting `sample` (design files keep it; older files open as before).
   - Test 13/13; all 14 earlier suites pass.
+- [x] Reference colour fix (user report, Nov 29: pizza reference came out cream with red text in the soda layout)
+  - Background = the colour covering the most area; headline = the colour that stands out most on it (WCAG contrast ≥ 3); badge = another strong colour, text white or dark by contrast. Radial centre is a lighter shade of the background.
+  - After "Use these colours": message says the free copy cannot see the layout, plus a **Choose a layout →** button that opens Explore.
+  - Start fresh placeholder card is neutral off-white/grey on any background.
+  - Test 8/8 (pizza + Sprite references); all 15 other suites pass.
 - [ ] (c) Colour zones part A (S15b): zoomable product editor, zones, brush, eraser, magic wand
 - [ ] (b) Photo style copier: S12 adjustments, S13 Match Color, S14 copier
 - [ ] (c) Colour zones part B (with S16): AI smart select

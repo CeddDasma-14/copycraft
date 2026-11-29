@@ -83,7 +83,8 @@ export function sanitizeRecipe(raw: unknown): Recipe {
 // --- Colour helpers (hex in, hex out) ---
 const toHex = (rgb: number[]) => '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')
 const mixHex = (a: string, b: string, t: number) => { const A = hex(a), B = hex(b); return toHex(A.map((v, i) => v + (B[i] - v) * t)) }
-const luminance = (h: string) => { const [r, g, b] = hex(h).map(v => v / 255); return .2126 * r + .7152 * g + .0722 * b }
+/** Relative luminance as used for screen contrast (WCAG): linear-light, so mid-tones like green and orange are judged correctly. */
+const relLum = (h: string) => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * r + .7152 * g + .0722 * b }
 function hsl(h: string) {
   const [r, g, b] = hex(h).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn
   return { l, s: d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)) }
@@ -95,17 +96,20 @@ function hsl(h: string) {
  */
 export function paletteToRecipe(colors: { hex: string; share: number }[]): Recipe {
   if (!colors.length) throw new Error('No colours were found in that image.')
-  const info = colors.map(c => ({ ...c, ...hsl(c.hex) }))
-  const bgC = [...info].sort((a, b) => b.l - a.l)[0]
-  const bg = bgC.l > .8 ? bgC.hex : mixHex(bgC.hex, '#ffffff', .75)
-  const rest = info.filter(c => c !== bgC)
-  const vivid = rest.filter(c => c.l > .18 && c.l < .72).sort((a, b) => b.s * (.5 + b.share) - a.s * (.5 + a.share))
-  const head = vivid[0]?.hex ?? mixHex(rest[0]?.hex ?? '#1f8a3c', '#000000', .3)
-  const dark = rest.filter(c => c.hex !== head).sort((a, b) => a.l - b.l)[0]
-  const badge = dark && dark.l < .35 ? dark.hex : mixHex(head, '#000000', .45)
-  const canTop = vivid.find(c => c.hex !== head)?.hex ?? badge
+  const info = colors.map(c => ({ ...c, ...hsl(c.hex), lum: relLum(c.hex) }))
+  const contrast = (a: number, b: number) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+  // The colour covering the most area is the reference's background, so it is ours too.
+  const bgC = [...info].sort((a, b) => b.share - a.share)[0]
+  const bg = bgC.hex, bg2 = bgC.l > .8 ? '#ffffff' : mixHex(bg, '#ffffff', .35)
+  const rest = info.filter(c => c !== bgC), vsBg = (c: typeof bgC) => contrast(c.lum, bgC.lum)
+  // Headline: the colour that stands out most against the background (stronger colours win close calls).
+  const legible = rest.filter(c => vsBg(c) >= 3).sort((a, b) => vsBg(b) * (.75 + .25 * b.s) - vsBg(a) * (.75 + .25 * a.s))
+  const head = legible[0]?.hex ?? (bgC.lum > .5 ? '#1a1a1a' : '#ffffff')
+  // Badge: another strong colour that still shows on the background; otherwise a shade of the headline.
+  const accent = rest.filter(c => c.hex !== head && c.s > .35 && vsBg(c) >= 1.8).sort((a, b) => b.s * (.5 + b.share) - a.s * (.5 + a.share))[0]
+  const badge = accent?.hex ?? mixHex(head, bgC.lum > .5 ? '#000000' : '#ffffff', .3)
   return {
     title: 'Colours from your reference',
-    style: { bg, head, badge, badgeText: luminance(badge) < .45 ? '#ffffff' : '#1a1a1a', canTop, canBot: head },
+    style: { bg, bg2, head, badge, badgeText: contrast(1, relLum(badge)) >= contrast(relLum('#1a1a1a'), relLum(badge)) ? '#ffffff' : '#1a1a1a', canTop: badge, canBot: head },
   }
 }

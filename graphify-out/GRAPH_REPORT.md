@@ -1,17 +1,17 @@
 # Graph Report - Media Copier Generator  (2026-11-29)
 
 ## Corpus Check
-- 47 files · ~40,899 words
+- 47 files · ~41,257 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .css 1)
 
 ## Summary
-- 508 nodes · 1480 edges · 23 communities (22 shown, 1 thin omitted)
+- 508 nodes · 1479 edges · 23 communities (22 shown, 1 thin omitted)
 - Extraction: 89% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 155 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `58cc353b`
+- Built from commit: `7b6a0d50`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -44,9 +44,9 @@
 1. `makeCanvas()` - 42 edges
 2. `ctx()` - 41 edges
 3. `usePoster` - 40 edges
-4. `mix()` - 25 edges
-5. `Builder` - 25 edges
-6. `Controls()` - 24 edges
+4. `Builder` - 25 edges
+5. `Controls()` - 24 edges
+6. `mix()` - 24 edges
 7. `Style` - 22 edges
 8. `App()` - 16 edges
 9. `SavedDesigns()` - 16 edges

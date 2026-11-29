@@ -198,7 +198,7 @@ export function Controls({ thumbnail, product }: { thumbnail: () => Promise<Blob
       <Steps step={step} onStep={go} />
 
       <div hidden={step !== 'reference'}>
-        <ReferencePanel />
+        <ReferencePanel onExplore={() => go('explore')} />
         <StepNav step={step} onStep={go} />
       </div>
 

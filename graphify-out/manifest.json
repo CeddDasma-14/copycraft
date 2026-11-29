@@ -24,15 +24,15 @@
     "semantic_hash": "3902a6154e765770180398bd06f352e0"
   },
   "tasks/lessons.md": {
-    "mtime": 1795687687.8077478,
-    "seen": 1795687961.9999616,
-    "ast_hash": "25873d4950f7d8729d8063f3cc35af17",
+    "mtime": 1795938017.7807422,
+    "seen": 1795938029.910613,
+    "ast_hash": "24035a0674345dbe358823c3a53273fa",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795937351.7345004,
-    "seen": 1795937354.7865415,
-    "ast_hash": "ba48a819e35b736a6d5def6a5e2dffad",
+    "mtime": 1795938017.781743,
+    "seen": 1795938029.910613,
+    "ast_hash": "ec57bce5263dedbe54c8a177ed0d40ef",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
-    "mtime": 1795930531.9253826,
-    "seen": 1795930818.662957,
-    "ast_hash": "0bebbbb8bb7c64603b42689b3ecac35b",
+    "mtime": 1795937650.2399297,
+    "seen": 1795938029.910613,
+    "ast_hash": "893135250761ef174d93ecc699f6e51d",
     "semantic_hash": ""
   },
   "app/src/components/PosterStage.tsx": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/draw/can.ts": {
-    "mtime": 1795937062.2440057,
-    "seen": 1795937354.7865415,
-    "ast_hash": "b41a987a47389574a528a411448a61d6",
+    "mtime": 1795937752.2430432,
+    "seen": 1795938029.910613,
+    "ast_hash": "75c87ac27a0ea673447cdeb9b5d842e7",
     "semantic_hash": ""
   },
   "app/src/engine/draw/fruit.ts": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "app/src/components/ReferencePanel.tsx": {
-    "mtime": 1795937018.4683068,
-    "seen": 1795937354.7865415,
-    "ast_hash": "6e1116fc5912b89e8d91f575c59a8e07",
+    "mtime": 1795937657.0444987,
+    "seen": 1795938029.910613,
+    "ast_hash": "c11cee23bccc98dfe56184d31e588386",
     "semantic_hash": ""
   },
   "app/src/components/Swatches.tsx": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/recipe.ts": {
-    "mtime": 1795680229.6102583,
-    "seen": 1795680766.9195266,
-    "ast_hash": "41627b7494b8819c60733ce8af46ef6a",
+    "mtime": 1795937726.5889347,
+    "seen": 1795938029.910613,
+    "ast_hash": "4527f4dbe4f70b2d466caa4c21d86ab5",
     "semantic_hash": ""
   },
   "Pizza ref.jpg": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "app/src/engine/parts.ts": {
-    "mtime": 1795937004.8039362,
-    "seen": 1795937354.7865415,
-    "ast_hash": "0b101b6859353c473c874677930e59ce",
+    "mtime": 1795937752.2923787,
+    "seen": 1795938029.910613,
+    "ast_hash": "8d47b4cbd27be9ef91af98f1937c8969",
     "semantic_hash": ""
   },
   "app/src/engine/thumb.ts": {

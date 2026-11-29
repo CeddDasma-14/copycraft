@@ -6,6 +6,9 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 7. Reference colours still followed the soda poster (lightest colour = background)
+**Rule:** Anything that reads a reference must be tested with at least one reference that looks nothing like the soda poster (dark or saturated background, e.g. the red pizza poster). Pick colours by area and contrast, not by assumptions from the first design. When a feature only copies part of a style (colours, not layout), say so in the UI and point to the next step.
+
 ### 6. Wrote in the plan that a feature had moved into a stage, then never built it
 **Mistake:** The Nov 26 re-plan said "text and layer effects moved into S7/S8", but S7/S8 shipped without them. "Share designs as a file" from the original plan was dropped without a stage. Both surfaced only when the user asked what's left.
 **Rule:** When re-planning, every feature from the old plan must land in a specific stage's checklist, not in a note. Before marking a stage done, re-read its plan row and tick each promised item.

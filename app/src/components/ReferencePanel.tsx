@@ -10,7 +10,7 @@ import { ImageThumb, SwatchPicker } from './Swatches'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /** Section 1: copy a reference poster's colours (Color Thief, free) or its whole style (Claude, optional). */
-export function ReferencePanel() {
+export function ReferencePanel({ onExplore }: { onExplore: () => void }) {
   const recipeTitle = usePoster(s => s.style.recipeTitle), recipe = usePoster(s => s.style.recipe)
   const patchStyle = usePoster(s => s.patchStyle), setSuggested = usePoster(s => s.setSuggested), setRefPalette = usePoster(s => s.setRefPalette)
   const [ref, setRef] = useState<HTMLImageElement | null>(null)
@@ -19,6 +19,7 @@ export function ReferencePanel() {
   const [keyInput, setKeyInput] = useState('')
   const [remember, setRemember] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [picked, setPicked] = useState(false)
   const [msg, setMsg] = useState('')
 
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -28,7 +29,7 @@ export function ReferencePanel() {
     try {
       const im = await readImageFile(f)
       const colors = getPaletteSync(im, { colorCount: 8 }) ?? []
-      setRef(im)
+      setRef(im); setPicked(false)
       const pal = colors.map(c => ({ hex: c.hex().toLowerCase(), share: c.proportion })).sort((a, b) => b.share - a.share)
       setPalette(pal)
       setRefPalette(pal.map(p => p.hex))
@@ -41,7 +42,8 @@ export function ReferencePanel() {
   const useColors = () => {
     try {
       patchStyle(paletteToRecipe(palette).style, 'Reference colours')
-      setMsg('Colours applied. Undo puts the old ones back.')
+      setMsg('Colours applied. The free colour copy cannot see the layout, so pick the one that matches your reference in Explore. Undo puts the old colours back.')
+      setPicked(true)
     } catch (err) {
       setMsg(errText(err))
     }
@@ -119,6 +121,7 @@ export function ReferencePanel() {
       )}
 
       <p className="msg" role="status">{msg}</p>
+      {picked && <div className="bar top"><button className="pri" onClick={onExplore}>Choose a layout →</button></div>}
       {/* The sample's own recipe is not shown: it would look like a reference is already loaded. */}
       {(ref || recipeTitle !== RECIPE_TITLE) && recipe.length > 0 && <>
         <strong className="rtitle">{recipeTitle}</strong>
