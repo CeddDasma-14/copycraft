@@ -6,6 +6,9 @@ Format: **Mistake** → **Rule to prevent it**
 
 ---
 
+### 10. Rewriting git history deleted the removed files from the working folder (Nov 30)
+**Rule:** Before removing files from history, back up (git bundle) and copy those files aside; afterwards check each one exists by name ([ -f file ]), never by counting command output lines. Restored from the bundle this time.
+
 ### 9. A page reload wiped the work in progress (user report, Nov 29)
 **Rule:** Any editor must keep the current work across a reload from day one, not only in named saves. Save the light part (settings, positions) instantly on every change and the heavy part (photos) shortly after; restore without an undo step; and make sure anything automatic (like auto-applying a recommendation) remembers it already ran, or a restore will undo the user's choices. Test it by reloading right after a change.
 
