@@ -22,3 +22,9 @@ Thumbs.db
 
 # Third-party reference images used for local testing only (not ours to publish)
 refs/
+
+# Third-party brand ads and stock photos used for local testing only (not ours to publish)
+Sprite Poster.jpg
+Pizza ref.jpg
+juice.jpg
+white sneaker.jpg
