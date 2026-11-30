@@ -24,15 +24,15 @@
     "semantic_hash": "3902a6154e765770180398bd06f352e0"
   },
   "tasks/lessons.md": {
-    "mtime": 1795944576.5049076,
-    "seen": 1795944579.4400947,
-    "ast_hash": "37efe3293ffae2e253432aca47c1d778",
+    "mtime": 1795988732.4029303,
+    "seen": 1795988734.9936013,
+    "ast_hash": "0337bc19d09cbd6e79d04414544457a3",
     "semantic_hash": ""
   },
   "tasks/todo.md": {
-    "mtime": 1795986654.495973,
-    "seen": 1795986658.5269046,
-    "ast_hash": "c3d759ec7cc73f0de1649d9391318635",
+    "mtime": 1795988732.4029303,
+    "seen": 1795988734.9936013,
+    "ast_hash": "ab62c464544cc9c101cf43ac9e2ff0ff",
     "semantic_hash": ""
   },
   "tasks/token-efficiency.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "app/src/App.tsx": {
-    "mtime": 1795939550.9604585,
-    "seen": 1795939918.4003239,
-    "ast_hash": "c7a5439727ebc4db065eace91c5ebc53",
+    "mtime": 1795987824.5667245,
+    "seen": 1795988734.9936013,
+    "ast_hash": "3a6167e3c23ae7cbeb8601ccf4590f7b",
     "semantic_hash": ""
   },
   "app/src/components/Controls.tsx": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/store.ts": {
-    "mtime": 1795985872.8094766,
-    "seen": 1795986658.5269046,
-    "ast_hash": "b700f75304241f13299e9abab5e861cc",
+    "mtime": 1795987974.7375102,
+    "seen": 1795988734.9936013,
+    "ast_hash": "092ce443875e37915387eaea9d04f872",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "app/src/components/ReferencePanel.tsx": {
-    "mtime": 1795985892.8639672,
-    "seen": 1795986658.5269046,
-    "ast_hash": "9e6981a7c07ff55868b2bf1ceeed4906",
+    "mtime": 1795987796.4471023,
+    "seen": 1795988734.9936013,
+    "ast_hash": "c28b8f47b59fe3cac60fec93344ff513",
     "semantic_hash": ""
   },
   "app/src/components/Swatches.tsx": {
@@ -348,15 +348,15 @@
     "semantic_hash": ""
   },
   "app/src/engine/recommend.ts": {
-    "mtime": 1795985878.9868379,
-    "seen": 1795986658.5269046,
-    "ast_hash": "ec180cf17f269b3617de5fe32b3c0a2d",
+    "mtime": 1795986902.2057009,
+    "seen": 1795988734.9936013,
+    "ast_hash": "96fa75ffe092fe38d950b9964d5a5e55",
     "semantic_hash": ""
   },
   "app/src/components/ChooseDesign.tsx": {
-    "mtime": 1795985892.8649662,
-    "seen": 1795986658.5269046,
-    "ast_hash": "c19a34d36677902af8c38e461c5969e7",
+    "mtime": 1795987891.585768,
+    "seen": 1795988734.9936013,
+    "ast_hash": "eb359284340ef5d0583232e627cb13b0",
     "semantic_hash": ""
   },
   "app/src/engine/draw/shapes.ts": {
@@ -393,6 +393,12 @@
     "mtime": 1795951967.7310166,
     "seen": 1795952660.7475624,
     "ast_hash": "cdb2758bccfebb4e1500aa14107bfe3d",
+    "semantic_hash": ""
+  },
+  "app/src/engine/autosave.ts": {
+    "mtime": 1795987974.7365108,
+    "seen": 1795988734.9936013,
+    "ast_hash": "2b2d168b899b109a7a135aed6a637e8f",
     "semantic_hash": ""
   },
   "app/package-lock.json": {

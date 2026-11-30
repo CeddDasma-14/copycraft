@@ -5,17 +5,14 @@
   "4": "layout.ts",
   "10": "Controls.tsx",
   "11": "presets.ts",
-  "12": "designfile.ts",
+  "12": "storage.ts",
   "13": "Recipe JSON Schema (template contract)",
   "14": "Poster Style Copier - Generator Plan",
   "15": "Build Stages S1-S8",
   "16": "applyAI() validate and apply extracted style",
-  "17": "devDependencies",
+  "17": "recommend.ts",
   "18": "mix",
   "19": "BackgroundStudio.tsx",
-  "20": "cutout.worker.ts",
   "21": "cutout.worker.ts",
-  "22": "vercel.json",
-  "23": "fonts.ts",
-  "24": "scripts"
+  "22": "vercel.json"
 }
